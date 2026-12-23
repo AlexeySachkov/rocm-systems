@@ -1,0 +1,637 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: DriverTypes
+title: Driver Types
+doc: This section describes the driver data types.
+items:
+- typedef: hipDeviceptr_t
+  type: void*
+- enum: hipChannelFormatKind
+  doc: HIP channel format kinds
+  enumerators:
+    hipChannelFormatKindSigned:
+      value: 0
+      doc: Signed channel format
+    hipChannelFormatKindUnsigned:
+      value: 1
+      doc: Unsigned channel format
+    hipChannelFormatKindFloat:
+      value: 2
+      doc: Float channel format
+    hipChannelFormatKindNone:
+      value: 3
+      doc: No channel format
+- struct: hipChannelFormatDesc
+  doc: HIP channel format descriptor
+  fields:
+    x:
+      type: int
+    y:
+      type: int
+    z:
+      type: int
+    w:
+      type: int
+    f:
+      type: enum hipChannelFormatKind
+      doc: Channel format kind
+- define: HIP_TRSA_OVERRIDE_FORMAT
+  value: 0x01
+  doc: The hipTexRefSetArray function flags parameter override format value
+- define: HIP_TRSF_READ_AS_INTEGER
+  value: 0x01
+  doc: The hipTexRefSetFlags function flags parameter read as integer value
+- define: HIP_TRSF_NORMALIZED_COORDINATES
+  value: 0x02
+  doc: The hipTexRefSetFlags function flags parameter normalized coordinate value
+- define: HIP_TRSF_SRGB
+  value: 0x10
+  doc: The hipTexRefSetFlags function flags parameter srgb value
+- typedef: hipArray_t
+  type: struct hipArray*
+- typedef: hipArray_const_t
+  type: const struct hipArray*
+- enum: hipArray_Format
+  doc: HIP array format
+  enumerators:
+    HIP_AD_FORMAT_UNSIGNED_INT8:
+      value: 0x01
+      doc: Unsigned 8-bit array format
+    HIP_AD_FORMAT_UNSIGNED_INT16:
+      value: 0x02
+      doc: Unsigned 16-bit array format
+    HIP_AD_FORMAT_UNSIGNED_INT32:
+      value: 0x03
+      doc: Unsigned 32-bit array format
+    HIP_AD_FORMAT_SIGNED_INT8:
+      value: 0x08
+      doc: Signed 8-bit array format
+    HIP_AD_FORMAT_SIGNED_INT16:
+      value: 0x09
+      doc: Signed 16-bit array format
+    HIP_AD_FORMAT_SIGNED_INT32:
+      value: 0x0a
+      doc: Signed 32-bit array format
+    HIP_AD_FORMAT_HALF:
+      value: 0x10
+      doc: Half array format
+    HIP_AD_FORMAT_FLOAT:
+      value: 0x20
+      doc: Float array format
+- struct: HIP_ARRAY_DESCRIPTOR
+  doc: HIP array descriptor
+  fields:
+    Width:
+      type: size_t
+      doc: Width of the array
+    Height:
+      type: size_t
+      doc: Height of the array
+    Format:
+      type: enum hipArray_Format
+      doc: Format of the array
+    NumChannels:
+      type: unsigned int
+      doc: Number of channels of the array
+- struct: HIP_ARRAY3D_DESCRIPTOR
+  doc: HIP 3D array descriptor
+  fields:
+    Width:
+      type: size_t
+      doc: Width of the array
+    Height:
+      type: size_t
+      doc: Height of the array
+    Depth:
+      type: size_t
+      doc: Depth of the array
+    Format:
+      type: enum hipArray_Format
+      doc: Format of the array
+    NumChannels:
+      type: unsigned int
+      doc: Number of channels of the array
+    Flags:
+      type: unsigned int
+      doc: Flags of the array
+- struct: hipMipmappedArray
+  doc: HIP mipmapped array
+  fields:
+    data:
+      type: void*
+      doc: Data pointer of the mipmapped array
+    desc:
+      type: struct hipChannelFormatDesc
+      doc: Description of the mipmapped array
+    type:
+      type: unsigned int
+      doc: Type of the mipmapped array
+    width:
+      type: unsigned int
+      doc: Width of the mipmapped array
+    height:
+      type: unsigned int
+      doc: Height of the mipmapped array
+    depth:
+      type: unsigned int
+      doc: Depth of the mipmapped array
+    min_mipmap_level:
+      type: unsigned int
+      doc: Minimum level of the mipmapped array
+    max_mipmap_level:
+      type: unsigned int
+      doc: Maximum level of the mipmapped array
+    flags:
+      type: unsigned int
+      doc: Flags of the mipmapped array
+    format:
+      type: enum hipArray_Format
+      doc: Format of the mipmapped array
+    num_channels:
+      type: unsigned int
+      doc: Number of channels of the mipmapped array
+- typedef: hipMipmappedArray_t
+  type: struct hipMipmappedArray*
+  doc: HIP mipmapped array pointer
+- typedef: hipmipmappedArray
+  type: hipMipmappedArray_t
+- typedef: hipMipmappedArray_const_t
+  type: const struct hipMipmappedArray*
+- enum: hipResourceType
+  doc: HIP resource types
+  enumerators:
+    hipResourceTypeArray:
+      value: 0x00
+      doc: Array resource
+    hipResourceTypeMipmappedArray:
+      value: 0x01
+      doc: Mipmapped array resource
+    hipResourceTypeLinear:
+      value: 0x02
+      doc: Linear resource
+    hipResourceTypePitch2D:
+      value: 0x03
+      doc: Pitch 2D resource
+- enum: HIPresourcetype_enum
+  public_name: HIPresourcetype
+  enumerators:
+    HIP_RESOURCE_TYPE_ARRAY:
+      value: 0x00
+      doc: Array resource
+    HIP_RESOURCE_TYPE_MIPMAPPED_ARRAY:
+      value: 0x01
+      doc: Mipmapped array resource
+    HIP_RESOURCE_TYPE_LINEAR:
+      value: 0x02
+      doc: Linear resource
+    HIP_RESOURCE_TYPE_PITCH2D:
+      value: 0x03
+      doc: Pitch 2D resource
+- typedef: hipResourcetype
+  type: HIPresourcetype
+- enum: HIPaddress_mode_enum
+  public_name: HIPaddress_mode
+  doc: HIP texture address modes
+  enumerators:
+    HIP_TR_ADDRESS_MODE_WRAP:
+      value: 0
+      doc: Wrap address mode
+    HIP_TR_ADDRESS_MODE_CLAMP:
+      value: 1
+      doc: Clamp address mode
+    HIP_TR_ADDRESS_MODE_MIRROR:
+      value: 2
+      doc: Mirror address mode
+    HIP_TR_ADDRESS_MODE_BORDER:
+      value: 3
+      doc: Border address mode
+- enum: HIPfilter_mode_enum
+  public_name: HIPfilter_mode
+  doc: HIP filter modes
+  enumerators:
+    HIP_TR_FILTER_MODE_POINT:
+      value: 0
+      doc: Filter mode point
+    HIP_TR_FILTER_MODE_LINEAR:
+      value: 1
+      doc: Filter mode linear
+- struct: HIP_TEXTURE_DESC_st
+  public_name: HIP_TEXTURE_DESC
+  doc: HIP texture descriptor
+  fields:
+    addressMode:
+      type: HIPaddress_mode[3]
+      doc: Address modes
+    filterMode:
+      type: HIPfilter_mode
+      doc: Filter mode
+    flags:
+      type: unsigned int
+      doc: Flags
+    maxAnisotropy:
+      type: unsigned int
+      doc: Maximum anisotropy ratio
+    mipmapFilterMode:
+      type: HIPfilter_mode
+      doc: Mipmap filter mode
+    mipmapLevelBias:
+      type: float
+      doc: Mipmap level bias
+    minMipmapLevelClamp:
+      type: float
+      doc: Mipmap minimum level clamp
+    maxMipmapLevelClamp:
+      type: float
+      doc: Mipmap maximum level clamp
+    borderColor:
+      type: float[4]
+      doc: Border Color
+    reserved:
+      type: int[12]
+- enum: hipResourceViewFormat
+  doc: HIP texture resource view formats
+  enumerators:
+    hipResViewFormatNone:
+      value: 0x00
+      doc: No resource view format (use underlying resource format)
+    hipResViewFormatUnsignedChar1:
+      value: 0x01
+      doc: 1 channel, unsigned 8-bit integers
+    hipResViewFormatUnsignedChar2:
+      value: 0x02
+      doc: 2 channels, unsigned 8-bit integers
+    hipResViewFormatUnsignedChar4:
+      value: 0x03
+      doc: 4 channels, unsigned 8-bit integers
+    hipResViewFormatSignedChar1:
+      value: 0x04
+      doc: 1 channel, signed 8-bit integers
+    hipResViewFormatSignedChar2:
+      value: 0x05
+      doc: 2 channels, signed 8-bit integers
+    hipResViewFormatSignedChar4:
+      value: 0x06
+      doc: 4 channels, signed 8-bit integers
+    hipResViewFormatUnsignedShort1:
+      value: 0x07
+      doc: 1 channel, unsigned 16-bit integers
+    hipResViewFormatUnsignedShort2:
+      value: 0x08
+      doc: 2 channels, unsigned 16-bit integers
+    hipResViewFormatUnsignedShort4:
+      value: 0x09
+      doc: 4 channels, unsigned 16-bit integers
+    hipResViewFormatSignedShort1:
+      value: 0x0a
+      doc: 1 channel, signed 16-bit integers
+    hipResViewFormatSignedShort2:
+      value: 0x0b
+      doc: 2 channels, signed 16-bit integers
+    hipResViewFormatSignedShort4:
+      value: 0x0c
+      doc: 4 channels, signed 16-bit integers
+    hipResViewFormatUnsignedInt1:
+      value: 0x0d
+      doc: 1 channel, unsigned 32-bit integers
+    hipResViewFormatUnsignedInt2:
+      value: 0x0e
+      doc: 2 channels, unsigned 32-bit integers
+    hipResViewFormatUnsignedInt4:
+      value: 0x0f
+      doc: 4 channels, unsigned 32-bit integers
+    hipResViewFormatSignedInt1:
+      value: 0x10
+      doc: 1 channel, signed 32-bit integers
+    hipResViewFormatSignedInt2:
+      value: 0x11
+      doc: 2 channels, signed 32-bit integers
+    hipResViewFormatSignedInt4:
+      value: 0x12
+      doc: 4 channels, signed 32-bit integers
+    hipResViewFormatHalf1:
+      value: 0x13
+      doc: 1 channel, 16-bit floating point
+    hipResViewFormatHalf2:
+      value: 0x14
+      doc: 2 channels, 16-bit floating point
+    hipResViewFormatHalf4:
+      value: 0x15
+      doc: 4 channels, 16-bit floating point
+    hipResViewFormatFloat1:
+      value: 0x16
+      doc: 1 channel, 32-bit floating point
+    hipResViewFormatFloat2:
+      value: 0x17
+      doc: 2 channels, 32-bit floating point
+    hipResViewFormatFloat4:
+      value: 0x18
+      doc: 4 channels, 32-bit floating point
+    hipResViewFormatUnsignedBlockCompressed1:
+      value: 0x19
+      doc: Block-compressed 1
+    hipResViewFormatUnsignedBlockCompressed2:
+      value: 0x1a
+      doc: Block-compressed 2
+    hipResViewFormatUnsignedBlockCompressed3:
+      value: 0x1b
+      doc: Block-compressed 3
+    hipResViewFormatUnsignedBlockCompressed4:
+      value: 0x1c
+      doc: Block-compressed 4 unsigned
+    hipResViewFormatSignedBlockCompressed4:
+      value: 0x1d
+      doc: Block-compressed 4 signed
+    hipResViewFormatUnsignedBlockCompressed5:
+      value: 0x1e
+      doc: Block-compressed 5 unsigned
+    hipResViewFormatSignedBlockCompressed5:
+      value: 0x1f
+      doc: Block-compressed 5 signed
+    hipResViewFormatUnsignedBlockCompressed6H:
+      value: 0x20
+      doc: Block-compressed 6 unsigned half-float
+    hipResViewFormatSignedBlockCompressed6H:
+      value: 0x21
+      doc: Block-compressed 6 signed half-float
+    hipResViewFormatUnsignedBlockCompressed7:
+      value: 0x22
+      doc: Block-compressed 7
+- enum: HIPresourceViewFormat_enum
+  public_name: HIPresourceViewFormat
+  doc: HIP texture resource view formats
+  enumerators:
+    HIP_RES_VIEW_FORMAT_NONE:
+      value: 0x00
+      doc: No resource view format (use underlying resource format)
+    HIP_RES_VIEW_FORMAT_UINT_1X8:
+      value: 0x01
+      doc: 1 channel, unsigned 8-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_2X8:
+      value: 0x02
+      doc: 2 channels, unsigned 8-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_4X8:
+      value: 0x03
+      doc: 4 channels, unsigned 8-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_1X8:
+      value: 0x04
+      doc: 1 channel, signed 8-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_2X8:
+      value: 0x05
+      doc: 2 channels, signed 8-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_4X8:
+      value: 0x06
+      doc: 4 channels, signed 8-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_1X16:
+      value: 0x07
+      doc: 1 channel, unsigned 16-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_2X16:
+      value: 0x08
+      doc: 2 channels, unsigned 16-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_4X16:
+      value: 0x09
+      doc: 4 channels, unsigned 16-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_1X16:
+      value: 0x0a
+      doc: 1 channel, signed 16-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_2X16:
+      value: 0x0b
+      doc: 2 channels, signed 16-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_4X16:
+      value: 0x0c
+      doc: 4 channels, signed 16-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_1X32:
+      value: 0x0d
+      doc: 1 channel, unsigned 32-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_2X32:
+      value: 0x0e
+      doc: 2 channels, unsigned 32-bit integers
+    HIP_RES_VIEW_FORMAT_UINT_4X32:
+      value: 0x0f
+      doc: 4 channels, unsigned 32-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_1X32:
+      value: 0x10
+      doc: 1 channel, signed 32-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_2X32:
+      value: 0x11
+      doc: 2 channels, signed 32-bit integers
+    HIP_RES_VIEW_FORMAT_SINT_4X32:
+      value: 0x12
+      doc: 4 channels, signed 32-bit integers
+    HIP_RES_VIEW_FORMAT_FLOAT_1X16:
+      value: 0x13
+      doc: 1 channel, 16-bit floating point
+    HIP_RES_VIEW_FORMAT_FLOAT_2X16:
+      value: 0x14
+      doc: 2 channels, 16-bit floating point
+    HIP_RES_VIEW_FORMAT_FLOAT_4X16:
+      value: 0x15
+      doc: 4 channels, 16-bit floating point
+    HIP_RES_VIEW_FORMAT_FLOAT_1X32:
+      value: 0x16
+      doc: 1 channel, 32-bit floating point
+    HIP_RES_VIEW_FORMAT_FLOAT_2X32:
+      value: 0x17
+      doc: 2 channels, 32-bit floating point
+    HIP_RES_VIEW_FORMAT_FLOAT_4X32:
+      value: 0x18
+      doc: 4 channels, 32-bit floating point
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC1:
+      value: 0x19
+      doc: Block-compressed 1
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC2:
+      value: 0x1a
+      doc: Block-compressed 2
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC3:
+      value: 0x1b
+      doc: Block-compressed 3
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC4:
+      value: 0x1c
+      doc: Block-compressed 4 unsigned
+    HIP_RES_VIEW_FORMAT_SIGNED_BC4:
+      value: 0x1d
+      doc: Block-compressed 4 signed
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC5:
+      value: 0x1e
+      doc: Block-compressed 5 unsigned
+    HIP_RES_VIEW_FORMAT_SIGNED_BC5:
+      value: 0x1f
+      doc: Block-compressed 5 signed
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC6H:
+      value: 0x20
+      doc: Block-compressed 6 unsigned half-float
+    HIP_RES_VIEW_FORMAT_SIGNED_BC6H:
+      value: 0x21
+      doc: Block-compressed 6 signed half-float
+    HIP_RES_VIEW_FORMAT_UNSIGNED_BC7:
+      value: 0x22
+      doc: Block-compressed 7
+- struct: hipResourceDesc
+  doc: HIP resource descriptor
+  fields:
+    resType:
+      type: enum hipResourceType
+      doc: Resource type
+    res:
+      union:
+        array:
+          struct:
+            array:
+              type: hipArray_t
+              doc: HIP array
+        mipmap:
+          struct:
+            mipmap:
+              type: hipMipmappedArray_t
+              doc: HIP mipmapped array
+        linear:
+          struct:
+            devPtr:
+              type: void*
+              doc: Device pointer
+            desc:
+              type: struct hipChannelFormatDesc
+              doc: Channel format description
+            sizeInBytes:
+              type: size_t
+              doc: Size in bytes
+        pitch2D:
+          struct:
+            devPtr:
+              type: void*
+              doc: Device pointer
+            desc:
+              type: struct hipChannelFormatDesc
+              doc: Channel format description
+            width:
+              type: size_t
+              doc: Width of the array in elements
+            height:
+              type: size_t
+              doc: Height of the array in elements
+            pitchInBytes:
+              type: size_t
+              doc: Pitch between two rows in bytes
+- struct: HIP_RESOURCE_DESC_st
+  public_name: HIP_RESOURCE_DESC
+  doc: HIP resource view descriptor struct
+  fields:
+    resType:
+      type: HIPresourcetype
+      doc: Resource type
+    res:
+      union:
+        array:
+          struct:
+            hArray:
+              type: hipArray_t
+              doc: HIP array
+        mipmap:
+          struct:
+            hMipmappedArray:
+              type: hipMipmappedArray_t
+              doc: HIP mipmapped array
+        linear:
+          struct:
+            devPtr:
+              type: hipDeviceptr_t
+              doc: Device pointer
+            format:
+              type: hipArray_Format
+              doc: Array format
+            numChannels:
+              type: unsigned int
+              doc: Channels per array element
+            sizeInBytes:
+              type: size_t
+              doc: Size in bytes
+        pitch2D:
+          struct:
+            devPtr:
+              type: hipDeviceptr_t
+              doc: Device pointer
+            format:
+              type: hipArray_Format
+              doc: Array format
+            numChannels:
+              type: unsigned int
+              doc: Channels per array element
+            width:
+              type: size_t
+              doc: Width of the array in elements
+            height:
+              type: size_t
+              doc: Height of the array in elements
+            pitchInBytes:
+              type: size_t
+              doc: Pitch between two rows in bytes
+        reserved:
+          struct:
+            reserved:
+              type: int[32]
+    flags:
+      type: unsigned int
+      doc: Flags (must be zero)
+- struct: hipResourceViewDesc
+  c_typedef: false
+  doc: HIP resource view descriptor
+  fields:
+    format:
+      type: enum hipResourceViewFormat
+      doc: Resource view format
+    width:
+      type: size_t
+      doc: Width of the resource view
+    height:
+      type: size_t
+      doc: Height of the resource view
+    depth:
+      type: size_t
+      doc: Depth of the resource view
+    firstMipmapLevel:
+      type: unsigned int
+      doc: First defined mipmap level
+    lastMipmapLevel:
+      type: unsigned int
+      doc: Last defined mipmap level
+    firstLayer:
+      type: unsigned int
+      doc: First layer index
+    lastLayer:
+      type: unsigned int
+      doc: Last layer index
+- struct: HIP_RESOURCE_VIEW_DESC_st
+  public_name: HIP_RESOURCE_VIEW_DESC
+  doc: Resource view descriptor
+  fields:
+    format:
+      type: HIPresourceViewFormat
+      doc: Resource view format
+    width:
+      type: size_t
+      doc: Width of the resource view
+    height:
+      type: size_t
+      doc: Height of the resource view
+    depth:
+      type: size_t
+      doc: Depth of the resource view
+    firstMipmapLevel:
+      type: unsigned int
+      doc: First defined mipmap level
+    lastMipmapLevel:
+      type: unsigned int
+      doc: Last defined mipmap level
+    firstLayer:
+      type: unsigned int
+      doc: First layer index
+    lastLayer:
+      type: unsigned int
+      doc: Last layer index
+    reserved:
+      type: unsigned int[16]

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <hip/driver_types.h>
+#include <hip/hip_runtime_api.h>
 #include <hip/texture_types.h>
 
 namespace hip {

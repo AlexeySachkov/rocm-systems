@@ -1,0 +1,31 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Surface types
+shared: true
+doc: The types of surface objects and surface references.
+items:
+- typedef: hipSurfaceObject_t
+  type: struct __hip_surface*
+  doc: An opaque value that represents a hip surface object
+- struct: surfaceReference
+  c_typedef: false
+  doc: hip surface reference
+  fields:
+    surfaceObject:
+      type: hipSurfaceObject_t
+- enum: hipSurfaceBoundaryMode
+  c_typedef: false
+  doc: hip surface boundary modes
+  enumerators:
+    hipBoundaryModeZero:
+      value: 0
+    hipBoundaryModeTrap:
+      value: 1
+    hipBoundaryModeClamp:
+      value: 2

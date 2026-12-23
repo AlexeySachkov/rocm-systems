@@ -1,0 +1,599 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+
+# The driver types that only the runtime API uses (copies, memory locations,
+# attribute queries): declared by hip_runtime_api.h, with the functions that
+# take them, rather than by driver_types.h. So they are not part of what device
+# code compiled with hiprtc gets, which includes driver_types.h but not the
+# runtime API; some of them could not be compiled there.
+group: DriverTypes
+items:
+- struct: hip_Memcpy2D
+  doc: HIP 2D memory copy parameters
+  fields:
+    srcXInBytes:
+      type: size_t
+      doc: Source width in bytes
+    srcY:
+      type: size_t
+      doc: Source height
+    srcMemoryType:
+      type: hipMemoryType
+      doc: Source memory type
+    srcHost:
+      type: const void*
+      doc: Source pointer
+    srcDevice:
+      type: hipDeviceptr_t
+      doc: Source device
+    srcArray:
+      type: hipArray_t
+      doc: Source array
+    srcPitch:
+      type: size_t
+      doc: Source pitch
+    dstXInBytes:
+      type: size_t
+      doc: Destination width in bytes
+    dstY:
+      type: size_t
+      doc: Destination height
+    dstMemoryType:
+      type: hipMemoryType
+      doc: Destination memory type
+    dstHost:
+      type: void*
+      doc: Destination pointer
+    dstDevice:
+      type: hipDeviceptr_t
+      doc: Destination device
+    dstArray:
+      type: hipArray_t
+      doc: Destination array
+    dstPitch:
+      type: size_t
+      doc: Destination pitch
+    WidthInBytes:
+      type: size_t
+      doc: Width in bytes of the 2D memory copy
+    Height:
+      type: size_t
+      doc: Height of the 2D memory copy
+- enum: hipMemcpyKind
+  doc: Memory copy types
+  enumerators:
+    hipMemcpyHostToHost:
+      value: 0
+      doc: Host-to-Host Copy
+    hipMemcpyHostToDevice:
+      value: 1
+      doc: Host-to-Device Copy
+    hipMemcpyDeviceToHost:
+      value: 2
+      doc: Device-to-Host Copy
+    hipMemcpyDeviceToDevice:
+      value: 3
+      doc: Device-to-Device Copy
+    hipMemcpyDefault:
+      value: 4
+      doc: Runtime will automatically determine copy-kind based on virtual addresses.
+    hipMemcpyDeviceToDeviceNoCU:
+      value: 1024
+      doc: Device-to-Device Copy without using compute units
+- struct: hipPitchedPtr
+  doc: HIP pithed pointer
+  fields:
+    ptr:
+      type: void*
+      doc: Pointer to the allocated memory
+    pitch:
+      type: size_t
+      doc: Pitch in bytes
+    xsize:
+      type: size_t
+      doc: Logical size of the first dimension of allocation in elements
+    ysize:
+      type: size_t
+      doc: Logical size of the second dimension of allocation in elements
+- struct: hipExtent
+  doc: HIP extent
+  fields:
+    # Width in elements when referring to array memory, in bytes when referring to
+    width:
+      type: size_t
+    # linear memory
+    height:
+      type: size_t
+    depth:
+      type: size_t
+- struct: hipPos
+  doc: HIP position
+  fields:
+    x:
+      type: size_t
+      doc: X coordinate
+    y:
+      type: size_t
+      doc: Y coordinate
+    z:
+      type: size_t
+      doc: Z coordinate
+- struct: hipMemcpy3DParms
+  doc: HIP 3D memory copy parameters
+  fields:
+    srcArray:
+      type: hipArray_t
+      doc: Source array
+    srcPos:
+      type: struct hipPos
+      doc: Source position
+    srcPtr:
+      type: struct hipPitchedPtr
+      doc: Source pointer
+    dstArray:
+      type: hipArray_t
+      doc: Destination array
+    dstPos:
+      type: struct hipPos
+      doc: Destination position
+    dstPtr:
+      type: struct hipPitchedPtr
+      doc: Destination pointer
+    extent:
+      type: struct hipExtent
+      doc: Extent of 3D memory copy
+    kind:
+      type: enum hipMemcpyKind
+      doc: Kind of 3D memory copy
+- struct: HIP_MEMCPY3D
+  doc: HIP 3D memory copy
+  fields:
+    srcXInBytes:
+      type: size_t
+      doc: Source X in bytes
+    srcY:
+      type: size_t
+      doc: Source Y
+    srcZ:
+      type: size_t
+      doc: Source Z
+    srcLOD:
+      type: size_t
+      doc: Source LOD
+    srcMemoryType:
+      type: hipMemoryType
+      doc: Source memory type
+    srcHost:
+      type: const void*
+      doc: Source host pointer
+    srcDevice:
+      type: hipDeviceptr_t
+      doc: Source device
+    srcArray:
+      type: hipArray_t
+      doc: Source array
+    srcPitch:
+      type: size_t
+      doc: Source pitch
+    srcHeight:
+      type: size_t
+      doc: Source height
+    dstXInBytes:
+      type: size_t
+      doc: Destination X in bytes
+    dstY:
+      type: size_t
+      doc: Destination Y
+    dstZ:
+      type: size_t
+      doc: Destination Z
+    dstLOD:
+      type: size_t
+      doc: Destination LOD
+    dstMemoryType:
+      type: hipMemoryType
+      doc: Destination memory type
+    dstHost:
+      type: void*
+      doc: Destination host pointer
+    dstDevice:
+      type: hipDeviceptr_t
+      doc: Destination device
+    dstArray:
+      type: hipArray_t
+      doc: Destination array
+    dstPitch:
+      type: size_t
+      doc: Destination pitch
+    dstHeight:
+      type: size_t
+      doc: Destination height
+    WidthInBytes:
+      type: size_t
+      doc: Width in bytes of 3D memory copy
+    Height:
+      type: size_t
+      doc: Height in bytes of 3D memory copy
+    Depth:
+      type: size_t
+      doc: Depth in bytes of 3D memory copy
+- enum: hipMemLocationType
+  doc: Specifies the type of location
+  enumerators:
+    hipMemLocationTypeInvalid:
+      value: 0
+    hipMemLocationTypeNone:
+      value: 0
+    hipMemLocationTypeDevice:
+      value: 1
+      doc: Device location, thus it's HIP device ID
+    hipMemLocationTypeHost:
+      value: 2
+      doc: Host location, id is ignored
+    hipMemLocationTypeHostNuma:
+      value: 3
+      doc: Host NUMA node location, id is host NUMA node id
+    hipMemLocationTypeHostNumaCurrent:
+      value: 4
+      doc: Host NUMA node closest to current thread’s CPU, id is ignored
+- struct: hipMemLocation
+  doc: Specifies a memory location.
+  doxygen:
+    details: To specify a gpu, set type = @p hipMemLocationTypeDevice and set id = the gpu's device ID
+  fields:
+    type:
+      type: hipMemLocationType
+      doc: Specifies the location type, which describes the meaning of id
+    id:
+      type: int
+      doc: Identifier for the provided location type @p hipMemLocationType
+- enum: hipMemcpyFlags
+  doc: Flags to specify for copies within a batch. Used with hipMemcpyBatchAsync
+  enumerators:
+    hipMemcpyFlagDefault:
+      value: 0x0
+      doc: Default flag
+    hipMemcpyFlagPreferOverlapWithCompute:
+      value: 0x1
+      doc: Tries to overlap copy with compute work.
+    hipMemcpyFlagExtPreferCE:
+      value: 0x100
+      doc: Prefer copy engine over compute engine.
+    hipMemcpyFlagExtOpSwap:
+      value: 0x200
+      doc: Swap contents of src and dst.
+    hipMemcpyFlagExtOpIndirectSrc:
+      value: 0x400
+      doc: The src pointer holds the address of the real source pointer, read when the copy runs rather
+        than when it is submitted.
+    hipMemcpyFlagExtOpIndirectDst:
+      value: 0x800
+      doc: Same as IndirectSrc, but for the dst pointer.
+    hipMemcpyFlagExtPreferComputeEngine:
+      value: 0x1000
+      doc: Prefer compute engine over copy engine. Linear copies only. hipExtMemcpyBatchAsync only.
+    hipMemcpyFlagExtPreferLinear:
+      value: 0x2000
+      doc: Prefer issuing each copy individually. hipExtMemcpyBatchAsync only.
+    hipMemcpyFlagExtPreferBroadcast:
+      value: 0x4000
+      doc: Prefer one broadcast for copies with the same src and size. Linear copies only. hipExtMemcpyBatchAsync
+        only.
+- enum: hipExtMemcpyWaitOp
+  doc: Comparison function for a per-entry wait in hipExtMemcpyBatchAsync. Numbered to match the underlying
+    HSA wait function.
+  enumerators:
+    hipExtMemcpyWaitNone:
+      value: 0
+      doc: No wait; addr must be NULL
+    hipExtMemcpyWaitLt:
+      value: 1
+      doc: '*addr < value'
+    hipExtMemcpyWaitLe:
+      value: 2
+      doc: '*addr <= value'
+    hipExtMemcpyWaitEq:
+      value: 3
+      doc: '*addr == value'
+    hipExtMemcpyWaitNe:
+      value: 4
+      doc: '*addr != value'
+    hipExtMemcpyWaitGe:
+      value: 5
+      doc: '*addr >= value'
+    hipExtMemcpyWaitGt:
+      value: 6
+      doc: '*addr > value'
+- struct: hipExtMemcpyWait
+  doc: Per-entry wait condition for hipExtMemcpyBatchAsync, polled by the copy engine before the copy.
+  fields:
+    addr:
+      type: void*
+      doc: 8-byte aligned address to poll; NULL iff compareOp is None
+    value:
+      type: uint64_t
+      doc: Reference value for comparison
+    mask:
+      type: uint64_t
+      doc: AND mask applied before comparison (0 = full 64-bit word; needs 64-bit poll support)
+    compareOp:
+      type: uint32_t
+      doc: Comparison function; see hipExtMemcpyWaitOp
+    reserved0:
+      type: uint32_t
+      doc: Reserved; must be 0
+    reserved:
+      type: uint64_t[4]
+      doc: Reserved; must be 0 (future use)
+- enum: hipExtMemcpySignalOp
+  doc: Atomic operation for a per-entry signal in hipExtMemcpyBatchAsync.
+  enumerators:
+    hipExtMemcpySignalNone:
+      value: 0
+      doc: No signal; addr must be NULL
+    hipExtMemcpySignalWrite:
+      value: 1
+      doc: '*addr = data'
+    hipExtMemcpySignalAdd:
+      value: 2
+      doc: '*addr += data'
+    hipExtMemcpySignalSub:
+      value: 3
+      doc: '*addr -= data'
+- struct: hipExtMemcpySignal
+  doc: Per-entry signal-after-copy for hipExtMemcpyBatchAsync, applied by the copy engine after the copy.
+  fields:
+    addr:
+      type: void*
+      doc: 8-byte aligned address to signal; NULL iff signalOp is None
+    data:
+      type: uint64_t
+      doc: Data value for the atomic operation
+    signalOp:
+      type: uint32_t
+      doc: Atomic operation; see hipExtMemcpySignalOp
+    reserved0:
+      type: uint32_t
+      doc: Reserved; must be 0
+    reserved:
+      type: uint64_t[5]
+      doc: Reserved; must be 0 (future use)
+- enum: hipMemcpySrcAccessOrder
+  doc: Flags to specify order in which source pointer is accessed by Batch memcpy
+  enumerators:
+    hipMemcpySrcAccessOrderInvalid:
+      value: 0x0
+      doc: Default Invalid.
+    hipMemcpySrcAccessOrderStream:
+      value: 0x1
+      doc: Access to source pointer must be in stream order.
+    hipMemcpySrcAccessOrderDuringApiCall:
+      value: 0x2
+      doc: Access to source pointer can be out of stream order and all accesses must be complete before
+        API call returns.
+    hipMemcpySrcAccessOrderAny:
+      value: 0x3
+      doc: Access to the source pointer can be out of stream order and the accesses can happen even after
+        the API call return.
+    hipMemcpySrcAccessOrderMax:
+      value: 0x7FFFFFFF
+- struct: hipMemcpyAttributes
+  doc: Attributes for copies within a batch.
+  fields:
+    srcAccessOrder:
+      type: hipMemcpySrcAccessOrder
+      doc: Source access ordering to be observed for copies with this attribute.
+    srcLocHint:
+      type: hipMemLocation
+      doc: Location hint for src operand.
+    dstLocHint:
+      type: hipMemLocation
+      doc: Location hint for destination operand.
+    flags:
+      type: unsigned int
+      doc: Additional Flags for copies. See hipMemcpyFlags.
+- struct: hipExtMemcpyAttributes
+  doc: Attributes for copies within a batch submitted through hipExtMemcpyBatchAsync. hipMemcpyAttributes
+    plus a reserved tail; do not cast between the two.
+  fields:
+    srcAccessOrder:
+      type: hipMemcpySrcAccessOrder
+      doc: Source access ordering; see hipMemcpySrcAccessOrder.
+    srcLocHint:
+      type: hipMemLocation
+      doc: Location hint for src operand.
+    dstLocHint:
+      type: hipMemLocation
+      doc: Location hint for destination operand.
+    flags:
+      type: unsigned int
+      doc: Op selection and hints; see hipMemcpyFlags.
+    reserved:
+      type: uint32_t[8]
+      doc: Reserved; must be 0 (future use).
+- enum: hipMemcpy3DOperandType
+  doc: Operand types for individual copies within a batch
+  enumerators:
+    hipMemcpyOperandTypePointer:
+      value: 0x1
+      doc: Mempcy operand is a valid pointer.
+    hipMemcpyOperandTypeArray:
+      value: 0x2
+      doc: Memcpy operand is a valid hipArray.
+    hipMemcpyOperandTypeMax:
+      value: 0x7FFFFFFF
+- struct: hipOffset3D
+  doc: Struct representing offset into a hipArray_t in elements.
+  fields:
+    x:
+      type: size_t
+    y:
+      type: size_t
+    z:
+      type: size_t
+- struct: hipMemcpy3DOperand
+  doc: Struct representing an operand for copy with hipMemcpy3DBatchAsync.
+  fields:
+    type:
+      type: hipMemcpy3DOperandType
+    op:
+      union:
+        ptr:
+          struct:
+            ptr:
+              type: void*
+            rowLength:
+              type: size_t
+              doc: Length of each row in elements.
+            layerHeight:
+              type: size_t
+              doc: Height of each layer in elements.
+            locHint:
+              type: hipMemLocation
+              doc: Location Hint for the operand.
+        array:
+          struct:
+            array:
+              type: hipArray_t
+              doc: Array struct for hipMemcpyOperandTypeArray.
+            offset:
+              type: hipOffset3D
+              doc: Offset into array in elements.
+- struct: hipMemcpy3DBatchOp
+  doc: HIP 3D Batch Op
+  fields:
+    src:
+      type: hipMemcpy3DOperand
+    dst:
+      type: hipMemcpy3DOperand
+    extent:
+      type: hipExtent
+    srcAccessOrder:
+      type: hipMemcpySrcAccessOrder
+    flags:
+      type: unsigned int
+- struct: hipMemcpy3DPeerParms
+  fields:
+    srcArray:
+      type: hipArray_t
+      doc: Source memory address
+    srcPos:
+      type: hipPos
+      doc: Source position offset
+    srcPtr:
+      type: hipPitchedPtr
+      doc: Pitched source memory address
+    srcDevice:
+      type: int
+      doc: Source device
+    dstArray:
+      type: hipArray_t
+      doc: Destination memory address
+    dstPos:
+      type: hipPos
+      doc: Destination position offset
+    dstPtr:
+      type: hipPitchedPtr
+      doc: Pitched destination memory address
+    dstDevice:
+      type: int
+      doc: Destination device
+    extent:
+      type: hipExtent
+      doc: Requested memory copy size
+- enum: hipFunction_attribute
+  enumerators:
+    HIP_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK:
+      doc: The maximum number of threads per block. Depends on function and device.
+    HIP_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES:
+      doc: The statically allocated shared memory size in bytes per block required by the function.
+    HIP_FUNC_ATTRIBUTE_CONST_SIZE_BYTES:
+      doc: The user-allocated constant memory by the function in bytes.
+    HIP_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES:
+      doc: The local memory usage of each thread by this function in bytes.
+    HIP_FUNC_ATTRIBUTE_NUM_REGS:
+      doc: The number of registers used by each thread of this function.
+    HIP_FUNC_ATTRIBUTE_PTX_VERSION:
+      doc: PTX version
+    HIP_FUNC_ATTRIBUTE_BINARY_VERSION:
+      doc: Binary version
+    HIP_FUNC_ATTRIBUTE_CACHE_MODE_CA:
+      doc: Cache mode
+    HIP_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES:
+      doc: The maximum dynamic shared memory per block for this function in bytes.
+    HIP_FUNC_ATTRIBUTE_PREFERRED_SHARED_MEMORY_CARVEOUT:
+      doc: The shared memory carveout preference in percent of the maximum shared memory.
+    HIP_FUNC_ATTRIBUTE_CLUSTER_DIM_MUST_BE_SET:
+      doc: the kernel must launch with a valid cluster size specified.
+    HIP_FUNC_ATTRIBUTE_REQUIRED_CLUSTER_WIDTH:
+      doc: The required cluster width in blocks
+    HIP_FUNC_ATTRIBUTE_REQUIRED_CLUSTER_HEIGHT:
+      doc: The required cluster height in blocks
+    HIP_FUNC_ATTRIBUTE_REQUIRED_CLUSTER_DEPTH:
+      doc: The required cluster depth in blocks
+    HIP_FUNC_ATTRIBUTE_NON_PORTABLE_CLUSTER_SIZE_ALLOWED:
+      doc: Is the function allowed to launch with non-portable cluster size.
+    HIP_FUNC_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE:
+      doc: The block scheduling policy of a function.
+    HIP_FUNC_ATTRIBUTE_MAX:
+- enum: hipPointer_attribute
+  enumerators:
+    HIP_POINTER_ATTRIBUTE_CONTEXT:
+      value: 1
+      doc: |-
+        The context on which a pointer was allocated
+        @warning This attribute is not supported in HIP
+    HIP_POINTER_ATTRIBUTE_MEMORY_TYPE:
+      doc: memory type describing the location of a pointer
+    HIP_POINTER_ATTRIBUTE_DEVICE_POINTER:
+      doc: address at which the pointer is allocated on the device
+    HIP_POINTER_ATTRIBUTE_HOST_POINTER:
+      doc: address at which the pointer is allocated on the host
+    HIP_POINTER_ATTRIBUTE_P2P_TOKENS:
+      doc: |-
+        A pair of tokens for use with Linux kernel interface
+        @warning This attribute is not supported in HIP
+    HIP_POINTER_ATTRIBUTE_SYNC_MEMOPS:
+      doc: Synchronize every synchronous memory operation initiated on this region
+    HIP_POINTER_ATTRIBUTE_BUFFER_ID:
+      doc: Unique ID for an allocated memory region
+    HIP_POINTER_ATTRIBUTE_IS_MANAGED:
+      doc: Indicates if the pointer points to managed memory
+    HIP_POINTER_ATTRIBUTE_DEVICE_ORDINAL:
+      doc: device ordinal of a device on which a pointer was allocated or registered
+    HIP_POINTER_ATTRIBUTE_IS_LEGACY_HIP_IPC_CAPABLE:
+      doc: |-
+        if this pointer maps to an allocation
+        that is suitable for hipIpcGetMemHandle
+        @warning This attribute is not supported in
+        HIP
+    HIP_POINTER_ATTRIBUTE_RANGE_START_ADDR:
+      doc: Starting address for this requested pointer
+    HIP_POINTER_ATTRIBUTE_RANGE_SIZE:
+      doc: Size of the address range for this requested pointer
+    HIP_POINTER_ATTRIBUTE_MAPPED:
+      doc: tells if this pointer is in a valid address range that is mapped to a backing allocation
+    HIP_POINTER_ATTRIBUTE_ALLOWED_HANDLE_TYPES:
+      doc: Bitmask of allowed hipmemAllocationHandleType for this allocation @warning This attribute is
+        not supported in HIP
+    HIP_POINTER_ATTRIBUTE_IS_GPU_DIRECT_RDMA_CAPABLE:
+      doc: |-
+        returns if the memory referenced by
+        this pointer can be used with the
+        GPUDirect RDMA API
+        @warning This attribute is not supported
+        in HIP
+    HIP_POINTER_ATTRIBUTE_ACCESS_FLAGS:
+      doc: Returns the access flags the device associated with for the corresponding memory referenced
+        by the ptr
+    HIP_POINTER_ATTRIBUTE_MEMPOOL_HANDLE:
+      doc: |-
+        Returns the mempool handle for the allocation if
+        it was allocated from a mempool
+        @warning This attribute is not supported in HIP
