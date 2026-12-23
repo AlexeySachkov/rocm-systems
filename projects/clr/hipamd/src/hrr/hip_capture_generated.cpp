@@ -1433,13 +1433,13 @@ static hipError_t capture_hipGetDeviceFlags(unsigned int* flags) {
 }
 
 // Generated shim
-static hipError_t capture_hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int device) {
-  hipError_t r = g_real_table.hipGetDevicePropertiesR0600_fn(prop, device);
+static hipError_t capture_hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int deviceId) {
+  hipError_t r = g_real_table.hipGetDevicePropertiesR0600_fn(prop, deviceId);
   if (r == hipSuccess) {
     hrr_args_hipGetDevicePropertiesR0600 a{};
     a.ret         = static_cast<int32_t>(r);
     a.prop = reinterpret_cast<uint64_t>(prop);
-    a.device = static_cast<decltype(a.device)>(device);
+    a.deviceId = static_cast<decltype(a.deviceId)>(deviceId);
     hrr_cap::writer::write_event_raw(HRR_API_HIPGETDEVICEPROPERTIESR0600, &a.hdr, sizeof(a));
   }
   return r;
@@ -5499,14 +5499,14 @@ static hipError_t capture_hipMemcpyToSymbolAsync_spt(const void* symbol, const v
 }
 
 // Generated shim
-static hipError_t capture_hipMemcpyFromArray_spt(void* dst, hipArray_const_t src, size_t wOffsetSrc, size_t hOffset, size_t count, hipMemcpyKind kind) {
-  hipError_t r = g_real_table.hipMemcpyFromArray_spt_fn(dst, src, wOffsetSrc, hOffset, count, kind);
+static hipError_t capture_hipMemcpyFromArray_spt(void* dst, hipArray_const_t srcArray, size_t wOffset, size_t hOffset, size_t count, hipMemcpyKind kind) {
+  hipError_t r = g_real_table.hipMemcpyFromArray_spt_fn(dst, srcArray, wOffset, hOffset, count, kind);
   if (r == hipSuccess) {
     hrr_args_hipMemcpyFromArray_spt a{};
     a.ret         = static_cast<int32_t>(r);
     a.dst = reinterpret_cast<uint64_t>(dst);
-    a.src = reinterpret_cast<uint64_t>(src);
-    a.wOffsetSrc = static_cast<decltype(a.wOffsetSrc)>(wOffsetSrc);
+    a.srcArray = reinterpret_cast<uint64_t>(srcArray);
+    a.wOffset = static_cast<decltype(a.wOffset)>(wOffset);
     a.hOffset = static_cast<decltype(a.hOffset)>(hOffset);
     a.count = static_cast<decltype(a.count)>(count);
     a.kind = static_cast<decltype(a.kind)>(kind);
@@ -5535,16 +5535,16 @@ static hipError_t capture_hipMemcpy2DToArray_spt(hipArray_t dst, size_t wOffset,
 }
 
 // Generated shim
-static hipError_t capture_hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffsetSrc, size_t hOffsetSrc, size_t width, size_t height, hipMemcpyKind kind, hipStream_t stream) {
-  hipError_t r = g_real_table.hipMemcpy2DFromArrayAsync_spt_fn(dst, dpitch, src, wOffsetSrc, hOffsetSrc, width, height, kind, stream);
+static hipError_t capture_hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset, size_t hOffset, size_t width, size_t height, hipMemcpyKind kind, hipStream_t stream) {
+  hipError_t r = g_real_table.hipMemcpy2DFromArrayAsync_spt_fn(dst, dpitch, src, wOffset, hOffset, width, height, kind, stream);
   if (r == hipSuccess) {
     hrr_args_hipMemcpy2DFromArrayAsync_spt a{};
     a.ret         = static_cast<int32_t>(r);
     a.dst = reinterpret_cast<uint64_t>(dst);
     a.dpitch = static_cast<decltype(a.dpitch)>(dpitch);
     a.src = reinterpret_cast<uint64_t>(src);
-    a.wOffsetSrc = static_cast<decltype(a.wOffsetSrc)>(wOffsetSrc);
-    a.hOffsetSrc = static_cast<decltype(a.hOffsetSrc)>(hOffsetSrc);
+    a.wOffset = static_cast<decltype(a.wOffset)>(wOffset);
+    a.hOffset = static_cast<decltype(a.hOffset)>(hOffset);
     a.width = static_cast<decltype(a.width)>(width);
     a.height = static_cast<decltype(a.height)>(height);
     a.kind = static_cast<decltype(a.kind)>(kind);
@@ -6371,21 +6371,21 @@ static hipError_t capture_hipExtHostAlloc(void** ptr, size_t size, unsigned int 
 }
 
 // Generated shim
-static hipError_t capture_hipDeviceGetTexture1DLinearMaxWidth(size_t* maxWidthInElements, const hipChannelFormatDesc* fmtDesc, int device) {
-  hipError_t r = g_real_table.hipDeviceGetTexture1DLinearMaxWidth_fn(maxWidthInElements, fmtDesc, device);
+static hipError_t capture_hipDeviceGetTexture1DLinearMaxWidth(size_t* max_width, const hipChannelFormatDesc* desc, int device) {
+  hipError_t r = g_real_table.hipDeviceGetTexture1DLinearMaxWidth_fn(max_width, desc, device);
   if (r == hipSuccess) {
     hrr_args_hipDeviceGetTexture1DLinearMaxWidth a{};
     a.ret         = static_cast<int32_t>(r);
-    a.maxWidthInElements = reinterpret_cast<uint64_t>(maxWidthInElements);
-    a.fmtDesc = reinterpret_cast<uint64_t>(fmtDesc);
+    a.max_width = reinterpret_cast<uint64_t>(max_width);
+    a.desc = reinterpret_cast<uint64_t>(desc);
     a.device = static_cast<decltype(a.device)>(device);
-    if (fmtDesc) {
-      std::memcpy(a.fmtDesc_bytes, fmtDesc, sizeof(hipChannelFormatDesc));
-      a.fmtDesc_present = 1;
+    if (desc) {
+      std::memcpy(a.desc_bytes, desc, sizeof(hipChannelFormatDesc));
+      a.desc_present = 1;
     }
-    if (maxWidthInElements) {
-      std::memcpy(a.maxWidthInElements_bytes, maxWidthInElements, sizeof(size_t));
-      a.maxWidthInElements_present = 1;
+    if (max_width) {
+      std::memcpy(a.max_width_bytes, max_width, sizeof(size_t));
+      a.max_width_present = 1;
     }
     hrr_cap::writer::write_event_raw(HRR_API_HIPDEVICEGETTEXTURE1DLINEARMAXWIDTH, &a.hdr, sizeof(a));
   }
@@ -6634,13 +6634,13 @@ static hipError_t capture_hipMemGetHandleForAddressRange(void* handle, hipDevice
 }
 
 // Generated shim
-static hipError_t capture_hipModuleGetFunctionCount(unsigned int* count, hipModule_t module) {
-  hipError_t r = g_real_table.hipModuleGetFunctionCount_fn(count, module);
+static hipError_t capture_hipModuleGetFunctionCount(unsigned int* count, hipModule_t mod) {
+  hipError_t r = g_real_table.hipModuleGetFunctionCount_fn(count, mod);
   if (r == hipSuccess) {
     hrr_args_hipModuleGetFunctionCount a{};
     a.ret         = static_cast<int32_t>(r);
     a.count = reinterpret_cast<uint64_t>(count);
-    a.module = reinterpret_cast<uint64_t>(module);
+    a.mod = reinterpret_cast<uint64_t>(mod);
     hrr_cap::writer::write_event_raw(HRR_API_HIPMODULEGETFUNCTIONCOUNT, &a.hdr, sizeof(a));
   }
   return r;
@@ -6963,14 +6963,14 @@ static hipError_t capture_hipMemcpy3DPeerAsync(hipMemcpy3DPeerParms* p, hipStrea
 }
 
 // Generated shim
-static hipError_t capture_hipGetDriverEntryPoint(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* status) {
-  hipError_t r = g_real_table.hipGetDriverEntryPoint_fn(symbol, funcPtr, flags, status);
+static hipError_t capture_hipGetDriverEntryPoint(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* driverStatus) {
+  hipError_t r = g_real_table.hipGetDriverEntryPoint_fn(symbol, funcPtr, flags, driverStatus);
   if (r == hipSuccess) {
     hrr_args_hipGetDriverEntryPoint a{};
     a.ret         = static_cast<int32_t>(r);
     a.symbol = reinterpret_cast<uint64_t>(symbol);
     a.flags = static_cast<decltype(a.flags)>(flags);
-    a.status = reinterpret_cast<uint64_t>(status);
+    a.driverStatus = reinterpret_cast<uint64_t>(driverStatus);
     // funcPtr is not recorded, see UNRECORDED_OUTPUTS in the generator.
     hrr_cap::writer::write_event_raw(HRR_API_HIPGETDRIVERENTRYPOINT, &a.hdr, sizeof(a));
   }
@@ -6978,14 +6978,14 @@ static hipError_t capture_hipGetDriverEntryPoint(const char* symbol, void** func
 }
 
 // Generated shim
-static hipError_t capture_hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* status) {
-  hipError_t r = g_real_table.hipGetDriverEntryPoint_spt_fn(symbol, funcPtr, flags, status);
+static hipError_t capture_hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* driverStatus) {
+  hipError_t r = g_real_table.hipGetDriverEntryPoint_spt_fn(symbol, funcPtr, flags, driverStatus);
   if (r == hipSuccess) {
     hrr_args_hipGetDriverEntryPoint_spt a{};
     a.ret         = static_cast<int32_t>(r);
     a.symbol = reinterpret_cast<uint64_t>(symbol);
     a.flags = static_cast<decltype(a.flags)>(flags);
-    a.status = reinterpret_cast<uint64_t>(status);
+    a.driverStatus = reinterpret_cast<uint64_t>(driverStatus);
     // funcPtr is not recorded, see UNRECORDED_OUTPUTS in the generator.
     hrr_cap::writer::write_event_raw(HRR_API_HIPGETDRIVERENTRYPOINT_SPT, &a.hdr, sizeof(a));
   }
@@ -7009,15 +7009,15 @@ static hipError_t capture_hipMemPrefetchAsync_v2(const void* dev_ptr, size_t cou
 }
 
 // Generated shim
-static hipError_t capture_hipMemAdvise_v2(const void* dev_ptr, size_t count, hipMemoryAdvise advice, hipMemLocation device) {
-  hipError_t r = g_real_table.hipMemAdvise_v2_fn(dev_ptr, count, advice, device);
+static hipError_t capture_hipMemAdvise_v2(const void* dev_ptr, size_t count, hipMemoryAdvise advice, hipMemLocation location) {
+  hipError_t r = g_real_table.hipMemAdvise_v2_fn(dev_ptr, count, advice, location);
   if (r == hipSuccess) {
     hrr_args_hipMemAdvise_v2 a{};
     a.ret         = static_cast<int32_t>(r);
     a.dev_ptr = reinterpret_cast<uint64_t>(dev_ptr);
     a.count = static_cast<decltype(a.count)>(count);
     a.advice = static_cast<decltype(a.advice)>(advice);
-    std::memcpy(a.device_bytes, &device, sizeof(device));
+    std::memcpy(a.location_bytes, &location, sizeof(location));
     hrr_cap::writer::write_event_raw(HRR_API_HIPMEMADVISE_V2, &a.hdr, sizeof(a));
   }
   return r;
@@ -7394,14 +7394,14 @@ static hipError_t capture_hipOccupancyMaxPotentialClusterSize(int* clusterSize, 
 }
 
 // Generated shim
-static hipError_t capture_hipOccupancyMaxActiveClusters(int* numClusters, const void* f, const hipLaunchConfig_t* launchConfig) {
-  hipError_t r = g_real_table.hipOccupancyMaxActiveClusters_fn(numClusters, f, launchConfig);
+static hipError_t capture_hipOccupancyMaxActiveClusters(int* numClusters, const void* f, const hipLaunchConfig_t* config) {
+  hipError_t r = g_real_table.hipOccupancyMaxActiveClusters_fn(numClusters, f, config);
   if (r == hipSuccess) {
     hrr_args_hipOccupancyMaxActiveClusters a{};
     a.ret         = static_cast<int32_t>(r);
     a.numClusters = reinterpret_cast<uint64_t>(numClusters);
     a.f = reinterpret_cast<uint64_t>(f);
-    a.launchConfig = reinterpret_cast<uint64_t>(launchConfig);
+    a.config = reinterpret_cast<uint64_t>(config);
     hrr_cap::writer::write_event_raw(HRR_API_HIPOCCUPANCYMAXACTIVECLUSTERS, &a.hdr, sizeof(a));
   }
   return r;
@@ -7759,13 +7759,13 @@ static hipError_t capture_hipInitDevice(int device, unsigned int deviceFlags, un
 }
 
 // Generated shim
-static hipError_t capture_hipModuleEnumerateFunctions(hipFunction_t* functions, unsigned int numFunctions, hipModule_t module) {
-  hipError_t r = g_real_table.hipModuleEnumerateFunctions_fn(functions, numFunctions, module);
+static hipError_t capture_hipModuleEnumerateFunctions(hipFunction_t* functions, unsigned int numFunctions, hipModule_t mod) {
+  hipError_t r = g_real_table.hipModuleEnumerateFunctions_fn(functions, numFunctions, mod);
   if (r == hipSuccess) {
     hrr_args_hipModuleEnumerateFunctions a{};
     a.ret         = static_cast<int32_t>(r);
     a.numFunctions = static_cast<decltype(a.numFunctions)>(numFunctions);
-    a.module = reinterpret_cast<uint64_t>(module);
+    a.mod = reinterpret_cast<uint64_t>(mod);
     if (functions) a.functions = reinterpret_cast<uint64_t>(*functions);
     hrr_cap::writer::write_event_raw(HRR_API_HIPMODULEENUMERATEFUNCTIONS, &a.hdr, sizeof(a));
   }
@@ -7814,14 +7814,14 @@ static hipError_t capture_hipKernelSetAttributeForDevice(hipKernel_t kernel, hip
 }
 
 // Generated shim
-static hipError_t capture_hipKernelSetCacheConfig(hipKernel_t kernel, hipFuncCache_t config, hipDevice_t dev) {
-  hipError_t r = g_real_table.hipKernelSetCacheConfig_fn(kernel, config, dev);
+static hipError_t capture_hipKernelSetCacheConfig(hipKernel_t kernel, hipFuncCache_t config, hipDevice_t device) {
+  hipError_t r = g_real_table.hipKernelSetCacheConfig_fn(kernel, config, device);
   if (r == hipSuccess) {
     hrr_args_hipKernelSetCacheConfig a{};
     a.ret         = static_cast<int32_t>(r);
     a.kernel = reinterpret_cast<uint64_t>(kernel);
     a.config = static_cast<decltype(a.config)>(config);
-    a.dev = static_cast<uint64_t>(static_cast<int>(dev));
+    a.device = static_cast<uint64_t>(static_cast<int>(device));
     hrr_cap::writer::write_event_raw(HRR_API_HIPKERNELSETCACHECONFIG, &a.hdr, sizeof(a));
   }
   return r;
@@ -8309,8 +8309,8 @@ extern hipError_t capture_hipModuleLoadDataEx(hipModule_t* module, const void* i
 extern hipError_t capture_hipModuleUnload(hipModule_t module);
 extern hipError_t capture_hipExtModuleLaunchKernel(hipFunction_t f, uint32_t globalWorkSizeX, uint32_t globalWorkSizeY, uint32_t globalWorkSizeZ, uint32_t localWorkSizeX, uint32_t localWorkSizeY, uint32_t localWorkSizeZ, size_t sharedMemBytes, hipStream_t hStream, void** kernelParams, void** extra, hipEvent_t startEvent, hipEvent_t stopEvent, uint32_t flags);
 extern hipError_t capture_hipMemcpy3D_spt(const struct hipMemcpy3DParms* p);
-extern hipError_t capture_hipMemcpy3DAsync_spt(const hipMemcpy3DParms* p, hipStream_t stream);
-extern hipError_t capture_hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDim, void** kernelParams, uint32_t sharedMemBytes, hipStream_t hStream);
+extern hipError_t capture_hipMemcpy3DAsync_spt(const struct hipMemcpy3DParms* p, hipStream_t stream);
+extern hipError_t capture_hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDimX, void** kernelParams, unsigned int sharedMemBytes, hipStream_t stream);
 extern hipError_t capture_hipLaunchKernel_spt(const void* function_address, dim3 numBlocks, dim3 dimBlocks, void** args, size_t sharedMemBytes, hipStream_t stream);
 extern hipError_t capture_hipGraphLaunch_spt(hipGraphExec_t graphExec, hipStream_t stream);
 extern hipError_t capture_hipGraphAddBatchMemOpNode(hipGraphNode_t* phGraphNode, hipGraph_t hGraph, const hipGraphNode_t* dependencies, size_t numDependencies, const hipBatchMemOpNodeParams* nodeParams);

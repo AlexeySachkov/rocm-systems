@@ -142,6 +142,10 @@ target_include_directories(amdhip64
     ${PROJECT_SOURCE_DIR}/include
     ${PROJECT_BINARY_DIR}/include)
 
+# hip_api_trace.cpp includes the dispatch table code generated from the HIP API
+# dispatch table spec into the build tree.
+hip_api_trace_add_source(amdhip64)
+
 target_compile_definitions(amdhip64 PRIVATE __HIP_PLATFORM_AMD__)
 
 target_compile_definitions(amdhip64 PRIVATE HIP_ABI_IMPL)

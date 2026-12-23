@@ -16,7 +16,7 @@ TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 import verify_header  # noqa: E402
-from hipapi import ctok, docs, emit_header, spec  # noqa: E402
+from hipapi import api_trace, ctok, docs, emit_header, spec  # noqa: E402
 
 HIP_DIR = TOOL_DIR.parents[1]
 SPEC = HIP_DIR / "api" / "hip_runtime_api.yaml"
@@ -323,6 +323,81 @@ class SpecTest(unittest.TestCase):
         self.assertTrue(all(len(l) <= 100 for l in lines))
         indent = " " * len("hipError_t hipSomeLongFunctionName(")
         self.assertTrue(all(l.startswith(indent + "size_t") for l in lines[1:]))
+
+
+TRACE_SPEC = SPEC.parent / "dispatch" / "hip_api_trace.yaml"
+CLR_DIR = HIP_DIR.parent / "clr" / "hipamd"
+
+
+class ApiTraceTest(unittest.TestCase):
+    def test_header_is_up_to_date(self):
+        data, tables = api_trace.load(TRACE_SPEC)
+        name = "projects/hip/api/dispatch/hip_api_trace.yaml"
+        header = CLR_DIR / "include" / "hip" / "amd_detail" / "hip_api_trace.hpp"
+        self.assertEqual(
+            api_trace.generate_header(data, tables, name), header.read_text()
+        )
+        # The dispatch table code is a build artifact; it must generate.
+        source = api_trace.generate_source(data, tables, name)
+        self.assertEqual(source.count("void UpdateDispatchTable("), len(tables))
+
+    def _load(self, tables, functions=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            api = {"items": [
+                {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+                {"function": "hipA", "params": {"p": {"type": "int", "default": 1}}},
+                {"function": "hipB_R1", "return_type": "const char*", "params": {}},
+            ]}  # fmt: skip
+            save_spec(Path(tmp) / "api.yaml", api)
+            data = {"api": "api.yaml", "tables": tables}
+            if functions:
+                data["functions"] = functions
+            (Path(tmp) / "t.yaml").write_text(spec.dump_yaml(data))
+            return api_trace.load(Path(tmp) / "t.yaml")
+
+    def test_generation(self):
+        data, tables = self._load(
+            {"T": {"doc": "Test table", "version": "T_TABLE", "major": 0, "steps": {
+                0: {"hipA": None, "hipA_spt": None, "hipB": {"implementation": "hipB_R1"}},
+                1: {"hipGone": {"implemented": False, "doc": "Provided by tools."}},
+            }}},
+            functions={"hipGone": {"return_type": "void", "params": {}}},
+        )  # fmt: skip
+        header = api_trace.generate_header(data, tables, "t")
+        self.assertIn("#define T_TABLE_STEP_VERSION 1", header)
+        # Slot types have no default arguments; _spt takes its base's signature.
+        self.assertIn("typedef hipError_t (*t_hipA)(int p);", header)
+        self.assertIn("typedef hipError_t (*t_hipA_spt)(int p);", header)
+        self.assertIn("typedef const char* (*t_hipB)(void);", header)
+        self.assertIn(
+            "  size_t size;\n  // T_TABLE_STEP_VERSION == 0\n  t_hipA hipA_fn;\n",
+            header,
+        )
+        self.assertIn(
+            "  // T_TABLE_STEP_VERSION == 1\n  // Provided by tools.\n  t_hipGone hipGone_fn;",
+            header,
+        )
+        source = api_trace.generate_source(data, tables, "t")
+        self.assertIn("hipError_t hipA_spt(int p);", source)
+        self.assertIn("table->hipB_fn = hip::hipB_R1;", source)
+        self.assertIn("table->hipGone_fn = nullptr;", source)
+
+    def test_errors(self):
+        cases = [
+            {"T": {"version": "T", "major": 0, "steps": {0: {"hipNope": None}}}},
+            {"T": {"version": "T", "major": 0, "steps": {0: {"hipA": None}, 2: {}}}},
+            {
+                "T": {
+                    "version": "T",
+                    "major": 0,
+                    "steps": {0: {"hipA": None}, 1: {"hipA": None}},
+                }
+            },
+            {"T": {"version": "T", "major": 0, "steps": {0: {"hipA": {"impl": "x"}}}}},
+        ]
+        for tables in cases:
+            with self.assertRaises(spec.SpecError, msg=tables):
+                self._load(tables)
 
 
 class DeprecationTest(unittest.TestCase):

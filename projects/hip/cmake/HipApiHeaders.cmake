@@ -17,12 +17,18 @@
 # configuring, and updated when a header changes. Call it after
 # hip_api_headers_generate().
 #
+#   hip_api_trace_generate(HEADER <path>)
+#   hip_api_trace_add_source(<target>)
+#
+# Regenerate clr's dispatch table header the same way, and generate the
+# dispatch table code in the build tree when <target> is built.
+#
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>])
 #
 # Regenerates the mirrors when a spec, the generator or a mirror changed since
 # the last generation; otherwise does nothing. It runs at configure time, and the specs and the
 # generator are configure dependencies: after editing a spec, the next build
-# re-runs CMake, which regenerates the mirror before anything is compiled.
+# re-runs CMake, which regenerates the mirrors before anything is compiled.
 # A mirror is rewritten only if its content changes. Requires Python 3 with
 # PyYAML; without it, or without runtimes/api-headers (detached checkout),
 # the checked-in mirrors are used as they are.
@@ -33,6 +39,49 @@ set(_HIP_API_DIR "${CMAKE_CURRENT_LIST_DIR}/..")
 
 set(HIP_API_HEADERS_DIR "${_HIP_API_DIR}/../../runtimes/api-headers"
     CACHE PATH "Source directory of runtimes/api-headers (holds the generated HIP headers)")
+
+# Python with PyYAML for the generator, or "" (with a warning) if unavailable.
+function(_hip_api_python out_var what)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -c "import yaml"
+    RESULT_VARIABLE yaml_missing
+    OUTPUT_QUIET ERROR_QUIET
+  )
+  if(yaml_missing)
+    message(WARNING "PyYAML is not available for ${Python3_EXECUTABLE}: using the checked-in "
+                    "${what} without regenerating them from the HIP API specs")
+    set(${out_var} "" PARENT_SCOPE)
+  else()
+    set(${out_var} "${Python3_EXECUTABLE}" PARENT_SCOPE)
+  endif()
+endfunction()
+
+# Runs COMMAND at configure time if an input or an output changed since the
+# last run (recorded by a stamp in the build tree). Inputs and outputs become
+# configure dependencies, so a change re-runs CMake on the next build.
+function(_hip_api_run_if_stale)
+  cmake_parse_arguments(PARSE_ARGV 0 ARG "" "STAMP;DESCRIPTION" "INPUTS;OUTPUTS;COMMAND")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ARG_INPUTS} ${ARG_OUTPUTS})
+  set(stamp "${CMAKE_CURRENT_BINARY_DIR}/hip-api-headers/${ARG_STAMP}.stamp")
+  set(stale FALSE)
+  foreach(file IN LISTS ARG_INPUTS ARG_OUTPUTS)
+    if(NOT EXISTS "${stamp}" OR "${file}" IS_NEWER_THAN "${stamp}")
+      set(stale TRUE)
+      break()
+    endif()
+  endforeach()
+  if(NOT stale)
+    return()
+  endif()
+  message(STATUS "${ARG_DESCRIPTION}")
+  execute_process(COMMAND ${ARG_COMMAND} RESULT_VARIABLE failed ERROR_VARIABLE error)
+  if(failed)
+    message(FATAL_ERROR "${ARG_DESCRIPTION} failed:\n${error}")
+  endif()
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/hip-api-headers")
+  file(TOUCH "${stamp}")
+endfunction()
 
 function(hip_api_headers_generate)
   cmake_parse_arguments(PARSE_ARGV 0 ARG "" "API_HEADERS_DIR" "")
@@ -46,21 +95,11 @@ function(hip_api_headers_generate)
                    "not generating the headers from the HIP API specs")
     return()
   endif()
-
-  find_package(Python3 COMPONENTS Interpreter REQUIRED)
-  execute_process(
-    COMMAND "${Python3_EXECUTABLE}" -c "import yaml"
-    RESULT_VARIABLE yaml_missing
-    OUTPUT_QUIET ERROR_QUIET
-  )
-  if(yaml_missing)
-    message(WARNING "PyYAML is not available for ${Python3_EXECUTABLE}: "
-                    "using the checked-in headers in ${mirror_dir} without "
-                    "regenerating them from the HIP API specs")
+  _hip_api_python(python "headers in ${mirror_dir}")
+  if(NOT python)
     return()
   endif()
 
-  set(generator "${hip_dir}/tools/hipapigen/hipapigen.py")
   file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
     "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
   # The HIP runtime API spec generates the headers that hip_runtime_api.h
@@ -69,34 +108,79 @@ function(hip_api_headers_generate)
   set(spec "${hip_dir}/api/hip_runtime_api.yaml")
   set(types "${mirror_dir}/hip_runtime_api_types.h")
   set(decls "${mirror_dir}/hip_runtime_api_decls.h")
-  set(mirrors "${types}" "${decls}")
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${inputs} ${mirrors})
+  _hip_api_run_if_stale(
+    STAMP "hip_runtime_api"
+    DESCRIPTION "Generating ${types} and ${decls} from ${spec}"
+    INPUTS ${inputs}
+    OUTPUTS "${types}" "${decls}"
+    COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" header "${spec}"
+            --shared-output "${types}" -o "${decls}"
+  )
+endfunction()
 
-  # The stamp records the last generation; regenerate if a spec, the
-  # generator or a mirror (e.g. edited by hand) changed since.
-  set(stamp "${CMAKE_CURRENT_BINARY_DIR}/hip-api-headers/hip_runtime_api.stamp")
-  set(stale FALSE)
-  foreach(input IN LISTS inputs mirrors)
-    if(NOT EXISTS "${stamp}" OR "${input}" IS_NEWER_THAN "${stamp}")
-      set(stale TRUE)
-      break()
-    endif()
-  endforeach()
-  if(NOT stale)
+# Regenerates clr's dispatch table header (hip_api_trace.hpp, checked in: it is
+# public) from the dispatch table spec (api/dispatch/hip_api_trace.yaml) when
+# it, the API spec or the generator changed; otherwise does nothing.
+function(hip_api_trace_generate)
+  cmake_parse_arguments(PARSE_ARGV 0 ARG "" "HEADER" "")
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  _hip_api_python(python "dispatch table header")
+  if(NOT python)
     return()
   endif()
-  message(STATUS "Generating ${types} and ${decls} from ${spec}")
-  execute_process(
-    COMMAND "${Python3_EXECUTABLE}" "${generator}" header "${spec}"
-            --shared-output "${types}" -o "${decls}"
-    RESULT_VARIABLE failed
-    ERROR_VARIABLE error
+  set(spec "${hip_dir}/api/dispatch/hip_api_trace.yaml")
+  file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
+    "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
+  _hip_api_run_if_stale(
+    STAMP "hip_api_trace.hpp"
+    DESCRIPTION "Generating ${ARG_HEADER} from ${spec}"
+    INPUTS ${inputs}
+    OUTPUTS "${ARG_HEADER}"
+    COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" api-trace "${spec}"
+            --header "${ARG_HEADER}"
   )
-  if(failed)
-    message(FATAL_ERROR "Generating the HIP runtime API headers from ${spec} failed:\n${error}")
+endfunction()
+
+# Adds to <target> the build rule that generates hip_api_trace_tables.inc (the
+# declarations of the hip:: implementations and the functions that fill the
+# dispatch tables, included by hip_api_trace.cpp) in the build tree, and puts
+# it on the target's include path. It is a build artifact, not checked in: the
+# rule re-runs when the specs or the generator change. Requires Python 3 with
+# PyYAML.
+function(hip_api_trace_add_source target)
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -c "import yaml"
+    RESULT_VARIABLE yaml_missing
+    OUTPUT_QUIET ERROR_QUIET
+  )
+  if(yaml_missing)
+    message(FATAL_ERROR "Building ${target} generates its dispatch table code from the HIP API "
+                        "specs, which requires PyYAML for ${Python3_EXECUTABLE}: pip install pyyaml")
   endif()
-  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/hip-api-headers")
-  file(TOUCH "${stamp}")
+  set(spec "${hip_dir}/api/dispatch/hip_api_trace.yaml")
+  file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
+    "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
+  set(out_dir "${CMAKE_CURRENT_BINARY_DIR}/hip-api-trace")
+  set(source "${out_dir}/hip_api_trace_tables.inc")
+  # The generator rewrites the .inc only when its content changes, so it is a
+  # byproduct of a rule stamped on every run: hip_api_trace.cpp recompiles only
+  # when the code actually changed.
+  add_custom_command(
+    OUTPUT "${source}.stamp"
+    BYPRODUCTS "${source}"
+    COMMAND "${Python3_EXECUTABLE}" "${hip_dir}/tools/hipapigen/hipapigen.py" api-trace "${spec}"
+            --source "${source}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${source}.stamp"
+    DEPENDS ${inputs}
+    COMMENT "Generating ${source} from ${spec}"
+    VERBATIM
+  )
+  target_sources(${target} PRIVATE "${source}.stamp")
+  set_source_files_properties("${source}" "${source}.stamp" PROPERTIES HEADER_FILE_ONLY ON)
+  target_sources(${target} PRIVATE "${source}")
+  target_include_directories(${target} PRIVATE "${out_dir}")
 endfunction()
 
 

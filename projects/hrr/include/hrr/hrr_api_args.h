@@ -1217,12 +1217,12 @@ typedef struct {
     uint64_t flags;
 } hrr_args_hipGetDeviceFlags;
 
-/* hipError_t hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int device) */
+/* hipError_t hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int deviceId) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t prop;
-    int32_t device;
+    int32_t deviceId;
 } hrr_args_hipGetDevicePropertiesR0600;
 
 /* hipError_t hipGetDevicePropertiesR0000(hipDeviceProp_tR0000* prop, int device) */
@@ -4307,7 +4307,7 @@ typedef struct {
     uint64_t stream;
 } hrr_args_hipMemcpyAsync_spt;
 
-/* hipError_t hipMemcpy3DAsync_spt(const hipMemcpy3DParms* p, hipStream_t stream) */
+/* hipError_t hipMemcpy3DAsync_spt(const struct hipMemcpy3DParms* p, hipStream_t stream) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
@@ -4361,13 +4361,13 @@ typedef struct {
     uint64_t stream;
 } hrr_args_hipMemcpyToSymbolAsync_spt;
 
-/* hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t src, size_t wOffsetSrc, size_t hOffset, size_t count, hipMemcpyKind kind) */
+/* hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t srcArray, size_t wOffset, size_t hOffset, size_t count, hipMemcpyKind kind) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t dst;
-    uint64_t src;
-    uint64_t wOffsetSrc;
+    uint64_t srcArray;
+    uint64_t wOffset;
     uint64_t hOffset;
     uint64_t count;
     int32_t kind;
@@ -4387,15 +4387,15 @@ typedef struct {
     int32_t kind;
 } hrr_args_hipMemcpy2DToArray_spt;
 
-/* hipError_t hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffsetSrc, size_t hOffsetSrc, size_t width, size_t height, hipMemcpyKind kind, hipStream_t stream) */
+/* hipError_t hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset, size_t hOffset, size_t width, size_t height, hipMemcpyKind kind, hipStream_t stream) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t dst;
     uint64_t dpitch;
     uint64_t src;
-    uint64_t wOffsetSrc;
-    uint64_t hOffsetSrc;
+    uint64_t wOffset;
+    uint64_t hOffset;
     uint64_t width;
     uint64_t height;
     int32_t kind;
@@ -4474,7 +4474,7 @@ typedef struct {
     uint64_t stream;
 } hrr_args_hipEventRecord_spt;
 
-/* hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDim, void** kernelParams, uint32_t sharedMemBytes, hipStream_t hStream) */
+/* hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDimX, void** kernelParams, unsigned int sharedMemBytes, hipStream_t stream) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
@@ -4482,12 +4482,12 @@ typedef struct {
     uint32_t gridDim_x;
     uint32_t gridDim_y;
     uint32_t gridDim_z;
-    uint32_t blockDim_x;
-    uint32_t blockDim_y;
-    uint32_t blockDim_z;
+    uint32_t blockDimX_x;
+    uint32_t blockDimX_y;
+    uint32_t blockDimX_z;
     uint64_t kernelParams;
     uint32_t sharedMemBytes;
-    uint64_t hStream;
+    uint64_t stream;
 } hrr_args_hipLaunchCooperativeKernel_spt;
 
 /* hipError_t hipLaunchKernel_spt(const void* function_address, dim3 numBlocks, dim3 dimBlocks, void** args, size_t sharedMemBytes, hipStream_t stream) */
@@ -4943,21 +4943,21 @@ typedef struct {
     uint32_t flags;
 } hrr_args_hipExtHostAlloc;
 
-/* hipError_t hipDeviceGetTexture1DLinearMaxWidth(size_t* maxWidthInElements, const hipChannelFormatDesc* fmtDesc, int device) */
+/* hipError_t hipDeviceGetTexture1DLinearMaxWidth(size_t* max_width, const hipChannelFormatDesc* desc, int device) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
-    uint64_t maxWidthInElements;
-    uint64_t fmtDesc;
+    uint64_t max_width;
+    uint64_t desc;
     int32_t device;
-    uint8_t fmtDesc_bytes[20];  /* hipChannelFormatDesc inline copy */
-    uint8_t fmtDesc_present;  /* 1 when fmtDesc was non-null */
-    uint8_t maxWidthInElements_bytes[8];  /* size_t inline copy */
-    uint8_t maxWidthInElements_present;  /* 1 when maxWidthInElements was non-null */
+    uint8_t desc_bytes[20];  /* hipChannelFormatDesc inline copy */
+    uint8_t desc_present;  /* 1 when desc was non-null */
+    uint8_t max_width_bytes[8];  /* size_t inline copy */
+    uint8_t max_width_present;  /* 1 when max_width was non-null */
 } hrr_args_hipDeviceGetTexture1DLinearMaxWidth;
 #ifdef HIP_INCLUDE_HIP_HIP_RUNTIME_H
-static_assert(sizeof(hipChannelFormatDesc) <= 20, "hrr_args_hipDeviceGetTexture1DLinearMaxWidth::fmtDesc_bytes too small for hipChannelFormatDesc");
-static_assert(sizeof(size_t) <= 8, "hrr_args_hipDeviceGetTexture1DLinearMaxWidth::maxWidthInElements_bytes too small for size_t");
+static_assert(sizeof(hipChannelFormatDesc) <= 20, "hrr_args_hipDeviceGetTexture1DLinearMaxWidth::desc_bytes too small for hipChannelFormatDesc");
+static_assert(sizeof(size_t) <= 8, "hrr_args_hipDeviceGetTexture1DLinearMaxWidth::max_width_bytes too small for size_t");
 #endif
 
 /* hipError_t hipStreamBatchMemOp(hipStream_t stream, unsigned int count, hipStreamBatchMemOpParams* paramArray, unsigned int flags) */
@@ -5160,12 +5160,12 @@ typedef struct {
     uint64_t flags;
 } hrr_args_hipMemGetHandleForAddressRange;
 
-/* hipError_t hipModuleGetFunctionCount(unsigned int* count, hipModule_t module) */
+/* hipError_t hipModuleGetFunctionCount(unsigned int* count, hipModule_t mod) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t count;
-    uint64_t module;
+    uint64_t mod;
 } hrr_args_hipModuleGetFunctionCount;
 
 /* hipError_t hipMemsetD2D8(hipDeviceptr_t dst, size_t dstPitch, unsigned char value, size_t width, size_t height) */
@@ -5342,24 +5342,24 @@ typedef struct {
     uint64_t stream;
 } hrr_args_hipMemcpy3DPeerAsync;
 
-/* hipError_t hipGetDriverEntryPoint(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* status) */
+/* hipError_t hipGetDriverEntryPoint(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* driverStatus) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t symbol;
     uint64_t funcPtr;
     uint64_t flags;
-    uint64_t status;
+    uint64_t driverStatus;
 } hrr_args_hipGetDriverEntryPoint;
 
-/* hipError_t hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* status) */
+/* hipError_t hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags, hipDriverEntryPointQueryResult* driverStatus) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t symbol;
     uint64_t funcPtr;
     uint64_t flags;
-    uint64_t status;
+    uint64_t driverStatus;
 } hrr_args_hipGetDriverEntryPoint_spt;
 
 /* hipError_t hipMemPrefetchAsync_v2(const void* dev_ptr, size_t count, hipMemLocation location, unsigned int flags, hipStream_t stream) */
@@ -5376,17 +5376,17 @@ typedef struct {
 static_assert(sizeof(hipMemLocation) <= 8, "hrr_args_hipMemPrefetchAsync_v2::location_bytes too small for hipMemLocation");
 #endif
 
-/* hipError_t hipMemAdvise_v2(const void* dev_ptr, size_t count, hipMemoryAdvise advice, hipMemLocation device) */
+/* hipError_t hipMemAdvise_v2(const void* dev_ptr, size_t count, hipMemoryAdvise advice, hipMemLocation location) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t dev_ptr;
     uint64_t count;
     int32_t advice;
-    uint8_t device_bytes[8];  /* hipMemLocation passed by value, inline copy */
+    uint8_t location_bytes[8];  /* hipMemLocation passed by value, inline copy */
 } hrr_args_hipMemAdvise_v2;
 #ifdef HIP_INCLUDE_HIP_HIP_RUNTIME_H
-static_assert(sizeof(hipMemLocation) <= 8, "hrr_args_hipMemAdvise_v2::device_bytes too small for hipMemLocation");
+static_assert(sizeof(hipMemLocation) <= 8, "hrr_args_hipMemAdvise_v2::location_bytes too small for hipMemLocation");
 #endif
 
 /* hipError_t hipStreamGetId(hipStream_t stream, unsigned long long* streamId) */
@@ -5627,13 +5627,13 @@ typedef struct {
     uint64_t config;
 } hrr_args_hipOccupancyMaxPotentialClusterSize;
 
-/* hipError_t hipOccupancyMaxActiveClusters(int* numClusters, const void* f, const hipLaunchConfig_t* launchConfig) */
+/* hipError_t hipOccupancyMaxActiveClusters(int* numClusters, const void* f, const hipLaunchConfig_t* config) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t numClusters;
     uint64_t f;
-    uint64_t launchConfig;
+    uint64_t config;
 } hrr_args_hipOccupancyMaxActiveClusters;
 
 /* hipError_t hipGreenCtxCreate(hipExecutionCtx_t* ctx, hipDevResourceDesc_t desc, int device, unsigned int flags) */
@@ -5867,13 +5867,13 @@ typedef struct {
     uint32_t flags;
 } hrr_args_hipInitDevice;
 
-/* hipError_t hipModuleEnumerateFunctions(hipFunction_t* functions, unsigned int numFunctions, hipModule_t module) */
+/* hipError_t hipModuleEnumerateFunctions(hipFunction_t* functions, unsigned int numFunctions, hipModule_t mod) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t functions;
     uint32_t numFunctions;
-    uint64_t module;
+    uint64_t mod;
 } hrr_args_hipModuleEnumerateFunctions;
 
 /* hipError_t hipDeviceFlushGPUDirectRDMAWrites(enum hipFlushGPUDirectRDMAWritesTarget target, enum hipFlushGPUDirectRDMAWritesScope scope) */
@@ -5902,13 +5902,13 @@ typedef struct {
     int32_t device;
 } hrr_args_hipKernelSetAttributeForDevice;
 
-/* hipError_t hipKernelSetCacheConfig(hipKernel_t kernel, hipFuncCache_t config, hipDevice_t dev) */
+/* hipError_t hipKernelSetCacheConfig(hipKernel_t kernel, hipFuncCache_t config, hipDevice_t device) */
 typedef struct {
     hrr_event_header hdr;
     int32_t ret;
     uint64_t kernel;
     int32_t config;
-    uint64_t dev;
+    uint64_t device;
 } hrr_args_hipKernelSetCacheConfig;
 
 /* hipError_t hipExtMemcpyBatchAsync(void** dsts, void** srcs, size_t* sizes, size_t* sizesDst, hipExtMemcpyWait* waits, hipExtMemcpySignal* signals, size_t count, hipExtMemcpyAttributes* attrs, size_t* attrsIdxs, size_t numAttrs, hipStream_t stream) */

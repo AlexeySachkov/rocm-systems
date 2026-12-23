@@ -11708,7 +11708,7 @@ void exit_HipDispatchTable_hipMemcpy3DAsync_spt(bool rocm_trace_exception, hipEr
             TraceLoggingBoolean(static_cast<uint8_t>(rocm_trace_exception), "exception"));
 }
 
-hipError_t probe_HipDispatchTable_hipMemcpy3DAsync_spt(const hipMemcpy3DParms * p, hipStream_t stream) {
+hipError_t probe_HipDispatchTable_hipMemcpy3DAsync_spt(const struct hipMemcpy3DParms * p, hipStream_t stream) {
     TraceLoggingWrite(rocm_hip, "hipMemcpy3DAsync_spt_enter",
             TraceLoggingLevel(ROCM_TRACE_LEVEL_INFORMATION),
             TraceLoggingKeyword(ROCM_TRACE_KW_API),
@@ -12154,7 +12154,7 @@ void exit_HipDispatchTable_hipLaunchCooperativeKernel_spt(bool rocm_trace_except
             TraceLoggingBoolean(static_cast<uint8_t>(rocm_trace_exception), "exception"));
 }
 
-hipError_t probe_HipDispatchTable_hipLaunchCooperativeKernel_spt(const void * f, dim3 gridDim, dim3 blockDim, void ** kernelParams, uint32_t sharedMemBytes, hipStream_t hStream) {
+hipError_t probe_HipDispatchTable_hipLaunchCooperativeKernel_spt(const void * f, dim3 gridDim, dim3 blockDim, void ** kernelParams, unsigned int sharedMemBytes, hipStream_t hStream) {
     TraceLoggingWrite(rocm_hip, "hipLaunchCooperativeKernel_spt_enter",
             TraceLoggingLevel(ROCM_TRACE_LEVEL_INFORMATION),
             TraceLoggingKeyword(ROCM_TRACE_KW_API),

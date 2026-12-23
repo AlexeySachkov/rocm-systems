@@ -23,6 +23,11 @@ Examples (from the repository root):
         --shared-output runtimes/api-headers/include/hip/hip_runtime_api_types.h \\
         -o runtimes/api-headers/include/hip/hip_runtime_api_decls.h --check
 
+    # Regenerate clr's dispatch table header (clr builds generate the .inc)
+    python3 projects/hip/tools/hipapigen/hipapigen.py api-trace \\
+        projects/hip/api/dispatch/hip_api_trace.yaml \\
+        --header projects/clr/hipamd/include/hip/amd_detail/hip_api_trace.hpp
+
     # Print the API list (name, signature, guarding conditions)
     python3 projects/hip/tools/hipapigen/hipapigen.py list projects/hip/api/hip_runtime_api.yaml
 """
@@ -34,7 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hipapi import emit_header, spec  # noqa: E402
+from hipapi import api_trace, emit_header, spec  # noqa: E402
 from hipapi.emit_header import declarator  # noqa: E402
 
 REPO_HIP_DIR = Path(__file__).resolve().parents[2]
@@ -88,6 +93,23 @@ def write_or_check(path: Path, text: str, check: bool, source: Path) -> bool:
     return True
 
 
+def cmd_api_trace(args: argparse.Namespace) -> int:
+    """Generates clr's dispatch table files from the dispatch table spec."""
+    if not args.header and not args.source:
+        sys.stderr.write("error: api-trace needs --header and/or --source\n")
+        return 2
+    data, tables = api_trace.load(args.spec)
+    name = spec_display_name(args.spec)
+    ok = True
+    if args.header:
+        text = api_trace.generate_header(data, tables, name)
+        ok &= write_or_check(args.header, text, args.check, args.spec)
+    if args.source:
+        text = api_trace.generate_source(data, tables, name)
+        ok &= write_or_check(args.source, text, args.check, args.spec)
+    return 0 if ok else 1
+
+
 def cmd_list(args: argparse.Namespace) -> int:
     """Lists the functions of the API: a minimal example of a non-header generator."""
     api = spec.load_spec(args.spec)
@@ -134,6 +156,26 @@ def main(argv: list[str]) -> int:
         help="Do not write; exit 1 if an output differs from the generated header",
     )
     p.set_defaults(func=cmd_header)
+
+    p = sub.add_parser(
+        "api-trace",
+        help="Generate the dispatch table files from the dispatch table spec",
+    )
+    p.add_argument("spec", type=Path, help="Dispatch table spec (api/dispatch/*.yaml)")
+    p.add_argument(
+        "--header", type=Path, help="Output hip_api_trace.hpp (public, checked in)"
+    )
+    p.add_argument(
+        "--source",
+        type=Path,
+        help="Output hip_api_trace_tables.inc (included by hip_api_trace.cpp; a build artifact)",
+    )
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="Do not write; exit 1 if an output differs from the generated one",
+    )
+    p.set_defaults(func=cmd_api_trace)
 
     p = sub.add_parser("list", help="List the functions defined by a spec")
     p.add_argument("spec", type=Path, help="Top-level YAML spec file")

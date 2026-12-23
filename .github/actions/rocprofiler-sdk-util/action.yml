@@ -136,6 +136,8 @@ runs:
         export CLR_DIR=$PWD/clr
         # Required by CLR's profiling API generator.
         python3 -m pip install cxxheaderparser
+        # Required by the HIP API spec generators that CLR's build runs.
+        python3 -m pip install pyyaml
         echo "Install HIP..."
         cd $CLR_DIR
         cmake \
