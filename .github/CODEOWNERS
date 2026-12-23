@@ -180,3 +180,4 @@
 
 # Runtimes
 /runtimes/                                                            @atgutier @saleelk
+/runtimes/api-headers/include/hip/                                    @atgutier @saleelk @ROCm/hip-reviewers

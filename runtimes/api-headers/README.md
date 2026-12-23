@@ -10,6 +10,7 @@ The headers are organized by API family under `include/`.
 
 - [ABCE](include/abce/README.md), the header-only Accelerated Blit Copy Engine
 - [AMDF](include/amdf/), the AMD Fabric API
+- [HIP](include/hip/), the HIP runtime API (`hip_runtime_api.h`)
 - [HSA](include/hsa/), the Heterogeneous System Architecture API
 - [Linux UAPI](include/uapi/), the userspace API headers used by ROCm runtimes
 
@@ -30,6 +31,11 @@ The row pitch alignment remains `size_t` and image support remains `bool`.
 | KFD ioctl and UDMABUF | `projects/rocr-runtime/libhsakmt/include/hsakmt/linux` in this repository |
 | KFD sysfs | [Linux `include/uapi/linux/kfd_sysfs.h`](https://github.com/torvalds/linux/blob/e83f63da2ac776fbc30861e4ce8b798df6ee8a7a/include/uapi/linux/kfd_sysfs.h) at `e83f63da2ac776fbc30861e4ce8b798df6ee8a7a` |
 | ABCE | `include/abce/` in this directory |
+| HIP | `projects/hip/include/hip/hip_runtime_api.h` in this repository |
+
+`hip/hip_runtime_api.h` is a copy of the HIP runtime API header that is being
+prepared to become generated from the HIP API specification
+(`docs/rfcs/hip-api-spec.md`). Builds do not use it yet.
 
 When mirroring AMDF, replace only the leading copyright and license notice
 with the AMD/MIT notice. Preserve every other byte, including comments.
