@@ -7,6 +7,7 @@ set(ROCPROFILER_CXX_HEADER_FILES
     constants.hpp
     enum_string.hpp
     hash.hpp
+    hip_enum_string.hpp
     name_info.hpp
     operators.hpp
     perfetto.hpp

@@ -18,7 +18,8 @@ projects/hip/
 │   ├── hip_runtime_api/            # one file per doxygen group or section: GlobalDefs.yaml,
 │   │                               # Memory.yaml, DriverTypes.yaml, GLInterop.yaml, Compiler.yaml, ...
 │   ├── hiprtc.yaml                 # the runtime compilation API (libhiprtc)
-│   └── hiprtc/
+│   ├── hiprtc/
+│   └── dispatch/hip_api_trace.yaml # the dispatch tables (see "Dispatch tables")
 ├── cmake/HipApiHeaders.cmake       # build: regenerates the mirrors; HIP include tree
 └── tools/hipapigen/
     ├── hipapigen.py                # generator CLI
@@ -123,6 +124,9 @@ A file marked `compiler_abi: true` (`Compiler.yaml`) holds the functions that
 the code the compiler generates calls (`__hipRegisterFunction`, ...), not
 programs: no header declares them, but they are part of the runtime's API
 (exported, traced).
+A file marked `phased_out: true` (`PhasedOut.yaml`) holds APIs that the runtime
+no longer implements nor exports, which only keep their (empty) dispatch table
+slots: no header declares them.
 
 ### Functions
 
@@ -427,6 +431,65 @@ first spec file, which is the order the HIP headers include them.
 Header implementation details stay in `hip_runtime_api.h` too, e.g. the
 `#pragma GCC visibility push(default)` around the API declarations, so that
 code built with `-fvisibility=hidden` still sees them with default visibility.
+
+## Dispatch tables
+
+The dispatch tables (`HipDispatchTable`, `HipCompilerDispatchTable`) hold a
+pointer to every HIP API function; tools such as rocprofiler intercept the API
+through them. `dispatch/hip_api_trace.yaml` lists the slots of each table, in
+ABI order, and nothing else; the signatures come from the API spec
+(`hip_runtime_api.yaml`, next to the `dispatch` directory). It generates:
+
+- clr's `hip/amd_detail/hip_api_trace.hpp` (version macros, `t_<api>` slot
+  types, the table structs). It is public, so it is checked in; clr builds
+  regenerate it when the spec changes, as for the generated API headers, and so does
+  the `hipapigen-api-trace` pre-commit hook.
+- `hip_api_trace_tables.inc` (declarations of the `hip::` implementations and
+  the `UpdateDispatchTable()` functions that fill the tables), which clr's
+  `hip_api_trace.cpp` includes. It is a build artifact: building `amdhip64`
+  generates it in the build tree (`hip_api_trace_add_source()`), so clr builds
+  need Python with PyYAML.
+
+```yaml
+HipDispatchTable:
+- hipApiName                       # a slot, named after an API function
+- hipChooseDevice:
+    implementation: hipChooseDeviceR0600   # the hip:: function that fills the slot
+- hipExtHostAlloc:
+    empty: true                    # phased out (PhasedOut.yaml): the slot stays, null
+- hipGraphNodeGetParams
+```
+
+A slot's type is its function's signature (no default arguments); `<api>_spt`
+slots take the signature of `<api>`. An empty slot keeps the layout of a table
+after its API was phased out: the API stays in the spec, in a file marked
+`phased_out: true` (`PhasedOut.yaml`), which no header declares and the
+runtime does not export. `HipToolsDispatchTable` (callbacks between the
+runtime and the tools, which are not API functions) is written by hand in
+clr's `hip/amd_detail/hip_api_trace_extra.hpp`, which the generated header
+includes.
+
+Tables have no versions of their own: tools are generated from the same specs
+(see `docs/rfcs/hip-api-spec.md`), and check a slot's offset against the
+table's `size` at run time. The version macros of the former header
+(`HIP_RUNTIME_API_TABLE_STEP_VERSION`, ...) stay, frozen at their last values,
+for compatibility: the generator emits them.
+
+rocprofiler-sdk traces the HIP API through the tables: its HIP API files are
+generated from the same spec (`hipapigen.py rocprofiler`). Its installed
+headers, `hip/runtime_api_id.h`, `hip/compiler_api_id.h` (the API IDs, slot
+indices), `hip/api_args.h` (the argument structs) and `cxx/hip_enum_string.hpp`
+(the enum labels), are checked in; rocprofiler-sdk builds regenerate them when
+the spec changes (`hip_rocprofiler_generate()`), and so does the
+`hipapigen-rocprofiler` pre-commit hook. The per-API tracing definitions and ABI
+checks it compiles (`hip_api_info.inc`, `hip_abi.inc`) are generated in its
+build tree (`hip_rocprofiler_add_sources()`).
+
+The tables are ABI: **only append slots**; never reorder, remove or change
+existing slots. The `HIP_ENFORCE_ABI` checks in clr's `hip_api_trace.cpp` are
+written by hand on purpose, as the independent record of the layout: after
+adding slots, add their checks there. HRR derives its archive structs from the
+generated header; regenerate them too (`projects/hrr/tools/gen_hrr_api_args.py`).
 
 ## Consuming the spec from other generators
 

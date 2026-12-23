@@ -20,7 +20,7 @@ sys.path.insert(0, str(TOOL_DIR))
 
 import hipapigen  # noqa: E402
 import verify_header  # noqa: E402
-from hipapi import ctok, docs, emit_header, spec  # noqa: E402
+from hipapi import api_trace, ctok, docs, emit_header, rocprofiler, spec  # noqa: E402
 
 HIP_DIR = TOOL_DIR.parents[1]
 SPEC = HIP_DIR / "api" / "hip_runtime_api.yaml"
@@ -354,6 +354,142 @@ class SpecTest(unittest.TestCase):
         self.assertTrue(all(len(l) <= 100 for l in lines))
         indent = " " * len("hipError_t hipSomeLongFunctionName(")
         self.assertTrue(all(l.startswith(indent + "size_t") for l in lines[1:]))
+
+
+TRACE_SPEC = SPEC.parent / "dispatch" / "hip_api_trace.yaml"
+CLR_DIR = HIP_DIR.parent / "clr" / "hipamd"
+
+
+def load_tables(tables_yaml: str):
+    """Loads a dispatch table spec over a small API spec."""
+    with tempfile.TemporaryDirectory() as tmp:
+        api = {"items": [
+            {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+            {"function": "hipA", "params": {"p": {"type": "int", "default": 1}}},
+            {"function": "hipB_R1", "return_type": "const char*", "params": {}},
+            {"function": "hipC", "params": {
+                "f": {"type": "const hipFunction_t"}, "g": {"type": "dim3"},
+                "h": {"type": "int* const"}, "s": {"type": "const char*"}}},
+            {"section": "Phased out", "phased_out": True, "items": [
+                {"function": "hipGone", "params": {"q": {"type": "int"}}}]},
+        ]}  # fmt: skip
+        save_spec(Path(tmp) / "api.yaml", api)
+        (Path(tmp) / "t.yaml").write_text(tables_yaml)
+        return api_trace.load(Path(tmp) / "t.yaml", Path(tmp) / "api.yaml")
+
+
+class ApiTraceTest(unittest.TestCase):
+    def test_header_is_up_to_date(self):
+        data, tables = api_trace.load(TRACE_SPEC)
+        name = "projects/hip/api/dispatch/hip_api_trace.yaml"
+        header = CLR_DIR / "include" / "hip" / "amd_detail" / "hip_api_trace.hpp"
+        self.assertEqual(
+            api_trace.generate_header(data, tables, name), header.read_text()
+        )
+        # The dispatch table code is a build artifact; it must generate.
+        source = api_trace.generate_source(data, tables, name)
+        self.assertEqual(source.count("void UpdateDispatchTable("), len(tables))
+
+    def test_generation(self):
+        data, tables = load_tables(
+            "HipDispatchTable:\n- hipA\n- hipA_spt\n"
+            "- hipB:\n    implementation: hipB_R1\n- hipGone:\n    empty: true\n"
+        )
+        header = api_trace.generate_header(data, tables, "t")
+        # The version macros are frozen; the hand-written header has the rest.
+        self.assertIn("#define HIP_RUNTIME_API_TABLE_STEP_VERSION 46", header)
+        self.assertIn("#define HIP_API_TABLE_STEP_VERSION 0", header)
+        self.assertIn("#include <hip/amd_detail/hip_api_trace_extra.hpp>", header)
+        # Slot types have no default arguments; _spt takes its base's signature.
+        self.assertIn("typedef hipError_t (*t_hipA)(int p);", header)
+        self.assertIn("typedef hipError_t (*t_hipA_spt)(int p);", header)
+        self.assertIn("typedef const char* (*t_hipB)(void);", header)
+        # An empty slot takes its phased-out function's type.
+        self.assertIn("typedef hipError_t (*t_hipGone)(int q);", header)
+        self.assertIn(
+            "  size_t size;\n  t_hipA hipA_fn;\n  t_hipA_spt hipA_spt_fn;\n"
+            "  t_hipB hipB_fn;\n  t_hipGone hipGone_fn;\n};",
+            header,
+        )
+        source = api_trace.generate_source(data, tables, "t")
+        self.assertIn("hipError_t hipA_spt(int p);", source)
+        self.assertIn("table->hipB_fn = hip::hipB_R1;", source)
+        self.assertIn("table->hipGone_fn = nullptr;", source)
+
+    def test_errors(self):
+        for tables_yaml in (
+            "HipDispatchTable:\n- hipNope\n",  # not in the API spec
+            "HipNopeTable:\n- hipA\n",  # unknown table
+            "HipDispatchTable:\n- hipA\n- hipA\n",  # twice
+            "HipDispatchTable:\n- hipA:\n    impl: x\n",  # unknown key
+            "HipDispatchTable:\n- hipA:\n    empty: false\n",
+            "HipDispatchTable:\n- hipA:\n    empty: true\n    implementation: x\n",
+            "HipDispatchTable:\n- hipA:\n    empty: true\n",  # not phased out
+        ):
+            with self.assertRaises(spec.SpecError, msg=tables_yaml):
+                load_tables(tables_yaml)
+
+
+class RocprofilerTest(unittest.TestCase):
+    def test_headers_are_up_to_date(self):
+        include = HIP_DIR.parent / "rocprofiler-sdk" / "source" / "include"
+        args = [str(TRACE_SPEC), "--headers", str(include / "rocprofiler-sdk")]
+        self.assertEqual(
+            hipapigen.main(["rocprofiler", *args, "--check"]),
+            0,
+            "a generated header is stale: run hipapigen.py rocprofiler",
+        )
+
+    def test_generation(self):
+        _, tables = load_tables(
+            "HipCompilerDispatchTable:\n- hipC\n"
+            "HipDispatchTable:\n- hipA\n- hipB:\n    implementation: hipB_R1\n"
+            "- hipGone:\n    empty: true\n"
+        )
+        runtime = tables[1]
+        ids = rocprofiler.api_id_header(runtime)
+        self.assertIn("ROCPROFILER_HIP_RUNTIME_API_ID_NONE = -1,", ids)
+        self.assertIn("ROCPROFILER_HIP_RUNTIME_API_ID_hipA = 0,", ids)
+        self.assertIn("ROCPROFILER_HIP_RUNTIME_API_ID_hipGone,  ///< phased out", ids)
+        self.assertIn("ROCPROFILER_HIP_RUNTIME_API_ID_LAST,", ids)
+        self.assertIn(
+            "rocprofiler_hip_compiler_api_id_t", rocprofiler.api_id_header(tables[0])
+        )
+        # The structs are assigned: top-level const goes, dim3 is replaced.
+        args = rocprofiler.api_args_header(tables)
+        self.assertIn(
+            "        hipFunction_t f;\n        rocprofiler_dim3_t g;\n"
+            "        int* h;\n        const char* s;\n    } hipC;",
+            args,
+        )
+        self.assertIn("rocprofiler_hip_api_no_args no_args;\n    } hipB;", args)
+        self.assertIn("        int q;\n    } hipGone;", args)
+        self.assertLess(args.index("} hipC;"), args.index("} hipA;"))
+        labels = rocprofiler.enum_string_header(tables)
+        self.assertIn(
+            "ROCPROFILER_ENUM_LABEL(ROCPROFILER_HIP_RUNTIME_API_ID_hipB);", labels
+        )
+        self.assertIn(
+            "static_assert(ROCPROFILER_HIP_RUNTIME_API_ID_LAST == 3);", labels
+        )
+        info = rocprofiler.api_info_source(tables)
+        self.assertIn(
+            "HIP_API_INFO_DEFINITION_V(ROCPROFILER_HIP_TABLE_ID_Compiler, "
+            "ROCPROFILER_HIP_COMPILER_API_ID_hipC, hipC, hipC_fn, f, g, h, s)",
+            info,
+        )
+        self.assertIn(
+            "HIP_API_INFO_DEFINITION_0(ROCPROFILER_HIP_TABLE_ID_Runtime, "
+            "ROCPROFILER_HIP_RUNTIME_API_ID_hipB, hipB, hipB_fn)",
+            info,
+        )
+        abi = rocprofiler.abi_source(tables)
+        self.assertIn("ROCP_SDK_ENFORCE_ABI(::HipDispatchTable, hipGone_fn, 2)", abi)
+        self.assertIn("ROCP_SDK_ENFORCE_ABI_VERSIONING(::HipDispatchTable, 3)", abi)
+        # rocprofiler-sdk's CI clang-formats its sources: they opt out.
+        for text in (ids, args, labels, info, abi):
+            self.assertIn("// clang-format off\n", text)
+            self.assertTrue(text.endswith("// clang-format on\n"))
 
 
 class DeprecationTest(unittest.TestCase):

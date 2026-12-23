@@ -113,6 +113,25 @@ include(rocprofiler_formatting) # formatting
 include(rocprofiler_linting) # clang-tidy
 include(rocprofiler_config_interfaces) # configure interface libraries
 
+# The HIP API files that mirror the HIP dispatch tables (API IDs, argument structs,
+# tracing definitions, ABI checks) are generated from the HIP API specs, in the HIP
+# project of this repository: rocprofiler-sdk is built from the same specs as the HIP
+# runtime.
+set(ROCPROFILER_HIP_API_DIR
+    "${PROJECT_SOURCE_DIR}/../hip"
+    CACHE
+        PATH
+        "The HIP project (projects/hip), whose API specs rocprofiler-sdk is generated from"
+    )
+if(NOT EXISTS "${ROCPROFILER_HIP_API_DIR}/cmake/HipApiHeaders.cmake")
+    message(
+        FATAL_ERROR "The HIP API specs were not found in ${ROCPROFILER_HIP_API_DIR}: set "
+                    "ROCPROFILER_HIP_API_DIR to projects/hip of rocm-systems")
+endif()
+include("${ROCPROFILER_HIP_API_DIR}/cmake/HipApiHeaders.cmake")
+hip_rocprofiler_generate(INCLUDE_DIR
+                         "${PROJECT_SOURCE_DIR}/source/include/rocprofiler-sdk")
+
 if(ROCPROFILER_BUILD_TESTS)
     # Source-level unit tests are configured before tests/common sets test GPU targets.
     include("${PROJECT_SOURCE_DIR}/tests/cmake/rocprofiler_test_gpu_targets.cmake")

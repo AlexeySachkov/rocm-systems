@@ -1,35 +1,23 @@
 // MIT License
 //
-// Copyright (c) 2023-2025 Advanced Micro Devices, Inc. All rights reserved.
+// Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
 //
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-// THE SOFTWARE.
+// SPDX-License-Identifier: MIT
+
+// WARNING: This file is generated from the HIP API specs
+// (projects/hip/api/dispatch/hip_api_trace.yaml and the API spec).
+// Do not edit it by hand: edit the specs and run projects/hip/tools/hipapigen/hipapigen.py.
+
+// clang-format off
 
 #pragma once
-
-#include <hip/amd_detail/hip_api_trace.hpp>
 
 /**
  * @brief ROCProfiler enumeration of HIP runtime API tracing operations
  */
 typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
 {
-    ROCPROFILER_HIP_RUNTIME_API_ID_NONE       = -1,
+    ROCPROFILER_HIP_RUNTIME_API_ID_NONE = -1,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipApiName = 0,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArray3DCreate,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArray3DGetDescriptor,
@@ -37,35 +25,35 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayDestroy,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayGetDescriptor,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayGetInfo,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTexture,                  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTexture2D,                ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTextureToArray,           ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTextureToMipmappedArray,  ///< deprecated or removed
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTexture,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTexture2D,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTextureToArray,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipBindTextureToMipmappedArray,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipChooseDevice,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipChooseDeviceR0000,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipConfigureCall,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipCreateSurfaceObject,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCreateTextureObject,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxCreate,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxDestroy,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxDisablePeerAccess,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxEnablePeerAccess,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetApiVersion,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetCacheConfig,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetCurrent,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetDevice,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetFlags,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetSharedMemConfig,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxPopCurrent,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxPushCurrent,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetCacheConfig,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetCurrent,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetSharedMemConfig,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSynchronize,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCreateTextureObject,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxCreate,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxDestroy,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxDisablePeerAccess,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxEnablePeerAccess,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetApiVersion,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetCacheConfig,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetCurrent,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetDevice,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetFlags,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxGetSharedMemConfig,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxPopCurrent,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxPushCurrent,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetCacheConfig,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetCurrent,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSetSharedMemConfig,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipCtxSynchronize,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDestroyExternalMemory,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDestroyExternalSemaphore,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDestroySurfaceObject,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDestroyTextureObject,  ///< deprecated or removed
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDestroyTextureObject,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceCanAccessPeer,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceComputeCapability,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceDisablePeerAccess,
@@ -85,11 +73,11 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGetStreamPriorityRange,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGetUuid,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGraphMemTrim,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxGetState,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxRelease,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxReset,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxRetain,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxSetFlags,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxGetState,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxRelease,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxReset,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxRetain,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipDevicePrimaryCtxSetFlags,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceReset,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceSetCacheConfig,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceSetGraphMemAttribute,
@@ -143,11 +131,11 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetMipmappedArrayLevel,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetSymbolAddress,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetSymbolSize,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureAlignmentOffset,         ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectResourceDesc,      ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectResourceViewDesc,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectTextureDesc,       ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureReference,               ///< deprecated or removed
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureAlignmentOffset,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectResourceDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectResourceViewDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureObjectTextureDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipGetTextureReference,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphAddChildGraphNode,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphAddDependencies,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphAddEmptyNode,
@@ -251,14 +239,14 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocArray,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocFromPoolAsync,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocHost,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocHost,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocManaged,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocMipmappedArray,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMallocPitch,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAddressFree,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAddressReserve,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAdvise,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAllocHost,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAllocHost,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAllocPitch,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemCreate,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemExportToShareableHandle,
@@ -304,7 +292,7 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyDtoDAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyDtoH,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyDtoHAsync,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromArray,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromArray,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromSymbol,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromSymbolAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyHtoA,
@@ -314,7 +302,7 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyParam2DAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyPeer,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyPeerAsync,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToArray,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToArray,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToSymbol,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToSymbolAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyWithStream,
@@ -354,8 +342,8 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipPointerGetAttribute,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipPointerGetAttributes,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipPointerSetAttribute,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipProfilerStart,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipProfilerStop,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipProfilerStart,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipProfilerStop,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipRuntimeGetVersion,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipSetDevice,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipSetDeviceFlags,
@@ -383,43 +371,43 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamWaitValue64,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamWriteValue32,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamWriteValue64,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectCreate,               ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectDestroy,              ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetResourceDesc,      ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetResourceViewDesc,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetTextureDesc,       ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetAddress,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetAddressMode,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFilterMode,   ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFlags,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFormat,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMaxAnisotropy,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipMappedArray,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapFilterMode,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapLevelBias,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapLevelClamp,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddress,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddress2D,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddressMode,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetArray,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetBorderColor,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFilterMode,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFlags,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFormat,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMaxAnisotropy,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapFilterMode,  ///< deprecated or removed
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapLevelBias,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapLevelClamp,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmappedArray,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectCreate,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectDestroy,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetResourceDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetResourceViewDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexObjectGetTextureDesc,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetAddress,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetAddressMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFilterMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFlags,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetFormat,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMaxAnisotropy,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipMappedArray,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapFilterMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapLevelBias,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetMipmapLevelClamp,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddress,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddress2D,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetAddressMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetArray,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetBorderColor,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFilterMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFlags,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetFormat,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMaxAnisotropy,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapFilterMode,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapLevelBias,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmapLevelClamp,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefSetMipmappedArray,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipThreadExchangeStreamCaptureMode,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipUnbindTexture,  ///< deprecated or removed
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipUnbindTexture,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipUserObjectCreate,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipUserObjectRelease,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipUserObjectRetain,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipWaitExternalSemaphoresAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipCreateChannelDesc,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtModuleLaunchKernel,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipHccModuleLaunchKernel,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipHccModuleLaunchKernel,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToSymbol_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromSymbol_spt,
@@ -437,7 +425,7 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy2DAsync_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromSymbolAsync_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyToSymbolAsync_spt,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromArray_spt,
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyFromArray_spt,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy2DToArray_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy2DFromArrayAsync_spt,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy2DToArrayAsync_spt,
@@ -470,15 +458,10 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphAddNode,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphInstantiateWithParams,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtGetLastError,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetBorderColor,
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetArray,
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 1
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetBorderColor,  ///< deprecated
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipTexRefGetArray,  ///< deprecated
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetProcAddress,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 2
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamBeginCaptureToGraph,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 3
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetFuncBySymbol,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipSetValidDevices,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyAtoD,
@@ -487,8 +470,6 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyAtoHAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyHtoAAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy2DArrayToArray,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 4
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvGraphAddMemFreeNode,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvGraphExecMemcpyNodeSetParams,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvGraphExecMemsetNodeSetParams,
@@ -498,40 +479,22 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExternalMemoryGetMappedMipmappedArray,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvGraphMemcpyNodeGetParams,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvGraphMemcpyNodeSetParams,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 5
-    ROCPROFILER_HIP_RUNTIME_API_ID_hipExtHostAlloc,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 6
+    ROCPROFILER_HIP_RUNTIME_API_ID_hipExtHostAlloc,  ///< phased out
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGetTexture1DLinearMaxWidth,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 7
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamBatchMemOp,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 8
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphAddBatchMemOpNode,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphBatchMemOpNodeGetParams,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphBatchMemOpNodeSetParams,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphExecBatchMemOpNodeSetParams,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 9
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLinkAddData,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLinkAddFile,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLinkComplete,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLinkCreate,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLinkDestroy,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 10
     ROCPROFILER_HIP_RUNTIME_API_ID_hipEventRecordWithFlags,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 11
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLaunchKernelExC,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvLaunchKernelEx,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 12
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemGetHandleForAddressRange,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 14
     ROCPROFILER_HIP_RUNTIME_API_ID_hipModuleGetFunctionCount,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemsetD2D8,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemsetD2D8Async,
@@ -551,58 +514,30 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemPrefetchAsync_v2,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemAdvise_v2,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamGetId,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 15
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryLoadData,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryLoadFromFile,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryUnload,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryGetKernel,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryGetKernelCount,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 16
     ROCPROFILER_HIP_RUNTIME_API_ID_hipStreamCopyAttributes,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 17
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryEnumerateKernels,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelGetLibrary,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelGetName,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 18
     ROCPROFILER_HIP_RUNTIME_API_ID_hipOccupancyAvailableDynamicSMemPerBlock,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 19
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGetProcAddress_spt,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 20
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelGetParamInfo,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 21
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtDisableLogging,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtEnableLogging,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtSetLoggingParams,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 22
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemSetMemPool,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemGetMemPool,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 23
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMipmappedArrayGetMemoryRequirements,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 24
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelGetAttribute,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 25
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelSetAttribute,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelGetFunction,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 26
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemPrefetchBatchAsync,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 27
     ROCPROFILER_HIP_RUNTIME_API_ID_hipOccupancyMaxPotentialClusterSize,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipOccupancyMaxActiveClusters,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 28
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGreenCtxCreate,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExecutionCtxDestroy,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExecutionCtxStreamCreate,
@@ -618,68 +553,32 @@ typedef enum rocprofiler_hip_runtime_api_id_t  // NOLINT(performance-enum-size)
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExecutionCtxRecordEvent,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExecutionCtxSynchronize,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExecutionCtxWaitEvent,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 29
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryGetGlobal,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryGetManaged,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 30
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemDiscardBatchAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvMemDiscardBatchAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemDiscardAndPrefetchBatchAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDrvMemDiscardAndPrefetchBatchAsync,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 31
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemGetDefaultMemPool,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 32
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGetLuid,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 33
     ROCPROFILER_HIP_RUNTIME_API_ID_hipInitDevice,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 34
     ROCPROFILER_HIP_RUNTIME_API_ID_hipModuleEnumerateFunctions,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 35
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceFlushGPUDirectRDMAWrites,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 36
     ROCPROFILER_HIP_RUNTIME_API_ID_hipLibraryGetModule,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 37
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelSetAttributeForDevice,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 38
     ROCPROFILER_HIP_RUNTIME_API_ID_hipKernelSetCacheConfig,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 39
     ROCPROFILER_HIP_RUNTIME_API_ID_hipExtMemcpyBatchAsync,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 40
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpyWithAttributesAsync,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipMemcpy3DWithAttributesAsync,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 41
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayGetSparseProperties,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 42
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphNodeGetLocalId,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphNodeGetToolsId,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphGetId,
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphExecGetId,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 43
     ROCPROFILER_HIP_RUNTIME_API_ID_hipDeviceGetExecAffinitySupport,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 44
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayGetPlane,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 45
     ROCPROFILER_HIP_RUNTIME_API_ID_hipArrayGetMemoryRequirements,
-#endif
-#if HIP_RUNTIME_API_TABLE_STEP_VERSION >= 46
     ROCPROFILER_HIP_RUNTIME_API_ID_hipGraphNodeGetParams,
-#endif
     ROCPROFILER_HIP_RUNTIME_API_ID_LAST,
 } rocprofiler_hip_runtime_api_id_t;
+// clang-format on

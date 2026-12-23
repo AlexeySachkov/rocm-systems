@@ -131,7 +131,7 @@ def load_spec(path: Path) -> dict:
 
     Returns the spec with `items`, the items of all files in order, and
     `files`: for each imported file, its `path`, whether it is `shared` by all
-    platforms or `compiler_abi`, and its `item`.
+    platforms, `compiler_abi` or `phased_out`, and its `item`.
     """
     path = Path(path)
     root = _load_yaml(path)
@@ -157,7 +157,10 @@ def _resolve(items: list, base: Path, origin: Path) -> list[dict]:
     by all platforms; the other files describe the API that the HIP runtime
     implements (other platforms provide it in their own way). `compiler_abi:
     true` says that its functions are called by the code the compiler
-    generates, not by programs: no header declares them.
+    generates, not by programs: no header declares them. `phased_out: true`
+    says that the HIP runtime no longer implements nor exports its functions,
+    which are only there because a dispatch table slot keeps their place: no
+    header declares them either.
     """
     files = []
     for item in items:
@@ -169,7 +172,12 @@ def _resolve(items: list, base: Path, origin: Path) -> list[dict]:
             raise SpecError(f"{sub_path}: must hold one item (a mapping)")
         shared = loaded.pop("shared", False)
         compiler_abi = loaded.pop("compiler_abi", False)
-        for key, value in (("shared", shared), ("compiler_abi", compiler_abi)):
+        phased_out = loaded.pop("phased_out", False)
+        for key, value in (
+            ("shared", shared),
+            ("compiler_abi", compiler_abi),
+            ("phased_out", phased_out),
+        ):
             if not isinstance(value, bool):
                 raise SpecError(f"{sub_path}: '{key}' must be true or false")
         _check_no_imports([loaded], sub_path)
@@ -178,6 +186,7 @@ def _resolve(items: list, base: Path, origin: Path) -> list[dict]:
                 "path": sub_path,
                 "shared": shared,
                 "compiler_abi": compiler_abi,
+                "phased_out": phased_out,
                 "item": loaded,
             }
         )

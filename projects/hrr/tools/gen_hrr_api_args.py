@@ -1274,14 +1274,14 @@ DEREF_FIELDS: Dict[str, List[Deref]] = {
               blank_members=("uuid", "luid", "pciDomainID", "pciBusID", "pciDeviceID")),
     ],
     "hipChooseDeviceR0000": [
-        Deref("properties", "hipDeviceProp_tR0000", 792,
+        Deref("prop", "hipDeviceProp_tR0000", 792,
               blank_members=("pciDomainID", "pciBusID", "pciDeviceID")),
     ],
     # The format decides the answer: the maximum width depends on the element
     # size the caller asked about.
     "hipDeviceGetTexture1DLinearMaxWidth": [
-        Deref("fmtDesc", "hipChannelFormatDesc", 20),
-        Deref("maxWidthInElements", "size_t", 8, direction="out"),
+        Deref("desc", "hipChannelFormatDesc", 20),
+        Deref("max_width", "size_t", 8, direction="out"),
     ],
     # The attribute value is the whole call, and the union is 64 bytes of it.
     "hipGraphKernelNodeSetAttribute": [
@@ -1908,6 +1908,11 @@ def _dispatch_table_slots(text: str, struct_name: str) -> List[Tuple[str, bool]]
 
 def parse_hip_api_trace(path: Path) -> List[ApiEntry]:
     text = path.read_text(encoding='utf-8')
+    # hip_api_trace.hpp includes the hand-written slots that are not HIP API
+    # functions (empty slots' types, HipToolsDispatchTable) from this header.
+    extra = path.parent / "hip_api_trace_extra.hpp"
+    if extra.exists():
+        text = extra.read_text(encoding='utf-8') + "\n" + text
     text = _strip_comments(text)
 
     entries: List[ApiEntry] = []
