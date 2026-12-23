@@ -983,7 +983,7 @@ static hipError_t playback_hipGetDeviceFlags(PlaybackContext& ctx, const uint8_t
 static hipError_t playback_hipGetDevicePropertiesR0600(PlaybackContext& ctx, const uint8_t* payload) {
   const auto* a = reinterpret_cast<const hrr_args_hipGetDevicePropertiesR0600*>(payload);
   hipDeviceProp_tR0600 _out_prop{};
-  hipError_t _r = (hipError_t)hipGetDevicePropertiesR0600(&_out_prop, (int)a->device);
+  hipError_t _r = (hipError_t)hipGetDevicePropertiesR0600(&_out_prop, (int)a->deviceId);
   if (_r != hipSuccess && a->ret != 0 && static_cast<int32_t>(_r) == a->ret) {
     hrr_note_recorded_error(ctx, "hipGetDevicePropertiesR0600", a->ret);
     return hipSuccess;
@@ -4569,11 +4569,11 @@ static hipError_t playback_hipExtHostAlloc(PlaybackContext& ctx, const uint8_t* 
 
 static hipError_t playback_hipDeviceGetTexture1DLinearMaxWidth(PlaybackContext& ctx, const uint8_t* payload) {
   const auto* a = reinterpret_cast<const hrr_args_hipDeviceGetTexture1DLinearMaxWidth*>(payload);
-  size_t _d_maxWidthInElements{};
-  hipChannelFormatDesc _d_fmtDesc{};
-  if (a->fmtDesc_present)
-    std::memcpy(&_d_fmtDesc, a->fmtDesc_bytes, sizeof(_d_fmtDesc));
-  hipError_t _r = (hipError_t)hipDeviceGetTexture1DLinearMaxWidth((size_t*)&_d_maxWidthInElements, (a->fmtDesc_present ? (const hipChannelFormatDesc*)&_d_fmtDesc : (const hipChannelFormatDesc*)nullptr), (int)a->device);
+  size_t _d_max_width{};
+  hipChannelFormatDesc _d_desc{};
+  if (a->desc_present)
+    std::memcpy(&_d_desc, a->desc_bytes, sizeof(_d_desc));
+  hipError_t _r = (hipError_t)hipDeviceGetTexture1DLinearMaxWidth((size_t*)&_d_max_width, (a->desc_present ? (const hipChannelFormatDesc*)&_d_desc : (const hipChannelFormatDesc*)nullptr), (int)a->device);
   if (_r != hipSuccess && a->ret != 0 && static_cast<int32_t>(_r) == a->ret) {
     hrr_note_recorded_error(ctx, "hipDeviceGetTexture1DLinearMaxWidth", a->ret);
     return hipSuccess;
@@ -4892,9 +4892,9 @@ static hipError_t playback_hipMemPrefetchAsync_v2(PlaybackContext& ctx, const ui
 
 static hipError_t playback_hipMemAdvise_v2(PlaybackContext& ctx, const uint8_t* payload) {
   const auto* a = reinterpret_cast<const hrr_args_hipMemAdvise_v2*>(payload);
-  hipMemLocation _v_device{};
-  std::memcpy(&_v_device, a->device_bytes, sizeof(_v_device));
-  hipError_t _r = (hipError_t)hipMemAdvise_v2(ctx.translate_ptr(a->dev_ptr), (size_t)a->count, (hipMemoryAdvise)a->advice, _v_device);
+  hipMemLocation _v_location{};
+  std::memcpy(&_v_location, a->location_bytes, sizeof(_v_location));
+  hipError_t _r = (hipError_t)hipMemAdvise_v2(ctx.translate_ptr(a->dev_ptr), (size_t)a->count, (hipMemoryAdvise)a->advice, _v_location);
   if (_r != hipSuccess && a->ret != 0 && static_cast<int32_t>(_r) == a->ret) {
     hrr_note_recorded_error(ctx, "hipMemAdvise_v2", a->ret);
     return hipSuccess;

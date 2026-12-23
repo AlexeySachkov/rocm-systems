@@ -4,54 +4,30 @@
  * SPDX-License-Identifier: MIT
  */
 
+// WARNING: This file is generated from the HIP API dispatch table spec
+// (projects/hip/api/dispatch/hip_api_trace.yaml).
+// Do not edit it by hand: edit the spec and run projects/hip/tools/hipapigen/hipapigen.py.
+
 #pragma once
 
 #include <hip/hip_runtime.h>
 
-// Define some version macros for the API table. Use similar naming conventions to HSA-runtime
-// (MAJOR and STEP versions). Three groups at this time:
-//
-// (A) HIP_API_TABLE_* defines for versioning for API table structure
-// (B) HIP_RUNTIME_API_TABLE_* defines for versioning the HipDispatchTable struct
-// (C) HIP_COMPILER_API_TABLE_* defines for versioning the HipCompilerDispatchTable struct
-//
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!     IMPORTANT    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//
-//    1. When new functions are added to the API table, always add the new function pointer to the
-//       end of the table and increment the dispatch table's step version number. NEVER re-arrange
-//       the order of the member variables in a dispatch table. This will break the ABI.
-//    2. In dire circumstances, if the type of an existing member variable in a dispatch
-//       table has be changed because a data type has been changed/removed, increment the dispatch
-//       table's major version number. If the function pointer type can no longer be declared, DO
-//       NOT REMOVE IT! Make the function pointer type void* and have it always be set to a nullptr.
-//
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//
-// The major version number should (ideally) never need to be incremented.
-// - Increment the HIP_API_TABLE_MAJOR_VERSION for fundamental changes to the API table structs.
-// - Increment the HIP_RUNTIME_API_TABLE_MAJOR_VERSION for fundamental changes to the
-//   HipDispatchTable struct, such as a *change* to type/name an existing member variable. DO NOT
-//   REMOVE IT.
-// - Increment the HIP_COMPILER_API_TABLE_MAJOR_VERSION for fundamental changes to the
-//   HipCompilerDispatchTable struct, such as a *change* to type/name an existing member variable.
-//   DO NOT REMOVE IT.
+// Versions of the dispatch tables, named like the HSA runtime's:
+// - HIP_API_TABLE_*: the set of dispatch table structs;
+// - <table>_*: one dispatch table struct.
+// Slots are only ever appended; each step adds slots and bumps STEP_VERSION. A MAJOR_VERSION
+// change (ideally never) resets STEP_VERSION to zero.
 #define HIP_API_TABLE_MAJOR_VERSION 0
 #define HIP_COMPILER_API_TABLE_MAJOR_VERSION 0
-#define HIP_TOOLS_API_TABLE_MAJOR_VERSION 0
 #define HIP_RUNTIME_API_TABLE_MAJOR_VERSION 0
+#define HIP_TOOLS_API_TABLE_MAJOR_VERSION 0
 
-// The step version number should be changed whenever the size of the API table struct(s) change.
-// - Increment the HIP_API_TABLE_STEP_VERSION when/if new API table structs are added
-// - Increment the HIP_RUNTIME_API_TABLE_STEP_VERSION when new runtime API functions are added
-// - Increment the HIP_COMPILER_API_TABLE_STEP_VERSION when new compiler API functions are added
-// - Reset any of the *_STEP_VERSION defines to zero if the corresponding *_MAJOR_VERSION increases
 #define HIP_API_TABLE_STEP_VERSION 0
 #define HIP_COMPILER_API_TABLE_STEP_VERSION 0
-#define HIP_TOOLS_API_TABLE_STEP_VERSION 1
 #define HIP_RUNTIME_API_TABLE_STEP_VERSION 46
+#define HIP_TOOLS_API_TABLE_STEP_VERSION 1
 
-// HIP API interface
-// HIP compiler dispatch functions
+// Types of the HipCompilerDispatchTable slots
 typedef hipError_t (*t___hipPopCallConfiguration)(dim3* gridDim, dim3* blockDim, size_t* sharedMem,
                                                   hipStream_t* stream);
 typedef hipError_t (*t___hipPushCallConfiguration)(dim3 gridDim, dim3 blockDim, size_t sharedMem,
@@ -71,11 +47,7 @@ typedef void (*t___hipRegisterVar)(void** modules, void* var, char* hostVar, cha
                                    int ext, size_t size, int constant, int global);
 typedef void (*t___hipUnregisterFatBinary)(void** modules);
 
-// HIP tools dispatch functions
-typedef void (*t___hipReportDevices)(size_t numDevices, const hipUUID* uuids);
-typedef void (*t___hipTriggerReportDevices)();
-
-// HIP runtime dispatch functions
+// Types of the HipDispatchTable slots
 typedef const char* (*t_hipApiName)(uint32_t id);
 typedef hipError_t (*t_hipArray3DCreate)(hipArray_t* array,
                                          const HIP_ARRAY3D_DESCRIPTOR* pAllocateArray);
@@ -88,8 +60,6 @@ typedef hipError_t (*t_hipArrayGetDescriptor)(HIP_ARRAY_DESCRIPTOR* pArrayDescri
                                               hipArray_t array);
 typedef hipError_t (*t_hipArrayGetInfo)(hipChannelFormatDesc* desc, hipExtent* extent,
                                         unsigned int* flags, hipArray_t array);
-typedef hipError_t (*t_hipArrayGetPlane)(hipArray_t* pPlaneArray, hipArray_t hArray,
-                                         unsigned int planeIdx);
 typedef hipError_t (*t_hipBindTexture)(size_t* offset, const textureReference* tex,
                                        const void* devPtr, const hipChannelFormatDesc* desc,
                                        size_t size);
@@ -102,7 +72,7 @@ typedef hipError_t (*t_hipBindTextureToMipmappedArray)(const textureReference* t
                                                        hipMipmappedArray_const_t mipmappedArray,
                                                        const hipChannelFormatDesc* desc);
 typedef hipError_t (*t_hipChooseDevice)(int* device, const hipDeviceProp_tR0600* prop);
-typedef hipError_t (*t_hipChooseDeviceR0000)(int* device, const hipDeviceProp_tR0000* properties);
+typedef hipError_t (*t_hipChooseDeviceR0000)(int* device, const hipDeviceProp_tR0000* prop);
 typedef hipError_t (*t_hipConfigureCall)(dim3 gridDim, dim3 blockDim, size_t sharedMem,
                                          hipStream_t stream);
 typedef hipError_t (*t_hipCreateSurfaceObject)(hipSurfaceObject_t* pSurfObject,
@@ -143,8 +113,6 @@ typedef hipError_t (*t_hipDeviceGetDefaultMemPool)(hipMemPool_t* mem_pool, int d
 typedef hipError_t (*t_hipDeviceGetGraphMemAttribute)(int device, hipGraphMemAttributeType attr,
                                                       void* value);
 typedef hipError_t (*t_hipDeviceGetLimit)(size_t* pValue, enum hipLimit_t limit);
-typedef hipError_t (*t_hipDeviceGetLuid)(char* luid, unsigned int* deviceNodeMask,
-                                         hipDevice_t device);
 typedef hipError_t (*t_hipDeviceGetMemPool)(hipMemPool_t* mem_pool, int device);
 typedef hipError_t (*t_hipDeviceGetName)(char* name, int len, hipDevice_t device);
 typedef hipError_t (*t_hipDeviceGetP2PAttribute)(int* value, hipDeviceP2PAttr attr, int srcDevice,
@@ -221,7 +189,7 @@ typedef hipError_t (*t_hipGetChannelDesc)(hipChannelFormatDesc* desc, hipArray_c
 typedef hipError_t (*t_hipGetDevice)(int* deviceId);
 typedef hipError_t (*t_hipGetDeviceCount)(int* count);
 typedef hipError_t (*t_hipGetDeviceFlags)(unsigned int* flags);
-typedef hipError_t (*t_hipGetDevicePropertiesR0600)(hipDeviceProp_tR0600* prop, int device);
+typedef hipError_t (*t_hipGetDevicePropertiesR0600)(hipDeviceProp_tR0600* prop, int deviceId);
 typedef hipError_t (*t_hipGetDevicePropertiesR0000)(hipDeviceProp_tR0000* prop, int device);
 typedef const char* (*t_hipGetErrorName)(hipError_t hip_error);
 typedef const char* (*t_hipGetErrorString)(hipError_t hipError);
@@ -292,7 +260,6 @@ typedef hipError_t (*t_hipGraphAddMemsetNode)(hipGraphNode_t* pGraphNode, hipGra
                                               const hipGraphNode_t* pDependencies,
                                               size_t numDependencies,
                                               const hipMemsetParams* pMemsetParams);
-
 typedef hipError_t (*t_hipGraphChildGraphNodeGetGraph)(hipGraphNode_t node, hipGraph_t* pGraph);
 typedef hipError_t (*t_hipGraphClone)(hipGraph_t* pGraphClone, hipGraph_t originalGraph);
 typedef hipError_t (*t_hipGraphCreate)(hipGraph_t* pGraph, unsigned int flags);
@@ -435,7 +402,6 @@ typedef hipError_t (*t_hipImportExternalMemory)(hipExternalMemory_t* extMem_out,
 typedef hipError_t (*t_hipImportExternalSemaphore)(
     hipExternalSemaphore_t* extSem_out, const hipExternalSemaphoreHandleDesc* semHandleDesc);
 typedef hipError_t (*t_hipInit)(unsigned int flags);
-typedef hipError_t (*t_hipInitDevice)(int device, unsigned int deviceFlags, unsigned int flags);
 typedef hipError_t (*t_hipIpcCloseMemHandle)(void* devPtr);
 typedef hipError_t (*t_hipIpcGetEventHandle)(hipIpcEventHandle_t* handle, hipEvent_t event);
 typedef hipError_t (*t_hipIpcGetMemHandle)(hipIpcMemHandle_t* handle, void* devPtr);
@@ -475,8 +441,6 @@ typedef hipError_t (*t_hipMemAddressReserve)(void** ptr, size_t size, size_t ali
                                              unsigned long long flags);
 typedef hipError_t (*t_hipMemAdvise)(const void* dev_ptr, size_t count, hipMemoryAdvise advice,
                                      int device);
-typedef hipError_t (*t_hipMemAdvise_v2)(const void* dev_ptr, size_t count, hipMemoryAdvise advice,
-                                        hipMemLocation device);
 typedef hipError_t (*t_hipMemAllocHost)(void** ptr, size_t size);
 typedef hipError_t (*t_hipMemAllocPitch)(hipDeviceptr_t* dptr, size_t* pitch, size_t widthInBytes,
                                          size_t height, unsigned int elementSizeBytes);
@@ -528,31 +492,6 @@ typedef hipError_t (*t_hipMemPoolSetAttribute)(hipMemPool_t mem_pool, hipMemPool
 typedef hipError_t (*t_hipMemPoolTrimTo)(hipMemPool_t mem_pool, size_t min_bytes_to_hold);
 typedef hipError_t (*t_hipMemPrefetchAsync)(const void* dev_ptr, size_t count, int device,
                                             hipStream_t stream);
-typedef hipError_t (*t_hipMemPrefetchAsync_v2)(const void* dev_ptr, size_t count,
-                                               hipMemLocation location, unsigned int flags,
-                                               hipStream_t stream);
-typedef hipError_t (*t_hipMemPrefetchBatchAsync)(void** dev_ptrs, size_t* sizes, size_t count,
-                                                hipMemLocation* prefetch_locs, size_t* prefetch_loc_idxs,
-                                                size_t num_prefetch_locs, unsigned long long flags,
-                                                hipStream_t stream);
-typedef hipError_t (*t_hipMemDiscardBatchAsync)(void** dev_ptrs, size_t* sizes, size_t count,
-                                                unsigned long long flags, hipStream_t stream);
-typedef hipError_t (*t_hipDrvMemDiscardBatchAsync)(hipDeviceptr_t* dptrs, size_t* sizes, size_t count,
-                                                   unsigned long long flags, hipStream_t stream);
-typedef hipError_t (*t_hipMemDiscardAndPrefetchBatchAsync)(void** dptrs, size_t* sizes,
-                                                           size_t count,
-                                                           hipMemLocation* prefetchLocs,
-                                                           size_t* prefetchLocIdxs,
-                                                           size_t numPrefetchLocs,
-                                                           unsigned long long flags,
-                                                           hipStream_t stream);
-typedef hipError_t (*t_hipDrvMemDiscardAndPrefetchBatchAsync)(hipDeviceptr_t* dptrs, size_t* sizes,
-                                                              size_t count,
-                                                              hipMemLocation* prefetchLocs,
-                                                              size_t* prefetchLocIdxs,
-                                                              size_t numPrefetchLocs,
-                                                              unsigned long long flags,
-                                                              hipStream_t stream);
 typedef hipError_t (*t_hipMemPtrGetInfo)(void* ptr, size_t* size);
 typedef hipError_t (*t_hipMemRangeGetAttribute)(void* data, size_t data_size,
                                                 hipMemRangeAttribute attribute, const void* dev_ptr,
@@ -653,15 +592,18 @@ typedef hipError_t (*t_hipMipmappedArrayGetLevel)(hipArray_t* pLevelArray,
                                                   unsigned int level);
 typedef hipError_t (*t_hipModuleGetFunction)(hipFunction_t* function, hipModule_t module,
                                              const char* kname);
-typedef hipError_t (*t_hipModuleGetFunctionCount)(unsigned int* count, hipModule_t module);
 typedef hipError_t (*t_hipModuleGetGlobal)(hipDeviceptr_t* dptr, size_t* bytes, hipModule_t hmod,
                                            const char* name);
 typedef hipError_t (*t_hipModuleGetTexRef)(textureReference** texRef, hipModule_t hmod,
                                            const char* name);
-typedef hipError_t (*t_hipModuleLaunchCooperativeKernel)(
-    hipFunction_t f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ,
-    unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ,
-    unsigned int sharedMemBytes, hipStream_t stream, void** kernelParams);
+typedef hipError_t (*t_hipModuleLaunchCooperativeKernel)(hipFunction_t f, unsigned int gridDimX,
+                                                         unsigned int gridDimY,
+                                                         unsigned int gridDimZ,
+                                                         unsigned int blockDimX,
+                                                         unsigned int blockDimY,
+                                                         unsigned int blockDimZ,
+                                                         unsigned int sharedMemBytes,
+                                                         hipStream_t stream, void** kernelParams);
 typedef hipError_t (*t_hipModuleLaunchCooperativeKernelMultiDevice)(
     hipFunctionLaunchParams* launchParamsList, unsigned int numDevices, unsigned int flags);
 typedef hipError_t (*t_hipModuleLaunchKernel)(hipFunction_t f, unsigned int gridDimX,
@@ -675,17 +617,6 @@ typedef hipError_t (*t_hipModuleLoadData)(hipModule_t* module, const void* image
 typedef hipError_t (*t_hipModuleLoadDataEx)(hipModule_t* module, const void* image,
                                             unsigned int numOptions, hipJitOption* options,
                                             void** optionValues);
-typedef hipError_t (*t_hipLinkAddData)(hipLinkState_t state, hipJitInputType type, void* data,
-                                       size_t size, const char* name, unsigned int numOptions,
-                                       hipJitOption* options, void** optionValues);
-typedef hipError_t (*t_hipLinkAddFile)(hipLinkState_t state, hipJitInputType type, const char* path,
-                                       unsigned int numOptions, hipJitOption* options,
-                                       void** optionValues);
-typedef hipError_t (*t_hipLinkComplete)(hipLinkState_t state, void** hipBinOut, size_t* sizeOut);
-typedef hipError_t (*t_hipLinkCreate)(unsigned int numOptions, hipJitOption* options,
-                                      void** optionValues, hipLinkState_t* stateOut);
-typedef hipError_t (*t_hipLinkDestroy)(hipLinkState_t state);
-
 typedef hipError_t (*t_hipModuleOccupancyMaxActiveBlocksPerMultiprocessor)(
     int* numBlocks, hipFunction_t f, int blockSize, size_t dynSharedMemPerBlk);
 typedef hipError_t (*t_hipModuleOccupancyMaxActiveBlocksPerMultiprocessorWithFlags)(
@@ -694,12 +625,13 @@ typedef hipError_t (*t_hipModuleOccupancyMaxPotentialBlockSize)(int* gridSize, i
                                                                 hipFunction_t f,
                                                                 size_t dynSharedMemPerBlk,
                                                                 int blockSizeLimit);
-typedef hipError_t (*t_hipModuleOccupancyMaxPotentialBlockSizeWithFlags)(
-    int* gridSize, int* blockSize, hipFunction_t f, size_t dynSharedMemPerBlk, int blockSizeLimit,
-    unsigned int flags);
+typedef hipError_t (*t_hipModuleOccupancyMaxPotentialBlockSizeWithFlags)(int* gridSize,
+                                                                         int* blockSize,
+                                                                         hipFunction_t f,
+                                                                         size_t dynSharedMemPerBlk,
+                                                                         int blockSizeLimit,
+                                                                         unsigned int flags);
 typedef hipError_t (*t_hipModuleUnload)(hipModule_t module);
-typedef hipError_t (*t_hipOccupancyAvailableDynamicSMemPerBlock)(size_t* dynamicSmemSize, const void* f,
-                                                                 int numBlocks, int blockSize);
 typedef hipError_t (*t_hipOccupancyMaxActiveBlocksPerMultiprocessor)(int* numBlocks, const void* f,
                                                                      int blockSize,
                                                                      size_t dynSharedMemPerBlk);
@@ -708,18 +640,14 @@ typedef hipError_t (*t_hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags)(
 typedef hipError_t (*t_hipOccupancyMaxPotentialBlockSize)(int* gridSize, int* blockSize,
                                                           const void* f, size_t dynSharedMemPerBlk,
                                                           int blockSizeLimit);
-typedef hipError_t (*t_hipOccupancyMaxActiveClusters)(int* numClusters, const void* f,
-                                                      const hipLaunchConfig_t* launchConfig);
-typedef hipError_t (*t_hipOccupancyMaxPotentialClusterSize)(int* clusterSize, const void* f,
-                                                            const hipLaunchConfig_t* config);
 typedef hipError_t (*t_hipPeekAtLastError)(void);
 typedef hipError_t (*t_hipPointerGetAttribute)(void* data, hipPointer_attribute attribute,
                                                hipDeviceptr_t ptr);
 typedef hipError_t (*t_hipPointerGetAttributes)(hipPointerAttribute_t* attributes, const void* ptr);
 typedef hipError_t (*t_hipPointerSetAttribute)(const void* value, hipPointer_attribute attribute,
                                                hipDeviceptr_t ptr);
-typedef hipError_t (*t_hipProfilerStart)();
-typedef hipError_t (*t_hipProfilerStop)();
+typedef hipError_t (*t_hipProfilerStart)(void);
+typedef hipError_t (*t_hipProfilerStop)(void);
 typedef hipError_t (*t_hipRuntimeGetVersion)(int* runtimeVersion);
 typedef hipError_t (*t_hipSetDevice)(int deviceId);
 typedef hipError_t (*t_hipSetDeviceFlags)(unsigned flags);
@@ -732,7 +660,6 @@ typedef hipError_t (*t_hipStreamAddCallback)(hipStream_t stream, hipStreamCallba
 typedef hipError_t (*t_hipStreamAttachMemAsync)(hipStream_t stream, void* dev_ptr, size_t length,
                                                 unsigned int flags);
 typedef hipError_t (*t_hipStreamBeginCapture)(hipStream_t stream, hipStreamCaptureMode mode);
-typedef hipError_t (*t_hipStreamCopyAttributes)(hipStream_t dst, hipStream_t src);
 typedef hipError_t (*t_hipStreamCreate)(hipStream_t* stream);
 typedef hipError_t (*t_hipStreamCreateWithFlags)(hipStream_t* stream, unsigned int flags);
 typedef hipError_t (*t_hipStreamCreateWithPriority)(hipStream_t* stream, unsigned int flags,
@@ -742,12 +669,14 @@ typedef hipError_t (*t_hipStreamEndCapture)(hipStream_t stream, hipGraph_t* pGra
 typedef hipError_t (*t_hipStreamGetCaptureInfo)(hipStream_t stream,
                                                 hipStreamCaptureStatus* pCaptureStatus,
                                                 unsigned long long* pId);
-typedef hipError_t (*t_hipStreamGetCaptureInfo_v2)(
-    hipStream_t stream, hipStreamCaptureStatus* captureStatus_out, unsigned long long* id_out,
-    hipGraph_t* graph_out, const hipGraphNode_t** dependencies_out, size_t* numDependencies_out);
+typedef hipError_t (*t_hipStreamGetCaptureInfo_v2)(hipStream_t stream,
+                                                   hipStreamCaptureStatus* captureStatus_out,
+                                                   unsigned long long* id_out,
+                                                   hipGraph_t* graph_out,
+                                                   const hipGraphNode_t** dependencies_out,
+                                                   size_t* numDependencies_out);
 typedef hipError_t (*t_hipStreamGetDevice)(hipStream_t stream, hipDevice_t* device);
 typedef hipError_t (*t_hipStreamGetFlags)(hipStream_t stream, unsigned int* flags);
-typedef hipError_t (*t_hipStreamGetId)(hipStream_t stream, unsigned long long* streamId);
 typedef hipError_t (*t_hipStreamGetPriority)(hipStream_t stream, int* priority);
 typedef hipError_t (*t_hipStreamIsCapturing)(hipStream_t stream,
                                              hipStreamCaptureStatus* pCaptureStatus);
@@ -767,9 +696,6 @@ typedef hipError_t (*t_hipStreamWriteValue32)(hipStream_t stream, void* ptr, uin
                                               unsigned int flags);
 typedef hipError_t (*t_hipStreamWriteValue64)(hipStream_t stream, void* ptr, uint64_t value,
                                               unsigned int flags);
-typedef hipError_t (*t_hipStreamBatchMemOp)(hipStream_t stream, unsigned int count,
-                                            hipStreamBatchMemOpParams* paramArray,
-                                            unsigned int flags);
 typedef hipError_t (*t_hipTexObjectCreate)(hipTextureObject_t* pTexObject,
                                            const HIP_RESOURCE_DESC* pResDesc,
                                            const HIP_TEXTURE_DESC* pTexDesc,
@@ -834,110 +760,6 @@ typedef hipError_t (*t_hipUserObjectRetain)(hipUserObject_t object, unsigned int
 typedef hipError_t (*t_hipWaitExternalSemaphoresAsync)(
     const hipExternalSemaphore_t* extSemArray, const hipExternalSemaphoreWaitParams* paramsArray,
     unsigned int numExtSems, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpy_spt)(void* dst, const void* src, size_t sizeBytes,
-                                      hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpyToSymbol_spt)(const void* symbol, const void* src, size_t sizeBytes,
-                                              size_t offset, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpyFromSymbol_spt)(void* dst, const void* symbol, size_t sizeBytes,
-                                                size_t offset, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpy2D_spt)(void* dst, size_t dpitch, const void* src, size_t spitch,
-                                        size_t width, size_t height, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpy2DFromArray_spt)(void* dst, size_t dpitch, hipArray_const_t src,
-                                                 size_t wOffset, size_t hOffset, size_t width,
-                                                 size_t height, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpy3D_spt)(const struct hipMemcpy3DParms* p);
-
-typedef hipError_t (*t_hipMemset_spt)(void* dst, int value, size_t sizeBytes);
-
-typedef hipError_t (*t_hipMemsetAsync_spt)(void* dst, int value, size_t sizeBytes,
-                                           hipStream_t stream);
-
-typedef hipError_t (*t_hipMemset2D_spt)(void* dst, size_t pitch, int value, size_t width,
-                                        size_t height);
-
-typedef hipError_t (*t_hipMemset2DAsync_spt)(void* dst, size_t pitch, int value, size_t width,
-                                             size_t height, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemset3DAsync_spt)(hipPitchedPtr pitchedDevPtr, int value,
-                                             hipExtent extent, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemset3D_spt)(hipPitchedPtr pitchedDevPtr, int value, hipExtent extent);
-
-typedef hipError_t (*t_hipMemcpyAsync_spt)(void* dst, const void* src, size_t sizeBytes,
-                                           hipMemcpyKind kind, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpy3DAsync_spt)(const hipMemcpy3DParms* p, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpy2DAsync_spt)(void* dst, size_t dpitch, const void* src,
-                                             size_t spitch, size_t width, size_t height,
-                                             hipMemcpyKind kind, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpyFromSymbolAsync_spt)(void* dst, const void* symbol,
-                                                     size_t sizeBytes, size_t offset,
-                                                     hipMemcpyKind kind, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpyToSymbolAsync_spt)(const void* symbol, const void* src,
-                                                   size_t sizeBytes, size_t offset,
-                                                   hipMemcpyKind kind, hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpyFromArray_spt)(void* dst, hipArray_const_t src, size_t wOffsetSrc,
-                                               size_t hOffset, size_t count, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpy2DToArray_spt)(hipArray_t dst, size_t wOffset, size_t hOffset,
-                                               const void* src, size_t spitch, size_t width,
-                                               size_t height, hipMemcpyKind kind);
-
-typedef hipError_t (*t_hipMemcpy2DFromArrayAsync_spt)(void* dst, size_t dpitch,
-                                                      hipArray_const_t src, size_t wOffsetSrc,
-                                                      size_t hOffsetSrc, size_t width,
-                                                      size_t height, hipMemcpyKind kind,
-                                                      hipStream_t stream);
-
-typedef hipError_t (*t_hipMemcpy2DToArrayAsync_spt)(hipArray_t dst, size_t wOffset, size_t hOffset,
-                                                    const void* src, size_t spitch, size_t width,
-                                                    size_t height, hipMemcpyKind kind,
-                                                    hipStream_t stream);
-
-typedef hipError_t (*t_hipStreamQuery_spt)(hipStream_t stream);
-
-typedef hipError_t (*t_hipStreamSynchronize_spt)(hipStream_t stream);
-
-typedef hipError_t (*t_hipStreamGetPriority_spt)(hipStream_t stream, int* priority);
-
-typedef hipError_t (*t_hipStreamWaitEvent_spt)(hipStream_t stream, hipEvent_t event,
-                                               unsigned int flags);
-
-typedef hipError_t (*t_hipStreamGetFlags_spt)(hipStream_t stream, unsigned int* flags);
-
-typedef hipError_t (*t_hipStreamAddCallback_spt)(hipStream_t stream, hipStreamCallback_t callback,
-                                                 void* userData, unsigned int flags);
-typedef hipError_t (*t_hipEventRecord_spt)(hipEvent_t event, hipStream_t stream);
-typedef hipError_t (*t_hipLaunchCooperativeKernel_spt)(const void* f, dim3 gridDim, dim3 blockDim,
-                                                       void** kernelParams, uint32_t sharedMemBytes,
-                                                       hipStream_t hStream);
-
-typedef hipError_t (*t_hipLaunchKernel_spt)(const void* function_address, dim3 numBlocks,
-                                            dim3 dimBlocks, void** args, size_t sharedMemBytes,
-                                            hipStream_t stream);
-
-typedef hipError_t (*t_hipGraphLaunch_spt)(hipGraphExec_t graphExec, hipStream_t stream);
-typedef hipError_t (*t_hipStreamBeginCapture_spt)(hipStream_t stream, hipStreamCaptureMode mode);
-typedef hipError_t (*t_hipStreamEndCapture_spt)(hipStream_t stream, hipGraph_t* pGraph);
-typedef hipError_t (*t_hipStreamIsCapturing_spt)(hipStream_t stream,
-                                                 hipStreamCaptureStatus* pCaptureStatus);
-typedef hipError_t (*t_hipStreamGetCaptureInfo_spt)(hipStream_t stream,
-                                                    hipStreamCaptureStatus* pCaptureStatus,
-                                                    unsigned long long* pId);
-typedef hipError_t (*t_hipStreamGetCaptureInfo_v2_spt)(
-    hipStream_t stream, hipStreamCaptureStatus* captureStatus_out, unsigned long long* id_out,
-    hipGraph_t* graph_out, const hipGraphNode_t** dependencies_out, size_t* numDependencies_out);
-typedef hipError_t (*t_hipLaunchHostFunc_spt)(hipStream_t stream, hipHostFn_t fn, void* userData);
 typedef hipChannelFormatDesc (*t_hipCreateChannelDesc)(int x, int y, int z, int w,
                                                        hipChannelFormatKind f);
 typedef hipError_t (*t_hipExtModuleLaunchKernel)(hipFunction_t f, uint32_t globalWorkSizeX,
@@ -954,6 +776,84 @@ typedef hipError_t (*t_hipHccModuleLaunchKernel)(hipFunction_t f, uint32_t globa
                                                  hipStream_t hStream, void** kernelParams,
                                                  void** extra, hipEvent_t startEvent,
                                                  hipEvent_t stopEvent);
+typedef hipError_t (*t_hipMemcpy_spt)(void* dst, const void* src, size_t sizeBytes,
+                                      hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpyToSymbol_spt)(const void* symbol, const void* src, size_t sizeBytes,
+                                              size_t offset, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpyFromSymbol_spt)(void* dst, const void* symbol, size_t sizeBytes,
+                                                size_t offset, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpy2D_spt)(void* dst, size_t dpitch, const void* src, size_t spitch,
+                                        size_t width, size_t height, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpy2DFromArray_spt)(void* dst, size_t dpitch, hipArray_const_t src,
+                                                 size_t wOffset, size_t hOffset, size_t width,
+                                                 size_t height, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpy3D_spt)(const struct hipMemcpy3DParms* p);
+typedef hipError_t (*t_hipMemset_spt)(void* dst, int value, size_t sizeBytes);
+typedef hipError_t (*t_hipMemsetAsync_spt)(void* dst, int value, size_t sizeBytes,
+                                           hipStream_t stream);
+typedef hipError_t (*t_hipMemset2D_spt)(void* dst, size_t pitch, int value, size_t width,
+                                        size_t height);
+typedef hipError_t (*t_hipMemset2DAsync_spt)(void* dst, size_t pitch, int value, size_t width,
+                                             size_t height, hipStream_t stream);
+typedef hipError_t (*t_hipMemset3DAsync_spt)(hipPitchedPtr pitchedDevPtr, int value,
+                                             hipExtent extent, hipStream_t stream);
+typedef hipError_t (*t_hipMemset3D_spt)(hipPitchedPtr pitchedDevPtr, int value, hipExtent extent);
+typedef hipError_t (*t_hipMemcpyAsync_spt)(void* dst, const void* src, size_t sizeBytes,
+                                           hipMemcpyKind kind, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpy3DAsync_spt)(const struct hipMemcpy3DParms* p, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpy2DAsync_spt)(void* dst, size_t dpitch, const void* src,
+                                             size_t spitch, size_t width, size_t height,
+                                             hipMemcpyKind kind, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpyFromSymbolAsync_spt)(void* dst, const void* symbol,
+                                                     size_t sizeBytes, size_t offset,
+                                                     hipMemcpyKind kind, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpyToSymbolAsync_spt)(const void* symbol, const void* src,
+                                                   size_t sizeBytes, size_t offset,
+                                                   hipMemcpyKind kind, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpyFromArray_spt)(void* dst, hipArray_const_t srcArray, size_t wOffset,
+                                               size_t hOffset, size_t count, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpy2DToArray_spt)(hipArray_t dst, size_t wOffset, size_t hOffset,
+                                               const void* src, size_t spitch, size_t width,
+                                               size_t height, hipMemcpyKind kind);
+typedef hipError_t (*t_hipMemcpy2DFromArrayAsync_spt)(void* dst, size_t dpitch,
+                                                      hipArray_const_t src, size_t wOffset,
+                                                      size_t hOffset, size_t width, size_t height,
+                                                      hipMemcpyKind kind, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpy2DToArrayAsync_spt)(hipArray_t dst, size_t wOffset, size_t hOffset,
+                                                    const void* src, size_t spitch, size_t width,
+                                                    size_t height, hipMemcpyKind kind,
+                                                    hipStream_t stream);
+typedef hipError_t (*t_hipStreamQuery_spt)(hipStream_t stream);
+typedef hipError_t (*t_hipStreamSynchronize_spt)(hipStream_t stream);
+typedef hipError_t (*t_hipStreamGetPriority_spt)(hipStream_t stream, int* priority);
+typedef hipError_t (*t_hipStreamWaitEvent_spt)(hipStream_t stream, hipEvent_t event,
+                                               unsigned int flags);
+typedef hipError_t (*t_hipStreamGetFlags_spt)(hipStream_t stream, unsigned int* flags);
+typedef hipError_t (*t_hipStreamAddCallback_spt)(hipStream_t stream, hipStreamCallback_t callback,
+                                                 void* userData, unsigned int flags);
+typedef hipError_t (*t_hipEventRecord_spt)(hipEvent_t event, hipStream_t stream);
+typedef hipError_t (*t_hipLaunchCooperativeKernel_spt)(const void* f, dim3 gridDim, dim3 blockDimX,
+                                                       void** kernelParams,
+                                                       unsigned int sharedMemBytes,
+                                                       hipStream_t stream);
+typedef hipError_t (*t_hipLaunchKernel_spt)(const void* function_address, dim3 numBlocks,
+                                            dim3 dimBlocks, void** args, size_t sharedMemBytes,
+                                            hipStream_t stream);
+typedef hipError_t (*t_hipGraphLaunch_spt)(hipGraphExec_t graphExec, hipStream_t stream);
+typedef hipError_t (*t_hipStreamBeginCapture_spt)(hipStream_t stream, hipStreamCaptureMode mode);
+typedef hipError_t (*t_hipStreamEndCapture_spt)(hipStream_t stream, hipGraph_t* pGraph);
+typedef hipError_t (*t_hipStreamIsCapturing_spt)(hipStream_t stream,
+                                                 hipStreamCaptureStatus* pCaptureStatus);
+typedef hipError_t (*t_hipStreamGetCaptureInfo_spt)(hipStream_t stream,
+                                                    hipStreamCaptureStatus* pCaptureStatus,
+                                                    unsigned long long* pId);
+typedef hipError_t (*t_hipStreamGetCaptureInfo_v2_spt)(hipStream_t stream,
+                                                       hipStreamCaptureStatus* captureStatus_out,
+                                                       unsigned long long* id_out,
+                                                       hipGraph_t* graph_out,
+                                                       const hipGraphNode_t** dependencies_out,
+                                                       size_t* numDependencies_out);
+typedef hipError_t (*t_hipLaunchHostFunc_spt)(hipStream_t stream, hipHostFn_t fn, void* userData);
 typedef int (*t_hipGetStreamDeviceId)(hipStream_t stream);
 typedef hipError_t (*t_hipDrvGraphAddMemsetNode)(hipGraphNode_t* phGraphNode, hipGraph_t hGraph,
                                                  const hipGraphNode_t* dependencies,
@@ -984,11 +884,7 @@ typedef hipError_t (*t_hipGraphAddNode)(hipGraphNode_t* pGraphNode, hipGraph_t g
                                         hipGraphNodeParams* nodeParams);
 typedef hipError_t (*t_hipGraphInstantiateWithParams)(hipGraphExec_t* pGraphExec, hipGraph_t graph,
                                                       hipGraphInstantiateParams* instantiateParams);
-typedef hipError_t (*t_hipExtGetLastError)();
-typedef hipError_t (*t_hipTexRefGetBorderColor)(float* pBorderColor,
-                                                const textureReference* texRef);
-typedef hipError_t (*t_hipTexRefGetArray)(hipArray_t* pArray, const textureReference* texRef);
-
+typedef hipError_t (*t_hipExtGetLastError)(void);
 typedef hipError_t (*t_hipTexRefGetBorderColor)(float* pBorderColor,
                                                 const textureReference* texRef);
 typedef hipError_t (*t_hipTexRefGetArray)(hipArray_t* pArray, const textureReference* texRef);
@@ -1001,19 +897,6 @@ typedef hipError_t (*t_hipStreamBeginCaptureToGraph)(hipStream_t stream, hipGrap
                                                      size_t numDependencies,
                                                      hipStreamCaptureMode mode);
 typedef hipError_t (*t_hipGetFuncBySymbol)(hipFunction_t* functionPtr, const void* symbolPtr);
-typedef hipError_t (*t_hipDrvGraphAddMemFreeNode)(hipGraphNode_t* phGraphNode, hipGraph_t hGraph,
-                                                  const hipGraphNode_t* dependencies,
-                                                  size_t numDependencies, hipDeviceptr_t dptr);
-
-typedef hipError_t (*t_hipDrvGraphExecMemcpyNodeSetParams)(hipGraphExec_t hGraphExec,
-                                                           hipGraphNode_t hNode,
-                                                           const HIP_MEMCPY3D* copyParams,
-                                                           hipCtx_t ctx);
-
-typedef hipError_t (*t_hipDrvGraphExecMemsetNodeSetParams)(hipGraphExec_t hGraphExec,
-                                                           hipGraphNode_t hNode,
-                                                           const hipMemsetParams* memsetParams,
-                                                           hipCtx_t ctx);
 typedef hipError_t (*t_hipSetValidDevices)(int* device_arr, int len);
 typedef hipError_t (*t_hipMemcpyAtoD)(hipDeviceptr_t dstDevice, hipArray_t srcArray,
                                       size_t srcOffset, size_t ByteCount);
@@ -1030,29 +913,35 @@ typedef hipError_t (*t_hipMemcpy2DArrayToArray)(hipArray_t dst, size_t wOffsetDs
                                                 size_t hOffsetDst, hipArray_const_t src,
                                                 size_t wOffsetSrc, size_t hOffsetSrc, size_t width,
                                                 size_t height, hipMemcpyKind kind);
-
-
+typedef hipError_t (*t_hipDrvGraphAddMemFreeNode)(hipGraphNode_t* phGraphNode, hipGraph_t hGraph,
+                                                  const hipGraphNode_t* dependencies,
+                                                  size_t numDependencies, hipDeviceptr_t dptr);
+typedef hipError_t (*t_hipDrvGraphExecMemcpyNodeSetParams)(hipGraphExec_t hGraphExec,
+                                                           hipGraphNode_t hNode,
+                                                           const HIP_MEMCPY3D* copyParams,
+                                                           hipCtx_t ctx);
+typedef hipError_t (*t_hipDrvGraphExecMemsetNodeSetParams)(hipGraphExec_t hGraphExec,
+                                                           hipGraphNode_t hNode,
+                                                           const hipMemsetParams* memsetParams,
+                                                           hipCtx_t ctx);
 typedef hipError_t (*t_hipGraphExecGetFlags)(hipGraphExec_t graphExec, unsigned long long* flags);
 typedef hipError_t (*t_hipGraphNodeSetParams)(hipGraphNode_t node, hipGraphNodeParams* nodeParams);
 typedef hipError_t (*t_hipGraphExecNodeSetParams)(hipGraphExec_t graphExec, hipGraphNode_t node,
                                                   hipGraphNodeParams* nodeParams);
-
-
 typedef hipError_t (*t_hipExternalMemoryGetMappedMipmappedArray)(
     hipMipmappedArray_t* mipmap, hipExternalMemory_t extMem,
     const hipExternalMemoryMipmappedArrayDesc* mipmapDesc);
 typedef hipError_t (*t_hipDrvGraphMemcpyNodeGetParams)(hipGraphNode_t hNode,
                                                        HIP_MEMCPY3D* nodeParams);
-
 typedef hipError_t (*t_hipDrvGraphMemcpyNodeSetParams)(hipGraphNode_t hNode,
                                                        const HIP_MEMCPY3D* nodeParams);
-
 typedef hipError_t (*t_hipExtHostAlloc)(void** ptr, size_t size, unsigned int flags);
-
-typedef hipError_t (*t_hipDeviceGetTexture1DLinearMaxWidth)(size_t* maxWidthInElements,
-                                                            const hipChannelFormatDesc* fmtDesc,
+typedef hipError_t (*t_hipDeviceGetTexture1DLinearMaxWidth)(size_t* max_width,
+                                                            const hipChannelFormatDesc* desc,
                                                             int device);
-
+typedef hipError_t (*t_hipStreamBatchMemOp)(hipStream_t stream, unsigned int count,
+                                            hipStreamBatchMemOpParams* paramArray,
+                                            unsigned int flags);
 typedef hipError_t (*t_hipGraphAddBatchMemOpNode)(hipGraphNode_t* phGraphNode, hipGraph_t hGraph,
                                                   const hipGraphNode_t* dependencies,
                                                   size_t numDependencies,
@@ -1063,17 +952,27 @@ typedef hipError_t (*t_hipGraphBatchMemOpNodeSetParams)(hipGraphNode_t hNode,
                                                         hipBatchMemOpNodeParams* nodeParams);
 typedef hipError_t (*t_hipGraphExecBatchMemOpNodeSetParams)(
     hipGraphExec_t hGraphExec, hipGraphNode_t hNode, const hipBatchMemOpNodeParams* nodeParams);
+typedef hipError_t (*t_hipLinkAddData)(hipLinkState_t state, hipJitInputType type, void* data,
+                                       size_t size, const char* name, unsigned int numOptions,
+                                       hipJitOption* options, void** optionValues);
+typedef hipError_t (*t_hipLinkAddFile)(hipLinkState_t state, hipJitInputType type, const char* path,
+                                       unsigned int numOptions, hipJitOption* options,
+                                       void** optionValues);
+typedef hipError_t (*t_hipLinkComplete)(hipLinkState_t state, void** hipBinOut, size_t* sizeOut);
+typedef hipError_t (*t_hipLinkCreate)(unsigned int numOptions, hipJitOption* options,
+                                      void** optionValues, hipLinkState_t* stateOut);
+typedef hipError_t (*t_hipLinkDestroy)(hipLinkState_t state);
 typedef hipError_t (*t_hipEventRecordWithFlags)(hipEvent_t event, hipStream_t stream,
                                                 unsigned int flags);
 typedef hipError_t (*t_hipLaunchKernelExC)(const hipLaunchConfig_t* config, const void* fPtr,
                                            void** args);
 typedef hipError_t (*t_hipDrvLaunchKernelEx)(const HIP_LAUNCH_CONFIG* config, hipFunction_t f,
                                              void** params, void** extra);
-
 typedef hipError_t (*t_hipMemGetHandleForAddressRange)(void* handle, hipDeviceptr_t dptr,
                                                        size_t size,
                                                        hipMemRangeHandleType handleType,
                                                        unsigned long long flags);
+typedef hipError_t (*t_hipModuleGetFunctionCount)(unsigned int* count, hipModule_t mod);
 typedef hipError_t (*t_hipMemsetD2D8)(hipDeviceptr_t dst, size_t dstPitch, unsigned char value,
                                       size_t width, size_t height);
 typedef hipError_t (*t_hipMemsetD2D8Async)(hipDeviceptr_t dst, size_t dstPitch, unsigned char value,
@@ -1087,39 +986,31 @@ typedef hipError_t (*t_hipMemsetD2D32)(hipDeviceptr_t dst, size_t dstPitch, unsi
                                        size_t width, size_t height);
 typedef hipError_t (*t_hipMemsetD2D32Async)(hipDeviceptr_t dst, size_t dstPitch, unsigned int value,
                                             size_t width, size_t height, hipStream_t stream);
-typedef hipError_t (*t_hipStreamSetAttribute)(hipStream_t stream, hipStreamAttrID attr,
-                                              const hipStreamAttrValue* value);
 typedef hipError_t (*t_hipStreamGetAttribute)(hipStream_t stream, hipStreamAttrID attr,
                                               hipStreamAttrValue* value_out);
+typedef hipError_t (*t_hipStreamSetAttribute)(hipStream_t stream, hipStreamAttrID attr,
+                                              const hipStreamAttrValue* value);
 typedef hipError_t (*t_hipModuleLoadFatBinary)(hipModule_t* module, const void* fatbin);
 typedef hipError_t (*t_hipMemcpyBatchAsync)(void** dsts, void** srcs, size_t* sizes, size_t count,
                                             hipMemcpyAttributes* attrs, size_t* attrsIdxs,
                                             size_t numAttrs, size_t* failIdx, hipStream_t stream);
-typedef hipError_t (*t_hipExtMemcpyBatchAsync)(void** dsts, void** srcs,
-                                               size_t* sizes, size_t* sizesDst,
-                                               hipExtMemcpyWait* waits,
-                                               hipExtMemcpySignal* signals,
-                                               size_t count,
-                                               hipExtMemcpyAttributes* attrs, size_t* attrsIdxs,
-                                               size_t numAttrs, hipStream_t stream);
 typedef hipError_t (*t_hipMemcpy3DBatchAsync)(size_t numOps, struct hipMemcpy3DBatchOp* opList,
                                               size_t* failIdx, unsigned long long flags,
                                               hipStream_t stream);
-typedef hipError_t (*t_hipMemcpyWithAttributesAsync)(void* dst, const void* src, size_t size,
-                                                     hipMemcpyAttributes* attr,
-                                                     hipStream_t stream);
-typedef hipError_t (*t_hipMemcpy3DWithAttributesAsync)(struct hipMemcpy3DBatchOp* op,
-                                                       unsigned long long flags,
-                                                       hipStream_t stream);
 typedef hipError_t (*t_hipMemcpy3DPeer)(hipMemcpy3DPeerParms* p);
 typedef hipError_t (*t_hipMemcpy3DPeerAsync)(hipMemcpy3DPeerParms* p, hipStream_t stream);
-
 typedef hipError_t (*t_hipGetDriverEntryPoint)(const char* symbol, void** funcPtr,
                                                unsigned long long flags,
-                                               hipDriverEntryPointQueryResult* status);
+                                               hipDriverEntryPointQueryResult* driverStatus);
 typedef hipError_t (*t_hipGetDriverEntryPoint_spt)(const char* symbol, void** funcPtr,
                                                    unsigned long long flags,
-                                                   hipDriverEntryPointQueryResult* status);
+                                                   hipDriverEntryPointQueryResult* driverStatus);
+typedef hipError_t (*t_hipMemPrefetchAsync_v2)(const void* dev_ptr, size_t count,
+                                               hipMemLocation location, unsigned int flags,
+                                               hipStream_t stream);
+typedef hipError_t (*t_hipMemAdvise_v2)(const void* dev_ptr, size_t count, hipMemoryAdvise advice,
+                                        hipMemLocation location);
+typedef hipError_t (*t_hipStreamGetId)(hipStream_t stream, unsigned long long* streamId);
 typedef hipError_t (*t_hipLibraryLoadData)(hipLibrary_t* library, const void* code,
                                            hipJitOption* jitOptions, void** jitOptionsValues,
                                            unsigned int numJitOptions,
@@ -1135,60 +1026,64 @@ typedef hipError_t (*t_hipLibraryLoadFromFile)(hipLibrary_t* library, const char
 typedef hipError_t (*t_hipLibraryUnload)(hipLibrary_t library);
 typedef hipError_t (*t_hipLibraryGetKernel)(hipKernel_t* pKernel, hipLibrary_t library,
                                             const char* name);
-typedef hipError_t (*t_hipLibraryGetKernelCount)(unsigned int *count,
-                                                 hipLibrary_t library);
-typedef hipError_t (*t_hipLibraryGetGlobal)(void** dptr, size_t* bytes,
-                                            hipLibrary_t library, const char* name);
-typedef hipError_t (*t_hipLibraryGetManaged)(void** dptr, size_t* bytes,
-                                             hipLibrary_t library, const char* name);
+typedef hipError_t (*t_hipLibraryGetKernelCount)(unsigned int* count, hipLibrary_t library);
+typedef hipError_t (*t_hipStreamCopyAttributes)(hipStream_t dst, hipStream_t src);
 typedef hipError_t (*t_hipLibraryEnumerateKernels)(hipKernel_t* kernels, unsigned int numKernels,
                                                    hipLibrary_t library);
 typedef hipError_t (*t_hipKernelGetLibrary)(hipLibrary_t* library, hipKernel_t kernel);
 typedef hipError_t (*t_hipKernelGetName)(const char** name, hipKernel_t kernel);
-typedef hipError_t (*t_hipGetProcAddress_spt)(const char* symbol, void** pfn, int hipVersion, uint64_t flags,
+typedef hipError_t (*t_hipOccupancyAvailableDynamicSMemPerBlock)(size_t* dynamicSmemSize,
+                                                                 const void* f, int numBlocks,
+                                                                 int blockSize);
+typedef hipError_t (*t_hipGetProcAddress_spt)(const char* symbol, void** pfn, int hipVersion,
+                                              uint64_t flags,
                                               hipDriverProcAddressQueryResult* symbolStatus);
-typedef hipError_t (*t_hipExtDisableLogging)();
-typedef hipError_t (*t_hipExtEnableLogging)();
-typedef hipError_t (*t_hipExtSetLoggingParams)(size_t log_level, size_t log_size, size_t log_mask);
-typedef hipError_t (*t_hipKernelGetAttribute)(int* pi, hipFunction_attribute attrib, hipKernel_t kernel,
-                                              hipDevice_t dev);
-typedef hipError_t (*t_hipKernelSetAttribute)(hipFunction_attribute attrib,
-                                         int value, hipKernel_t kernel, hipDevice_t dev);
-
-typedef hipError_t (*t_hipKernelGetFunction)(hipFunction_t* pFunc, hipKernel_t kernel);
-
-
 typedef hipError_t (*t_hipKernelGetParamInfo)(hipKernel_t kernel, size_t paramIndex,
                                               size_t* paramOffset, size_t* paramSize);
+typedef hipError_t (*t_hipExtDisableLogging)(void);
+typedef hipError_t (*t_hipExtEnableLogging)(void);
+typedef hipError_t (*t_hipExtSetLoggingParams)(size_t log_level, size_t log_size, size_t log_mask);
 typedef hipError_t (*t_hipMemSetMemPool)(hipMemLocation* location, hipMemAllocationType type,
                                          hipMemPool_t pool);
 typedef hipError_t (*t_hipMemGetMemPool)(hipMemPool_t* pool, hipMemLocation* location,
                                          hipMemAllocationType type);
 typedef hipError_t (*t_hipMipmappedArrayGetMemoryRequirements)(
     hipArrayMemoryRequirements* memoryRequirements, hipMipmappedArray_t mipmap, hipDevice_t device);
-typedef hipError_t (*t_hipArrayGetSparseProperties)(hipArraySparseProperties* sparseProperties,
-                                                    hipArray_t array);
-typedef hipError_t (*t_hipGreenCtxCreate)(hipExecutionCtx_t* ctx, hipDevResourceDesc_t desc, int device,
-                                         unsigned int flags);
+typedef hipError_t (*t_hipKernelGetAttribute)(int* pi, hipFunction_attribute attrib,
+                                              hipKernel_t kernel, hipDevice_t dev);
+typedef hipError_t (*t_hipKernelSetAttribute)(hipFunction_attribute attrib, int value,
+                                              hipKernel_t kernel, hipDevice_t dev);
+typedef hipError_t (*t_hipKernelGetFunction)(hipFunction_t* pFunc, hipKernel_t kernel);
+typedef hipError_t (*t_hipMemPrefetchBatchAsync)(void** dev_ptrs, size_t* sizes, size_t count,
+                                                 hipMemLocation* prefetch_locs,
+                                                 size_t* prefetch_loc_idxs,
+                                                 size_t num_prefetch_locs, unsigned long long flags,
+                                                 hipStream_t stream);
+typedef hipError_t (*t_hipOccupancyMaxPotentialClusterSize)(int* clusterSize, const void* f,
+                                                            const hipLaunchConfig_t* config);
+typedef hipError_t (*t_hipOccupancyMaxActiveClusters)(int* numClusters, const void* f,
+                                                      const hipLaunchConfig_t* config);
+typedef hipError_t (*t_hipGreenCtxCreate)(hipExecutionCtx_t* ctx, hipDevResourceDesc_t desc,
+                                          int device, unsigned int flags);
 typedef hipError_t (*t_hipExecutionCtxDestroy)(hipExecutionCtx_t ctx);
 typedef hipError_t (*t_hipExecutionCtxStreamCreate)(hipStream_t* stream, hipExecutionCtx_t greenctx,
-                                                     unsigned int flags, int priority);
+                                                    unsigned int flags, int priority);
 typedef hipError_t (*t_hipDeviceGetDevResource)(hipDevice_t device, hipDevResource* resource,
                                                 hipDevResourceType type);
-typedef hipError_t (*t_hipDevSmResourceSplitByCount)(hipDevResource* result,
-                                                     unsigned int* nbGroups,
+typedef hipError_t (*t_hipDevSmResourceSplitByCount)(hipDevResource* result, unsigned int* nbGroups,
                                                      const hipDevResource* input,
-                                                     hipDevResource* remainder,
-                                                     unsigned int flags, unsigned int minCount);
+                                                     hipDevResource* remainder, unsigned int flags,
+                                                     unsigned int minCount);
 typedef hipError_t (*t_hipDevSmResourceSplit)(hipDevResource* result, unsigned int nbGroups,
                                               const hipDevResource* input,
                                               hipDevResource* remainder, unsigned int flags,
                                               hipDevSmResourceGroupParams* groupParams);
 typedef hipError_t (*t_hipDevResourceGenerateDesc)(hipDevResourceDesc_t* phDesc,
-                                                    hipDevResource* resources,
-                                                    unsigned int nbResources);
+                                                   hipDevResource* resources,
+                                                   unsigned int nbResources);
 typedef hipError_t (*t_hipDeviceGetExecutionCtx)(hipExecutionCtx_t* ctx, int device);
-typedef hipError_t (*t_hipExecutionCtxGetDevResource)(hipExecutionCtx_t ctx, hipDevResource* resource,
+typedef hipError_t (*t_hipExecutionCtxGetDevResource)(hipExecutionCtx_t ctx,
+                                                      hipDevResource* resource,
                                                       hipDevResourceType type);
 typedef hipError_t (*t_hipExecutionCtxGetDevice)(int* device, hipExecutionCtx_t ctx);
 typedef hipError_t (*t_hipExecutionCtxGetId)(hipExecutionCtx_t ctx, unsigned long long* ctxId);
@@ -1197,36 +1092,75 @@ typedef hipError_t (*t_hipStreamGetDevResource)(hipStream_t hStream, hipDevResou
 typedef hipError_t (*t_hipExecutionCtxRecordEvent)(hipExecutionCtx_t ctx, hipEvent_t event);
 typedef hipError_t (*t_hipExecutionCtxSynchronize)(hipExecutionCtx_t ctx);
 typedef hipError_t (*t_hipExecutionCtxWaitEvent)(hipExecutionCtx_t ctx, hipEvent_t event);
-
+typedef hipError_t (*t_hipLibraryGetGlobal)(void** dptr, size_t* bytes, hipLibrary_t library,
+                                            const char* name);
+typedef hipError_t (*t_hipLibraryGetManaged)(void** dptr, size_t* bytes, hipLibrary_t library,
+                                             const char* name);
+typedef hipError_t (*t_hipMemDiscardBatchAsync)(void** dev_ptrs, size_t* sizes, size_t count,
+                                                unsigned long long flags, hipStream_t stream);
+typedef hipError_t (*t_hipDrvMemDiscardBatchAsync)(hipDeviceptr_t* dptrs, size_t* sizes,
+                                                   size_t count, unsigned long long flags,
+                                                   hipStream_t stream);
+typedef hipError_t (*t_hipMemDiscardAndPrefetchBatchAsync)(void** dptrs, size_t* sizes,
+                                                           size_t count,
+                                                           hipMemLocation* prefetchLocs,
+                                                           size_t* prefetchLocIdxs,
+                                                           size_t numPrefetchLocs,
+                                                           unsigned long long flags,
+                                                           hipStream_t stream);
+typedef hipError_t (*t_hipDrvMemDiscardAndPrefetchBatchAsync)(hipDeviceptr_t* dptrs, size_t* sizes,
+                                                              size_t count,
+                                                              hipMemLocation* prefetchLocs,
+                                                              size_t* prefetchLocIdxs,
+                                                              size_t numPrefetchLocs,
+                                                              unsigned long long flags,
+                                                              hipStream_t stream);
 typedef hipError_t (*t_hipMemGetDefaultMemPool)(hipMemPool_t* memPool, hipMemLocation* location,
                                                 hipMemAllocationType type);
+typedef hipError_t (*t_hipDeviceGetLuid)(char* luid, unsigned int* deviceNodeMask,
+                                         hipDevice_t device);
+typedef hipError_t (*t_hipInitDevice)(int device, unsigned int deviceFlags, unsigned int flags);
 typedef hipError_t (*t_hipModuleEnumerateFunctions)(hipFunction_t* functions,
-                                                    unsigned int numFunctions, hipModule_t module);
-// The enum keyword is required: this header is reached from C translation units (e.g. via
-// rocprofiler-sdk/hip/api_args.h), and these enums are declared without a typedef.
+                                                    unsigned int numFunctions, hipModule_t mod);
 typedef hipError_t (*t_hipDeviceFlushGPUDirectRDMAWrites)(
     enum hipFlushGPUDirectRDMAWritesTarget target, enum hipFlushGPUDirectRDMAWritesScope scope);
-
 typedef hipError_t (*t_hipLibraryGetModule)(hipModule_t* pMod, hipLibrary_t library);
 typedef hipError_t (*t_hipKernelSetAttributeForDevice)(hipKernel_t kernel, hipFuncAttribute attr,
-                                                        int value, int device);
+                                                       int value, int device);
 typedef hipError_t (*t_hipKernelSetCacheConfig)(hipKernel_t kernel, hipFuncCache_t config,
-                                                hipDevice_t dev);
+                                                hipDevice_t device);
+typedef hipError_t (*t_hipExtMemcpyBatchAsync)(void** dsts, void** srcs, size_t* sizes,
+                                               size_t* sizesDst, hipExtMemcpyWait* waits,
+                                               hipExtMemcpySignal* signals, size_t count,
+                                               hipExtMemcpyAttributes* attrs, size_t* attrsIdxs,
+                                               size_t numAttrs, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpyWithAttributesAsync)(void* dst, const void* src, size_t size,
+                                                     hipMemcpyAttributes* attr, hipStream_t stream);
+typedef hipError_t (*t_hipMemcpy3DWithAttributesAsync)(struct hipMemcpy3DBatchOp* op,
+                                                       unsigned long long flags,
+                                                       hipStream_t stream);
+typedef hipError_t (*t_hipArrayGetSparseProperties)(hipArraySparseProperties* sparseProperties,
+                                                    hipArray_t array);
 typedef hipError_t (*t_hipGraphNodeGetLocalId)(hipGraphNode_t node, unsigned int* nodeId);
 typedef hipError_t (*t_hipGraphNodeGetToolsId)(hipGraphNode_t node, unsigned long long* toolsId);
 typedef hipError_t (*t_hipGraphGetId)(hipGraph_t graph, unsigned int* graphId);
 typedef hipError_t (*t_hipGraphExecGetId)(hipGraphExec_t graphExec, unsigned int* graphId);
 typedef hipError_t (*t_hipDeviceGetExecAffinitySupport)(int* pi, hipExecAffinityType type,
                                                         hipDevice_t dev);
+typedef hipError_t (*t_hipArrayGetPlane)(hipArray_t* pPlaneArray, hipArray_t hArray,
+                                         unsigned int planeIdx);
 typedef hipError_t (*t_hipArrayGetMemoryRequirements)(
     hipArrayMemoryRequirements* memoryRequirements, hipArray_t array, hipDevice_t device);
-typedef hipError_t (*t_hipGraphNodeGetParams)(hipGraphNode_t node,
-                                              hipGraphNodeParams* nodeParams);
+typedef hipError_t (*t_hipGraphNodeGetParams)(hipGraphNode_t node, hipGraphNodeParams* nodeParams);
+
+// Types of the HipToolsDispatchTable slots
+typedef void (*t___hipReportDevices)(size_t numDevices, const hipUUID* uuids);
+typedef void (*t___hipTriggerReportDevices)(void);
 
 // HIP Compiler dispatch table
 struct HipCompilerDispatchTable {
-  // HIP_COMPILER_API_TABLE_STEP_VERSION == 0
   size_t size;
+  // HIP_COMPILER_API_TABLE_STEP_VERSION == 0
   t___hipPopCallConfiguration __hipPopCallConfiguration_fn;
   t___hipPushCallConfiguration __hipPushCallConfiguration_fn;
   t___hipRegisterFatBinary __hipRegisterFatBinary_fn;
@@ -1236,28 +1170,12 @@ struct HipCompilerDispatchTable {
   t___hipRegisterTexture __hipRegisterTexture_fn;
   t___hipRegisterVar __hipRegisterVar_fn;
   t___hipUnregisterFatBinary __hipUnregisterFatBinary_fn;
-
-  // DO NOT EDIT ABOVE!
-  // HIP_COMPILER_API_TABLE_STEP_VERSION == 1
-
-  // ******************************************************************************************* //
-  //
-  //                                            READ BELOW
-  //
-  // ******************************************************************************************* //
-  // KEEP AT END OF STRUCT
-  // 1) DO NOT REORDER ANY EXIST MEMBERS
-  // 2) INCREASE STEP VERSION DEFINE BEFORE ADDING NEW MEMBERS
-  // 3) INSERT NEW MEMBERS UNDER APPROPRIATE STEP VERSION COMMENT
-  // 4) GENERATE COMMENT FOR NEXT STEP VERSION
-  // 5) ADD "DO NOT EDIT ABOVE!" COMMENT
-  // ******************************************************************************************* //
 };
 
 // HIP API dispatch table
 struct HipDispatchTable {
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 0
   size_t size;
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 0
   t_hipApiName hipApiName_fn;
   t_hipArray3DCreate hipArray3DCreate_fn;
   t_hipArray3DGetDescriptor hipArray3DGetDescriptor_fn;
@@ -1759,17 +1677,14 @@ struct HipDispatchTable {
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 10
   t_hipEventRecordWithFlags hipEventRecordWithFlags_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 11
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 11
   t_hipLaunchKernelExC hipLaunchKernelExC_fn;
   t_hipDrvLaunchKernelEx hipDrvLaunchKernelEx_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 12
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 12
   t_hipMemGetHandleForAddressRange hipMemGetHandleForAddressRange_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 13
-  // removed HIP_MEMSET_NODE_PARAMS replaced by hipMemsetParams
-
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 14
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 14
   t_hipModuleGetFunctionCount hipModuleGetFunctionCount_fn;
   t_hipMemsetD2D8 hipMemsetD2D8_fn;
   t_hipMemsetD2D8Async hipMemsetD2D8Async_fn;
@@ -1790,17 +1705,17 @@ struct HipDispatchTable {
   t_hipMemAdvise_v2 hipMemAdvise_v2_fn;
   t_hipStreamGetId hipStreamGetId_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 15
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 15
   t_hipLibraryLoadData hipLibraryLoadData_fn;
   t_hipLibraryLoadFromFile hipLibraryLoadFromFile_fn;
   t_hipLibraryUnload hipLibraryUnload_fn;
   t_hipLibraryGetKernel hipLibraryGetKernel_fn;
   t_hipLibraryGetKernelCount hipLibraryGetKernelCount_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 16
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 16
   t_hipStreamCopyAttributes hipStreamCopyAttributes_fn;
 
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION = 17
+  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 17
   t_hipLibraryEnumerateKernels hipLibraryEnumerateKernels_fn;
   t_hipKernelGetLibrary hipKernelGetLibrary_fn;
   t_hipKernelGetName hipKernelGetName_fn;
@@ -1814,7 +1729,6 @@ struct HipDispatchTable {
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 20
   t_hipKernelGetParamInfo hipKernelGetParamInfo_fn;
 
-
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 21
   t_hipExtDisableLogging hipExtDisableLogging_fn;
   t_hipExtEnableLogging hipExtEnableLogging_fn;
@@ -1826,6 +1740,7 @@ struct HipDispatchTable {
 
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 23
   t_hipMipmappedArrayGetMemoryRequirements hipMipmappedArrayGetMemoryRequirements_fn;
+
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 24
   t_hipKernelGetAttribute hipKernelGetAttribute_fn;
 
@@ -1918,48 +1833,17 @@ struct HipDispatchTable {
 
   // HIP_RUNTIME_API_TABLE_STEP_VERSION == 46
   t_hipGraphNodeGetParams hipGraphNodeGetParams_fn;
-
-  // DO NOT EDIT ABOVE!
-  // HIP_RUNTIME_API_TABLE_STEP_VERSION == 47
-
-  // ******************************************************************************************* //
-  //
-  //                                            READ BELOW
-  //
-  // ******************************************************************************************* //
-  // KEEP AT END OF STRUCT
-  // 1) DO NOT REORDER ANY EXISTING MEMBERS
-  // 2) INCREASE STEP VERSION DEFINE BEFORE ADDING NEW MEMBERS
-  // 3) INSERT NEW MEMBERS UNDER APPROPRIATE STEP VERSION COMMENT
-  // 4) GENERATE COMMENT FOR NEXT STEP VERSION
-  // 5) ADD "DO NOT EDIT ABOVE!" COMMENT
-  // ******************************************************************************************* //
 };
 
 // HIP Tools dispatch table
 struct HipToolsDispatchTable {
-  // HIP_TOOLS_API_TABLE_STEP_VERSION == 0
   size_t size;
+  // HIP_TOOLS_API_TABLE_STEP_VERSION == 0
   // Callback implemented and registered in profiler, called in hip.
   t___hipReportDevices __hipReportDevices_fn;
+
   // HIP_TOOLS_API_TABLE_STEP_VERSION == 1
-  // Callback implemented in hip, called in hip::init(), and again in profiler
-  // when app attached by profiler.
+  // Callback implemented in hip, called in hip::init(), and again in profiler when app attached by
+  // profiler.
   t___hipTriggerReportDevices __hipTriggerReportDevices_fn;
-
-  // DO NOT EDIT ABOVE!
-  // HIP_TOOLS_API_TABLE_STEP_VERSION == 2
-
-  // ******************************************************************************************* //
-  //
-  //                                            READ BELOW
-  //
-  // ******************************************************************************************* //
-  // KEEP AT END OF STRUCT
-  // 1) DO NOT REORDER ANY EXIST MEMBERS
-  // 2) INCREASE STEP VERSION DEFINE BEFORE ADDING NEW MEMBERS
-  // 3) INSERT NEW MEMBERS UNDER APPROPRIATE STEP VERSION COMMENT
-  // 4) GENERATE COMMENT FOR NEXT STEP VERSION
-  // 5) ADD "DO NOT EDIT ABOVE!" COMMENT
-  // ******************************************************************************************* //
 };

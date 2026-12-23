@@ -54,6 +54,10 @@ message(STATUS "HIPNV_DIR found at ${HIPNV_DIR}")
 # tree.
 include("${HIP_COMMON_DIR}/cmake/HipApiHeaders.cmake")
 hip_api_headers_generate(AMD_DETAIL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail")
+# The dispatch table header is generated from the HIP API dispatch table spec,
+# too (and the dispatch table code, in src/).
+hip_api_trace_generate(
+  HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail/hip_api_trace.hpp")
 if(NOT HIP_COMMON_INCLUDE_DIR)
   hip_api_include_dir(HIP_COMMON_INCLUDE_DIR)
 endif()

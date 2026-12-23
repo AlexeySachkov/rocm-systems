@@ -4862,7 +4862,7 @@
       ]},
     {"name": "hipMemcpy3DAsync_spt_enter", "api": "hipMemcpy3DAsync_spt", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],
       "fields": [
-        {"name": "p", "role": "argument", "param": "p", "type": "const hipMemcpy3DParms *", "encoding": "Pointer", "capture": "scalars"},
+        {"name": "p", "role": "argument", "param": "p", "type": "const struct hipMemcpy3DParms *", "encoding": "Pointer", "capture": "scalars"},
         {"name": "stream", "role": "argument", "param": "stream", "type": "hipStream_t", "encoding": "Pointer", "capture": "scalars"}
       ]},
     {"name": "hipMemcpy3DAsync_spt_exit", "api": "hipMemcpy3DAsync_spt", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
@@ -5061,7 +5061,7 @@
         {"name": "blockDim_y", "role": "argument", "param": "blockDim", "path": ["y"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
         {"name": "blockDim_z", "role": "argument", "param": "blockDim", "path": ["z"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
         {"name": "kernelParams", "role": "argument", "param": "kernelParams", "type": "void **", "encoding": "Pointer", "capture": "scalars"},
-        {"name": "sharedMemBytes", "role": "argument", "param": "sharedMemBytes", "type": "uint32_t", "encoding": "UInt32", "capture": "scalars"},
+        {"name": "sharedMemBytes", "role": "argument", "param": "sharedMemBytes", "type": "unsigned int", "encoding": "UInt32", "capture": "scalars"},
         {"name": "hStream", "role": "argument", "param": "hStream", "type": "hipStream_t", "encoding": "Pointer", "capture": "scalars"}
       ]},
     {"name": "hipLaunchCooperativeKernel_spt_exit", "api": "hipLaunchCooperativeKernel_spt", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],

@@ -569,10 +569,11 @@ _NOTE_KEY = "__notes__"
 _NOTE_LINE_RE = re.compile(rf"^( *)(- )?{_NOTE_KEY}: (\d+)$")
 
 
-def _clean(obj, notes: list[list[str]], keep_none: bool = False):
+def _clean(obj, notes: list[list[str]], keep_none: bool = False, parent: str = ""):
     """Drops None values; replaces `__notes__` with placeholders (see dump_yaml).
 
-    None is kept in enumerator mappings, where it means "name only".
+    None is kept in name maps, where it means "name only": enumerators, and
+    the slots of dispatch table steps.
     """
     if isinstance(obj, dict):
         out = {}
@@ -581,8 +582,8 @@ def _clean(obj, notes: list[list[str]], keep_none: bool = False):
             out[_NOTE_KEY] = len(notes) - 1
         for k, v in obj.items():
             if (v is not None or keep_none) and k != _NOTE_KEY:
-                is_enum_map = k == "enumerators"
-                out[k] = _clean(v, notes, keep_none=is_enum_map)
+                is_name_map = k == "enumerators" or parent == "steps"
+                out[k] = _clean(v, notes, keep_none=is_name_map, parent=str(k))
         return out
     if isinstance(obj, list):
         return [_clean(v, notes) for v in obj]

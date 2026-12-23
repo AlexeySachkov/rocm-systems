@@ -18,7 +18,8 @@ projects/hip/
 │   ├── hip_runtime_api/            # one file per doxygen group or section: GlobalDefs.yaml,
 │   │                               # Memory.yaml, DriverTypes.yaml, GLInterop.yaml, Compiler.yaml, ...
 │   ├── hiprtc.yaml                 # the runtime compilation API (libhiprtc)
-│   └── hiprtc/
+│   ├── hiprtc/
+│   └── dispatch/hip_api_trace.yaml # the dispatch tables (see "Dispatch tables")
 ├── cmake/HipApiHeaders.cmake       # build: regenerates the mirrors; HIP include tree
 └── tools/hipapigen/
     ├── hipapigen.py                # generator CLI
@@ -417,6 +418,60 @@ first spec file, which is the order the HIP headers include them.
 Header implementation details stay in `hip_runtime_api.h` too, e.g. the
 `#pragma GCC visibility push(default)` around the API declarations, so that
 code built with `-fvisibility=hidden` still sees them with default visibility.
+
+## Dispatch tables
+
+The dispatch tables (`HipDispatchTable`, `HipCompilerDispatchTable`,
+`HipToolsDispatchTable`) hold a pointer to every HIP API function; tools such as
+rocprofiler intercept the API through them. `dispatch/hip_api_trace.yaml`
+describes them, and generates:
+
+- clr's `hip/amd_detail/hip_api_trace.hpp` (version macros, `t_<api>` slot
+  types, the table structs). It is public, so it is checked in; clr builds
+  regenerate it when the spec changes, as for the generated API headers, and so does
+  the `hipapigen-api-trace` pre-commit hook.
+- `hip_api_trace_tables.inc` (declarations of the `hip::` implementations and
+  the `UpdateDispatchTable()` functions that fill the tables), which clr's
+  `hip_api_trace.cpp` includes. It is a build artifact: building `amdhip64`
+  generates it in the build tree (`hip_api_trace_add_source()`), so clr builds
+  need Python with PyYAML.
+
+```yaml
+api: ../hip_runtime_api.yaml       # signatures come from this API spec
+versions:
+  HIP_API_TABLE: {major: 0, step: 0}
+functions:                         # slots that are not functions of the API spec
+  __hipReportDevices:              # runtime-internal, declared by no header
+    return_type: void
+    params:
+      numDevices: {type: size_t}
+      uuids: {type: const hipUUID*}
+tables:
+  HipDispatchTable:
+    doc: HIP API dispatch table
+    version: HIP_RUNTIME_API_TABLE # -> HIP_RUNTIME_API_TABLE_{MAJOR,STEP}_VERSION
+    major: 0
+    steps:                         # step -> slots, in ABI order
+      0:
+        hipApiName:
+        hipChooseDevice:
+          implementation: hipChooseDeviceR0600   # hip:: function that fills the slot
+        hipExtHostAlloc:
+          implemented: false                     # the slot is null
+      46:
+        hipGraphNodeGetParams:
+```
+
+A slot is named after an API function; its type is that function's signature
+(no default arguments). `<api>_spt` slots take the signature of `<api>`.
+`STEP_VERSION` is the table's last step.
+
+The tables are ABI: **only append slots, in a new step**; never reorder, remove
+or change existing slots. The `HIP_ENFORCE_ABI` checks in clr's
+`hip_api_trace.cpp` are written by hand on purpose, as the independent record of
+the layout: after adding slots, add their checks there. HRR derives its archive
+structs from the generated header; regenerate them too
+(`projects/hrr/tools/gen_hrr_api_args.py`).
 
 ## Consuming the spec from other generators
 

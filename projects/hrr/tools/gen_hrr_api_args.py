@@ -1280,8 +1280,8 @@ DEREF_FIELDS: Dict[str, List[Deref]] = {
     # The format decides the answer: the maximum width depends on the element
     # size the caller asked about.
     "hipDeviceGetTexture1DLinearMaxWidth": [
-        Deref("fmtDesc", "hipChannelFormatDesc", 20),
-        Deref("maxWidthInElements", "size_t", 8, direction="out"),
+        Deref("desc", "hipChannelFormatDesc", 20),
+        Deref("max_width", "size_t", 8, direction="out"),
     ],
     # The attribute value is the whole call, and the union is 64 bytes of it.
     "hipGraphKernelNodeSetAttribute": [
