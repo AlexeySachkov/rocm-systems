@@ -6,7 +6,7 @@ name: HIP contract-test coverage
 # Two pure static-analysis gates for the contract-test suite (no ROCm, GPU, or
 # build required, so both run quickly and always-on):
 #   1. Coverage: fails when a newly-added public HIP runtime API (declared in
-#      projects/hip/include/hip/hip_runtime_api.h) ships without a corresponding
+#      runtimes/api-headers/include/hip/hip_runtime_api_{decls,cxx}.h) ships without a corresponding
 #      contract test and is not on the intentionally-uncovered allowlist
 #      (projects/hip-tests/catch/contract/uncovered_apis.txt), when contract case
 #      names do not match the structured naming convention, or when
@@ -24,7 +24,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - "projects/hip/include/hip/**"
+      - "runtimes/api-headers/include/hip/**"
       - "projects/hip-tests/catch/contract/**"
       - "projects/hip-tests/catch/config/configs/contract.yaml"
       - "projects/hip-tests/catch/tools/**"

@@ -12,13 +12,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import yaml
-
 TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 import hipapigen  # noqa: E402
-import import_header  # noqa: E402
 import verify_header  # noqa: E402
 from hipapi import ctok, docs, emit_header, spec  # noqa: E402
 
@@ -153,14 +150,6 @@ class SpecTest(unittest.TestCase):
             spec.params_of(item),
             [{"name": "b", "type": "int"}, {"name": "a", "type": "char*"}],
         )
-
-    def test_template_parameter_is_not_split(self):
-        params = import_header.parse_param_list(
-            "const struct texture<T, dim, mode>& tex, int x"
-        )
-        self.assertEqual(
-            [p["name"] for p in params], ["tex", "x"]
-        )  # fmt: skip
 
     def test_bad_param_direction_rejected(self):
         with self.assertRaises(spec.SpecError):
@@ -446,25 +435,6 @@ class ErrorCodesTest(unittest.TestCase):
             with self.assertRaises(spec.SpecError, msg=returns):
                 self._load(self._spec(returns))
 
-    def test_import_conversion(self):
-        cases = {
-            "#hipSuccess, #hipErrorInvalidValue,": ["hipSuccess", "hipErrorInvalidValue"],
-            "#hipSuccess, #hipErrorInvalidValue (bad context, null *ptr)": [
-                "hipSuccess", {"code": "hipErrorInvalidValue", "when": "bad context, null *ptr"}],
-            "#hipErrorInvalidValue if peer access is enabled.": [
-                {"code": "hipErrorInvalidValue", "when": "peer access is enabled"}],
-            "#hipSuccess if launched, otherwise an appropriate error code.": None,
-            "Error code": None,
-        }  # fmt: skip
-        for text, expected in cases.items():
-            self.assertEqual(import_header.error_returns(text), expected or text)
-        self.assertEqual(
-            import_header.error_returns(
-                ["#hipSuccess, #hipSuccess", "#hipErrorInvalidValue"]
-            ),
-            ["hipSuccess", "hipErrorInvalidValue"],
-        )
-
 
 class PartsTest(unittest.TestCase):
     """header --part: spec files in headers of their own; compiler ABI in none."""
@@ -697,82 +667,6 @@ class LanguagePlumbingTest(unittest.TestCase):
             "#ifdef __cplusplus\n  constexpr dim3(uint32_t _x = 1) : x(_x) {}\n#endif\n} dim3;",
             text,
         )
-
-
-class ImporterTest(unittest.TestCase):
-    """The importer bootstraps the spec from a hand-written header."""
-
-    HEADER_TEXT = """\
-/**
- * @file x.h
- * @brief Test header.
- */
-#ifndef X_H
-#define X_H
-#include <stdint.h>
-enum { X_SUCCESS = 0 };
-/**
- * @defgroup Things Things
- * @{
- */
-// Developer note about hipFoo.
-/**
- * @brief Does foo.
- * @param[in] a first
- */
-// TODO: remove
-hipError_t hipFoo(int a);
-/** hipBar_t */
-typedef struct { int x; char name[8]; } hipBar_t;
-typedef struct hipBaz_st { int y; } hipBaz_t;
-#ifdef __cplusplus
-template <class T> hipError_t hipFoo(T a) { return hipFoo((int)a); }
-#endif
-// doxygen end Things
-/** @} */
-#endif
-"""
-
-    def test_import(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            header = Path(tmp) / "x.h"
-            header.write_text(self.HEADER_TEXT)
-            tree = import_header.import_header(header)
-            import_header.write_spec(tree, Path(tmp), "x")
-            top = (Path(tmp) / "x.yaml").read_text()
-            text = (Path(tmp) / "x" / "Things.yaml").read_text()
-            api = spec.load_spec(Path(tmp) / "x.yaml")
-        # The top-level file only imports, one file per group.
-        self.assertIn("items:\n- import: x/Things.yaml\n", top)
-        # Plain comments become YAML comments on the next item; "end of group"
-        # markers are dropped.
-        self.assertIn(
-            "# Developer note about hipFoo.\n# TODO: remove\n- function: hipFoo", text
-        )
-        self.assertNotIn("doxygen end", text)
-        # No includes, no legacy constants, no C++ wrappers: not API.
-        for word in ("include", "X_SUCCESS", "template"):
-            self.assertNotIn(word, text)
-        self.assertEqual([f["shared"] for f in api["files"]], [True])
-        group = api["items"][0]
-        self.assertEqual((group["group"], group["title"]), ("Things", "Things"))
-        foo, bar, baz = group["items"]
-        # The doc is attached despite the plain comment in between.
-        self.assertEqual(foo["doc"], "Does foo.")
-        self.assertEqual(
-            foo["params"], {"a": {"type": "int", "dir": "in", "doc": "first"}}
-        )
-        # Named by its type name; the doc only repeated the name and is dropped.
-        # Array dimensions are part of the type.
-        self.assertEqual(
-            bar,
-            {
-                "struct": "hipBar_t",
-                "fields": {"x": {"type": "int"}, "name": {"type": "char[8]"}},
-            },
-        )
-        # A tag that differs from the typedef name is the type name.
-        self.assertEqual((baz["struct"], baz["public_name"]), ("hipBaz_st", "hipBaz_t"))
 
 
 class HelpersTest(unittest.TestCase):

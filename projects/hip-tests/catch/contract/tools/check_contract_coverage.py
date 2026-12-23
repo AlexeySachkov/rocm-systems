@@ -5,7 +5,9 @@
 """Contract-test coverage drift checker.
 
 Compares the public HIP runtime APIs declared in
-``projects/hip/include/hip/hip_runtime_api.h`` against the APIs actually
+``runtimes/api-headers/include/hip/hip_runtime_api_decls.h`` (generated from the
+HIP API spec ``projects/hip/api``) and ``hip_runtime_api_cxx.h`` (C++ wrappers),
+both included by ``hip/hip_runtime_api.h``, against the APIs actually
 exercised by the contract-test sources in ``catch/contract`` and an explicit
 allowlist of intentionally-uncovered APIs (``uncovered_apis.txt``).
 
@@ -32,7 +34,7 @@ import sys
 # Resolve repo-relative paths from this script's location so the checker works
 # from any working directory. Layout:
 #   <repo>/projects/hip-tests/catch/contract/tools/check_contract_coverage.py
-#   <repo>/projects/hip/include/hip/hip_runtime_api.h
+#   <repo>/runtimes/api-headers/include/hip/hip_runtime_api_{decls,cxx}.h
 _THIS_DIR = Path(__file__).resolve().parent
 CONTRACT_DIR = _THIS_DIR.parent                                 # catch/contract
 _CATCH_DIR = CONTRACT_DIR.parent                                # catch
@@ -40,7 +42,9 @@ _HIP_TESTS_DIR = _CATCH_DIR.parent                              # projects/hip-t
 _PROJECTS_DIR = _HIP_TESTS_DIR.parent                           # projects
 REPO_ROOT = _PROJECTS_DIR.parent                                # <repo>
 
-HEADER_PATH = REPO_ROOT / "projects" / "hip" / "include" / "hip" / "hip_runtime_api.h"
+_HIP_HEADERS_DIR = REPO_ROOT / "runtimes" / "api-headers" / "include" / "hip"
+HEADER_PATHS = [_HIP_HEADERS_DIR / "hip_runtime_api_decls.h",
+                _HIP_HEADERS_DIR / "hip_runtime_api_cxx.h"]
 ALLOWLIST_PATH = CONTRACT_DIR / "uncovered_apis.txt"
 COVERAGE_DOC_PATH = _HIP_TESTS_DIR / "CONTRACT_COVERAGE.md"
 
@@ -89,9 +93,16 @@ def _strip_comments(text):
     return text
 
 
-def declared_apis(header_path=HEADER_PATH):
-    """Return the set of declared public HIP APIs (the coverage denominator)."""
-    source = _strip_comments(Path(header_path).read_text(encoding="utf-8", errors="replace"))
+def declared_apis(header_paths=HEADER_PATHS):
+    """Return the set of declared public HIP APIs (the coverage denominator).
+
+    ``header_paths`` is a header or a list of headers.
+    """
+    if isinstance(header_paths, (str, Path)):
+        header_paths = [header_paths]
+    source = "\n".join(
+        _strip_comments(Path(p).read_text(encoding="utf-8", errors="replace"))
+        for p in header_paths)
     names = set()
     for match in _DECL_RE.finditer(source):
         name = match.group(1)
@@ -246,7 +257,7 @@ def snapshot_drift(report, contract_dir=CONTRACT_DIR, doc_path=COVERAGE_DOC_PATH
     return drift
 
 
-def compute(header_path=HEADER_PATH, contract_dir=CONTRACT_DIR,
+def compute(header_path=HEADER_PATHS, contract_dir=CONTRACT_DIR,
             allowlist_path=ALLOWLIST_PATH):
     """Compute the coverage report as a dict of sorted lists / counts."""
     declared = declared_apis(header_path)
@@ -337,8 +348,10 @@ def main(argv=None):
                         help="print only the uncovered API names, one per line")
     parser.add_argument("--json", action="store_true",
                         help="emit the full report as JSON")
-    parser.add_argument("--header", default=HEADER_PATH,
-                        help="path to hip_runtime_api.h (default: repo-relative)")
+    parser.add_argument("--header", default=HEADER_PATHS, nargs="+",
+                        help="paths to the headers declaring the HIP runtime API "
+                             "(default: hip_runtime_api_decls.h and hip_runtime_api_cxx.h, "
+                             "repo-relative)")
     parser.add_argument("--contract-dir", default=CONTRACT_DIR,
                         help="path to catch/contract (default: repo-relative)")
     parser.add_argument("--allowlist", default=ALLOWLIST_PATH,
@@ -347,8 +360,9 @@ def main(argv=None):
                         help="path to CONTRACT_COVERAGE.md (default: repo-relative)")
     args = parser.parse_args(argv)
 
-    if not Path(args.header).exists():
-        parser.error("header not found: {}".format(args.header))
+    for header in args.header:
+        if not Path(header).exists():
+            parser.error("header not found: {}".format(header))
 
     report = compute(args.header, args.contract_dir, args.allowlist)
     doc_drift = snapshot_drift(report, args.contract_dir, args.coverage_doc)

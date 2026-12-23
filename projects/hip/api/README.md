@@ -9,11 +9,6 @@ generated from the same spec. Examples are tracing callbacks, dispatch
 tables, API ID enums, argument structs and argument printers, which are
 hand-written or parsed from the header today. See `docs/rfcs/hip-api-spec.md`.
 
-> [!NOTE]
-> During the transition, builds still use the hand-written
-> `projects/hip/include/hip/hip_runtime_api.h`; changes to it must also be made
-> in the spec.
-
 ## Layout
 
 ```
@@ -24,12 +19,11 @@ projects/hip/
 │   │                               # Memory.yaml, DriverTypes.yaml, GLInterop.yaml, Compiler.yaml, ...
 │   ├── hiprtc.yaml                 # the runtime compilation API (libhiprtc)
 │   └── hiprtc/
-├── cmake/HipApiHeaders.cmake       # build: regenerates the mirrors when a spec changes
+├── cmake/HipApiHeaders.cmake       # build: regenerates the mirrors; HIP include tree
 └── tools/hipapigen/
     ├── hipapigen.py                # generator CLI
     ├── hipapi/                     # spec loading/validation, header emitter, doc helpers
     ├── verify_header.py            # equivalence checker (generated vs. reference header)
-    ├── import_header.py            # one-time bootstrap: header -> YAML
     └── test_hipapigen.py           # unit tests
 
 runtimes/api-headers/include/hip/
@@ -62,6 +56,9 @@ python3 projects/hip/tools/hipapigen/hipapigen.py header projects/hip/api/hip_ru
 The `hipapigen` pre-commit hook does the same whenever the spec, the generator
 or a mirror changes, and fails the commit if a mirror was stale.
 
+clr builds with the HIP include tree assembled from `projects/hip/include` and
+`runtimes/api-headers/include/hip` (`hip_api_include_dir()`), and installs it.
+
 Other commands:
 
 ```bash
@@ -77,9 +74,9 @@ python3 projects/hip/tools/hipapigen/hipapigen.py list projects/hip/api/hip_runt
 python3 -m unittest projects/hip/tools/hipapigen/test_hipapigen.py
 
 # Check that hip_runtime_api.h is equivalent to a reference one (no ROCm build
-# needed), e.g. the mirror against the hand-written header
+# needed), e.g. after changing the generator
 python3 projects/hip/tools/hipapigen/verify_header.py \
-    --reference projects/hip/include/hip/hip_runtime_api.h \
+    --reference old/hip_runtime_api.h \
     --generated runtimes/api-headers/include/hip/hip_runtime_api*.h
 ```
 
@@ -532,5 +529,3 @@ same, except for:
   memory.
 - Move the remaining compiler-portability plumbing to the generator as well:
   `UINT32_BASE`, an `_MSC_VER`-only enum base for `hipError_t`.
-- Switch consumers to the mirror and remove the hand-written header
-  (`docs/rfcs/hip-api-spec.md`, step 4).

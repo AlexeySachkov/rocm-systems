@@ -42,12 +42,19 @@ jobs:
           # the version headers (hip_version.h, roctx version.h.in) expand from.
           sparse-checkout: |
             /projects/hip/include/
+            /runtimes/api-headers/include/hip/
             /projects/hip/VERSION
             /projects/clr/hipamd/include/
             /projects/rocprofiler-sdk/source/include/
             /projects/rocprofiler-sdk/CMakeLists.txt
             /projects/rocprofiler-sdk/VERSION
             /bindings/fortran/${{ inputs.lib }}/
+
+      # hip_runtime_api.h and the headers it includes, generated from the HIP
+      # API spec, are in runtimes/api-headers; put them with the other HIP
+      # headers, where the generator reads them.
+      - name: Add the generated HIP headers
+        run: cp rocm-systems/runtimes/api-headers/include/hip/*.h rocm-systems/projects/hip/include/hip/
 
       - name: Checkout rocm-fortran-generator
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2

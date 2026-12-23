@@ -1,7 +1,7 @@
 # Intentionally-uncovered public HIP APIs (contract-test allowlist)
 #
 # This file is the single source of truth for HIP runtime APIs that are declared
-# in projects/hip/include/hip/hip_runtime_api.h but intentionally have NO contract
+# by the HIP API spec (projects/hip/api) but intentionally have NO contract
 # test, with the reason each one cannot be covered by the device-only contract
 # harness. tools/check_contract_coverage.py treats every entry here as a justified
 # gap (non-blocking) and will FAIL a PR for any declared-but-uncovered API that is

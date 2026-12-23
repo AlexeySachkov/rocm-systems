@@ -36,7 +36,7 @@ Some guidelines are outlined below:
   * For stat tracking purposes, place the API into an appropriate stat category ("dev", "mem", "stream", etc).
 * Add a inlined NVIDIA implementation for the function in /hipnv/include/hip/nvidia_detail/nvidia_hip_runtime_api.h in the repository [hipother](../hipother).
   * These are typically headers
-* Add an HIP definition and Doxygen comments for the function in /include/hip/hip_runtime_api.h, in the hip repository.
+* Add the function and its documentation to the HIP API spec in /api (see /api/README.md), and regenerate the headers it generates in runtimes/api-headers.
   * Source implementation typically go in clr/hipamd/src/hip_*.cpp in the repository [clr](../clr). The implementation involves calls to HIP runtime (ie for hipStream_t).
 
 ### Run Unit Tests ###

@@ -831,6 +831,10 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT                  = ../../include/hip \
+                         ../../../../runtimes/api-headers/include/hip/hip_runtime_api.h \
+                         ../../../../runtimes/api-headers/include/hip/hip_runtime_api_types.h \
+                         ../../../../runtimes/api-headers/include/hip/hip_runtime_api_decls.h \
+                         ../../../../runtimes/api-headers/include/hip/hip_runtime_api_cxx.h \
                          ../../../clr/hipamd/include/hip/amd_detail/amd_hip_gl_interop.h \
                          ../../../clr/hipamd/include/hip/amd_detail/amd_surface_functions.h \
                          ../../../clr/hipamd/include/hip/amd_detail/amd_hip_cooperative_groups.h \

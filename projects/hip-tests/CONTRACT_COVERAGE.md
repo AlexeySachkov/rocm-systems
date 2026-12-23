@@ -6,7 +6,8 @@ This document is a compact status snapshot for the HIP public-API contract tier 
 `// @asserts:` invariants.
 
 The coverage percentage is approximate **API-name coverage** against declarations parsed
-from [`projects/hip/include/hip/hip_runtime_api.h`](../hip/include/hip/hip_runtime_api.h).
+from [`runtimes/api-headers/include/hip/hip_runtime_api_decls.h`](../../runtimes/api-headers/include/hip/hip_runtime_api_decls.h)
+and [`runtimes/api-headers/include/hip/hip_runtime_api_cxx.h`](../../runtimes/api-headers/include/hip/hip_runtime_api_cxx.h) (C++ wrappers).
 It is not behavioral coverage: one API can have many modes and edge cases, and the
 contract tier intentionally pins only small, portable semantic guarantees.
 

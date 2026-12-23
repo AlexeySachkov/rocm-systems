@@ -148,11 +148,15 @@ set(HIPRTC_HEADERS
 ${HIP_COMMON_INCLUDE_DIR}/hip/hip_common.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/device_library_decls.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/hip_assert.h
+${HIP_COMMON_INCLUDE_DIR}/hip/library_types_decls.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/library_types.h
+${HIP_COMMON_INCLUDE_DIR}/hip/driver_types_decls.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/driver_types.h
+${HIP_COMMON_INCLUDE_DIR}/hip/surface_types_decls.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/surface_types.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/amd_channel_descriptor_decls.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/amd_channel_descriptor.h
+${HIP_COMMON_INCLUDE_DIR}/hip/texture_types_decls.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/texture_types.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/ockl_image.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/texture_fetch_functions.h
@@ -284,7 +288,8 @@ write_basic_package_version_file(
   VERSION "${HIP_VERSION_MAJOR}.${HIP_VERSION_MINOR}.${HIP_VERSION_PATCH}"
   COMPATIBILITY SameMajorVersion)
 
-INSTALL(FILES ${HIP_COMMON_INCLUDE_DIR}/hip/hiprtc.h DESTINATION "include/hip")
+INSTALL(FILES ${HIP_COMMON_INCLUDE_DIR}/hip/hiprtc.h ${HIP_COMMON_INCLUDE_DIR}/hip/hiprtc_decls.h
+        DESTINATION "include/hip")
 
 INSTALL(FILES ${HIP_COMMON_INCLUDE_DIR}/hip/hip_common.h DESTINATION "include/hip")
 

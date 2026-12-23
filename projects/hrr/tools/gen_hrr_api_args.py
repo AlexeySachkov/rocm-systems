@@ -5,14 +5,15 @@ gen_hrr_api_args.py — Generate hrr_api_args.h, hip_capture_generated.cpp,
 
 Usage:
     python gen_hrr_api_args.py [--input HIP_API_TRACE_HPP]
-                               [--public-header HIP_RUNTIME_API_H]
+                               [--public-header HIP_RUNTIME_API_H ...]
                                [--output-header HRR_API_ARGS_H]
                                [--output-capture HIP_CAPTURE_GENERATED_CPP]
                                [--output-playback HIP_PLAYBACK_GENERATED_CPP]
 
 Defaults (paths relative to this script at projects/hrr/tools/):
     input            : ../../clr/hipamd/include/hip/amd_detail/hip_api_trace.hpp
-    public-header    : ../../hip/include/hip/hip_runtime_api.h
+    public-header    : ../../../runtimes/api-headers/include/hip/hip_runtime_api_types.h
+                       ../../../runtimes/api-headers/include/hip/hip_runtime_api_decls.h
     output-header    : ../include/hrr/hrr_api_args.h
     output-capture   : ../../clr/hipamd/src/hrr/hip_capture_generated.cpp
     output-playback  : ../playback/hip_playback_generated.cpp
@@ -4040,21 +4041,33 @@ def _version_guard_stack(text: str) -> Dict[int, List[str]]:
     return per_line
 
 
-def parse_public_api_signatures(path: Path) -> Dict[str, List[PublicDecl]]:
-    """Parse hip_runtime_api.h for the public declaration of each hip* API.
+def _public_typedef_aliases(paths: List[Path]) -> Dict[str, str]:
+    return _collect_typedef_aliases("\n".join(
+        _strip_comments_keep_lines(p.read_text(errors='replace')) for p in paths))
+
+
+def parse_public_api_signatures(paths: List[Path]) -> Dict[str, List[PublicDecl]]:
+    """Parse the public headers for the public declaration of each hip* API.
 
     Template overloads are skipped: they coexist with the C declaration rather
     than replacing it, so they never change which function a C-typed call
     resolves to.
     """
+    aliases = _public_typedef_aliases(paths)
+    decls: Dict[str, List[PublicDecl]] = {}
+    for path in paths:
+        _parse_public_decls(path, aliases, decls)
+    return decls
+
+
+def _parse_public_decls(path: Path, aliases: Dict[str, str],
+                        decls: Dict[str, List[PublicDecl]]) -> None:
     text    = _strip_comments_keep_lines(path.read_text(errors='replace'))
-    aliases = _collect_typedef_aliases(text)
     guards  = _version_guard_stack(text)
 
     def line_of(pos: int) -> int:
         return text.count('\n', 0, pos) + 1
 
-    decls: Dict[str, List[PublicDecl]] = {}
     pattern = (r'\b(?:hipError_t|void|int|unsigned|hip[A-Za-z0-9_]+_t)'
                r'\s+\*?\s*(hip[A-Za-z0-9_]+)\s*\(')
     for m in re.finditer(pattern, text):
@@ -4075,20 +4088,19 @@ def parse_public_api_signatures(path: Path) -> Dict[str, List[PublicDecl]]:
         ln = line_of(m.start())
         decls.setdefault(name, []).append(
             PublicDecl(types=types, guarded=bool(guards.get(ln)), line=ln))
-    return decls
 
 
 def validate_playback_signatures(entries: List[ApiEntry],
                                  public: Dict[str, List[PublicDecl]],
-                                 public_path: Path, silent: bool = False) -> None:
+                                 public_paths: List[Path], silent: bool = False) -> None:
     """Fail generation if a playback cast would disagree with its callee.
 
     An API is safe when the public header offers a declaration that both
     matches the dispatch-table signature and is unconditionally visible, so
     the generated call resolves to it in every build configuration.
     """
-    aliases  = _collect_typedef_aliases(_strip_comments_keep_lines(
-        public_path.read_text(errors='replace')))
+    aliases  = _public_typedef_aliases(public_paths)
+    public_names = ", ".join(p.name for p in public_paths)
     problems: List[str] = []
     checked  = skipped = 0
 
@@ -4128,7 +4140,7 @@ def validate_playback_signatures(entries: List[ApiEntry],
         sys.exit(
             "ERROR: playback would cast arguments using the dispatch-table\n"
             "signature, but the public HIP API it calls is declared differently\n"
-            f"in {public_path}.\n"
+            f"in {public_names}.\n"
             "Playback calls the public API, not the table, so these casts would\n"
             "be wrong (or silently pick the wrong overload) in some build\n"
             "configuration.\n\n"
@@ -4138,7 +4150,7 @@ def validate_playback_signatures(entries: List[ApiEntry],
 
     if not silent:
         print(f"  Public API signatures: {checked} verified against "
-              f"{public_path.name}, {skipped} declared elsewhere (skipped)")
+              f"{public_names}, {skipped} declared elsewhere (skipped)")
 
 
 # ---------------------------------------------------------------------------
@@ -4156,7 +4168,10 @@ def main() -> None:
     clr_hrr_dir     = clr_root / "hipamd" / "src" / "hrr"  # capture stays in CLR
     default_input    = clr_root / "hipamd/include/hip/amd_detail/hip_api_trace.hpp"
     # Playback calls the PUBLIC API, so its declarations are validated too.
-    default_public   = projects_dir / "hip/include/hip/hip_runtime_api.h"
+    # Generated from the HIP API spec (included by hip/hip_runtime_api.h),
+    # checked in as mirrors.
+    default_public   = [projects_dir.parent / "runtimes/api-headers/include/hip" / name
+                        for name in ("hip_runtime_api_types.h", "hip_runtime_api_decls.h")]
     default_header   = hrr_project_dir / "include" / "hrr" / "hrr_api_args.h"
     default_capture  = clr_hrr_dir / "hip_capture_generated.cpp"
     default_playback = hrr_project_dir / "playback" / "hip_playback_generated.cpp"
@@ -4165,8 +4180,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input",           default=str(default_input),
                         help="Path to hip_api_trace.hpp")
-    parser.add_argument("--public-header",   default=str(default_public),
-                        help="Path to hip_runtime_api.h (public API declarations)")
+    parser.add_argument("--public-header",   default=[str(p) for p in default_public],
+                        nargs="+",
+                        help="Paths to the headers that declare the HIP runtime API "
+                             "(hip_runtime_api_*.h, generated from the HIP API spec)")
     parser.add_argument("--skip-public-api-check", action="store_true",
                         help="Skip playback/public-API signature validation. "
                              "Unsafe: a playback cast may disagree with the "
@@ -4190,7 +4207,7 @@ def main() -> None:
             print(message)
 
     in_path       = Path(args.input)
-    public_path   = Path(args.public_header)
+    public_paths  = [Path(p) for p in args.public_header]
     header_path   = Path(args.output_header)
     capture_path  = Path(args.output_capture)
     playback_path = Path(args.output_playback)
@@ -4345,15 +4362,16 @@ def main() -> None:
     if args.skip_public_api_check:
         print("  WARNING: --skip-public-api-check — playback casts are NOT "
               "validated against the public API")
-    elif not public_path.exists():
-        sys.exit(f"ERROR: public header not found: {public_path}\n"
+    elif not all(p.exists() for p in public_paths):
+        missing = ", ".join(str(p) for p in public_paths if not p.exists())
+        sys.exit(f"ERROR: public header not found: {missing}\n"
                  f"       Playback casts cannot be validated against the API "
                  f"they are passed to.\n"
                  f"       Pass --public-header, or --skip-public-api-check to "
                  f"generate anyway (unsafe).")
     else:
-        public_decls = parse_public_api_signatures(public_path)
-        validate_playback_signatures(entries, public_decls, public_path, args.silent)
+        public_decls = parse_public_api_signatures(public_paths)
+        validate_playback_signatures(entries, public_decls, public_paths, args.silent)
 
     capture_cpp = generate_capture_cpp(entries)
     if args.check_hrr_coverage:
