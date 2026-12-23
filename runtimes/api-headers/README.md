@@ -39,9 +39,9 @@ edit them by hand. clr builds regenerate them when the spec changes (the hip
 CMake code), and a pre-commit hook regenerates them. `hip/hip_runtime_api.h`
 is hand-written: it includes them together with the headers they depend on
 and with `hip/hip_runtime_api_cxx.h`, the hand-written C++ wrappers (templates
-and overloads, not part of the ABI). It is equivalent to
-`projects/hip/include/hip/hip_runtime_api.h`, which builds still use until
-consumers switch to the mirror (`docs/rfcs/hip-api-spec.md`).
+and overloads, not part of the ABI).
+clr combines these headers with the hand-written HIP headers of
+`projects/hip/include` into the HIP include tree it builds with and installs.
 
 When mirroring AMDF, replace only the leading copyright and license notice
 with the AMD/MIT notice. Preserve every other byte, including comments.
