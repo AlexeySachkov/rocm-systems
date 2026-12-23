@@ -1,0 +1,395 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime compilation API (hiprtc). After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Runtime compilation
+doc: Compiling HIP programs at run time, and linking the results (libhiprtc).
+items:
+- typedef: hiprtcLinkState
+  type: struct ihiprtcLinkState*
+  doc: hiprtc link state
+- function: hiprtcGetErrorString
+  return_type: const char*
+  params:
+    result:
+      type: hiprtcResult
+      dir: in
+      doc: code to convert to string.
+  doc: Returns text string message to explain the error which occurred
+  doxygen:
+    returns: const char pointer to the NULL-terminated error string
+    warning: In HIP, this function returns the name of the error, if the hiprtc result is defined, it
+      will return "Invalid HIPRTC error code"
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcVersion
+  return_type: hiprtcResult
+  params:
+    major:
+      type: int*
+      dir: out
+      doc: HIP Runtime Compilation major version.
+    minor:
+      type: int*
+      dir: out
+      doc: HIP Runtime Compilation minor version.
+  doc: Sets the parameters as major and minor version.
+  doxygen:
+    returns: '#HIPRTC_ERROR_INVALID_INPUT, #HIPRTC_SUCCESS'
+    ingroup: Runtime
+- typedef: hiprtcProgram
+  type: struct _hiprtcProgram*
+  doc: hiprtc program
+- function: hiprtcAddNameExpression
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    name_expression:
+      type: const char*
+      dir: in
+      doc: const char pointer to the name expression.
+  doc: Adds the given name exprssion to the runtime compilation program.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: 'If const char pointer is NULL, it will return #HIPRTC_ERROR_INVALID_INPUT.'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcCompileProgram
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    numOptions:
+      type: int
+      dir: in
+      doc: number of compiler options.
+    options:
+      type: const char* const*
+      dir: in
+      doc: compiler options as const array of strins.
+  doc: Compiles the given runtime compilation program.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: |-
+      If the compiler failed to build the runtime compilation program,
+      it will return #HIPRTC_ERROR_COMPILATION.
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcCreateProgram
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram*
+      dir: inout
+      doc: runtime compilation program instance.
+    src:
+      type: const char*
+      dir: in
+      doc: const char pointer to the program source.
+    name:
+      type: const char*
+      dir: in
+      doc: const char pointer to the program name.
+    numHeaders:
+      type: int
+      dir: in
+      doc: number of headers.
+    headers:
+      type: const char* const*
+      dir: in
+      doc: array of strings pointing to headers.
+    includeNames:
+      type: const char* const*
+      dir: in
+      doc: array of strings pointing to names included in program source.
+  doc: Creates an instance of hiprtcProgram with the given input parameters, and sets the output hiprtcProgram
+    prog with it.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: |-
+      Any invalide input parameter, it will return #HIPRTC_ERROR_INVALID_INPUT
+      or #HIPRTC_ERROR_INVALID_PROGRAM.
+
+      If failed to create the program, it will return #HIPRTC_ERROR_PROGRAM_CREATION_FAILURE.
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcDestroyProgram
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram*
+      dir: in
+      doc: runtime compilation program instance.
+  doc: Destroys an instance of given hiprtcProgram.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: 'If prog is NULL, it will return #HIPRTC_ERROR_INVALID_INPUT.'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcGetLoweredName
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    name_expression:
+      type: const char*
+      dir: in
+      doc: const char pointer to the name expression.
+    lowered_name:
+      type: const char**
+      dir: inout
+      doc: const char array to the lowered (mangled) name.
+  doc: Gets the lowered (mangled) name from an instance of hiprtcProgram with the given input parameters,
+    and sets the output lowered_name with it.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: |-
+      If any invalide nullptr input parameters, it will return #HIPRTC_ERROR_INVALID_INPUT
+
+      If name_expression is not found, it will return #HIPRTC_ERROR_NAME_EXPRESSION_NOT_VALID
+
+      If failed to get lowered_name from the program, it will return #HIPRTC_ERROR_COMPILATION.
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcGetProgramLog
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    log:
+      type: char*
+      dir: out
+      doc: memory pointer to the generated log.
+  doc: Gets the log generated by the runtime compilation program instance.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcGetProgramLogSize
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    logSizeRet:
+      type: size_t*
+      dir: out
+      doc: size of generated log.
+  doc: Gets the size of log generated by the runtime compilation program instance.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+- function: hiprtcGetCode
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    code:
+      type: char*
+      dir: out
+      doc: char pointer to binary.
+  doc: Gets the pointer of compilation binary by the runtime compilation program instance.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcGetCodeSize
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    codeSizeRet:
+      type: size_t*
+      dir: out
+      doc: the size of binary.
+  doc: Gets the size of compilation binary by the runtime compilation program instance.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcGetBitcode
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    bitcode:
+      type: char*
+      dir: out
+      doc: char pointer to bitcode.
+  doc: Gets the pointer of compiled bitcode by the runtime compilation program instance.
+  doxygen:
+    returns: HIPRTC_SUCCESS
+    see: hiprtcResult
+- function: hiprtcGetBitcodeSize
+  return_type: hiprtcResult
+  params:
+    prog:
+      type: hiprtcProgram
+      dir: in
+      doc: runtime compilation program instance.
+    bitcode_size:
+      type: size_t*
+      dir: out
+      doc: the size of bitcode.
+  doc: Gets the size of compiled bitcode by the runtime compilation program instance.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcLinkCreate
+  return_type: hiprtcResult
+  params:
+    num_options:
+      type: unsigned int
+      dir: in
+      doc: Number of options
+    option_ptr:
+      type: hiprtcJIT_option*
+      dir: in
+      doc: Array of options
+    option_vals_pptr:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+    hip_link_state_ptr:
+      type: hiprtcLinkState*
+      dir: out
+      doc: hiprtc link state created upon success
+  doc: Creates the link instance via hiprtc APIs.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS, #HIPRTC_ERROR_INVALID_INPUT, #HIPRTC_ERROR_INVALID_OPTION'
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcLinkAddFile
+  return_type: hiprtcResult
+  params:
+    hip_link_state:
+      type: hiprtcLinkState
+      dir: in
+      doc: hiprtc link state
+    input_type:
+      type: hiprtcJITInputType
+      dir: in
+      doc: Type of the input data or bitcode
+    file_path:
+      type: const char*
+      dir: in
+      doc: Path to the input file where bitcode is present
+    num_options:
+      type: unsigned int
+      dir: in
+      doc: Size of the options
+    options_ptr:
+      type: hiprtcJIT_option*
+      dir: in
+      doc: Array of options applied to this input
+    option_values:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+  doc: Adds a file with bit code to be linked with options
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: |-
+      If input values are invalid, it will
+      @return #HIPRTC_ERROR_INVALID_INPUT
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcLinkAddData
+  return_type: hiprtcResult
+  params:
+    hip_link_state:
+      type: hiprtcLinkState
+      dir: in
+      doc: hiprtc link state
+    input_type:
+      type: hiprtcJITInputType
+      dir: in
+      doc: Type of the input data or bitcode
+    image:
+      type: void*
+      dir: in
+      doc: Input data which is null terminated
+    image_size:
+      type: size_t
+      dir: in
+      doc: Size of the input data
+    name:
+      type: const char*
+      dir: in
+      doc: Optional name for this input
+    num_options:
+      type: unsigned int
+      dir: in
+      doc: Size of the options
+    options_ptr:
+      type: hiprtcJIT_option*
+      dir: in
+      doc: Array of options applied to this input
+    option_values:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+  doc: Completes the linking of the given program.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS, #HIPRTC_ERROR_INVALID_INPUT'
+    details: |-
+      If adding the file fails, it will
+      @return #HIPRTC_ERROR_PROGRAM_CREATION_FAILURE
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcLinkComplete
+  return_type: hiprtcResult
+  params:
+    hip_link_state:
+      type: hiprtcLinkState
+      dir: in
+      doc: hiprtc link state
+    bin_out:
+      type: void**
+      dir: out
+      doc: Upon success, points to the output binary
+    size_out:
+      type: size_t*
+      dir: out
+      doc: Size of the binary is stored (optional)
+  doc: Completes the linking of the given program.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    details: |-
+      If adding the data fails, it will
+      @return #HIPRTC_ERROR_LINKING
+    see: hiprtcResult
+    ingroup: Runtime
+- function: hiprtcLinkDestroy
+  return_type: hiprtcResult
+  params:
+    hip_link_state:
+      type: hiprtcLinkState
+      dir: in
+      doc: link state instance
+  doc: Deletes the link instance via hiprtc APIs.
+  doxygen:
+    returns: '#HIPRTC_SUCCESS'
+    see: hiprtcResult
+    ingroup: Runtime

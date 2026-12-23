@@ -1,0 +1,111 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: GraphicsInterop
+title: Graphics Interoperability
+doc: This section describes graphics interoperability functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipGraphicsMapResources
+  params:
+    count:
+      type: int
+      dir: in
+      doc: '- Number of resources to map.'
+    resources:
+      type: hipGraphicsResource_t*
+      dir: in
+      doc: '- Pointer of resources to map.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream for synchronization.'
+  doc: Maps a graphics resource for access.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    - hipErrorInvalidResourceHandle
+- function: hipGraphicsSubResourceGetMappedArray
+  params:
+    array:
+      type: hipArray_t*
+      dir: out
+      doc: '- Pointer of array through which a subresource of resource may be accessed.'
+    resource:
+      type: hipGraphicsResource_t
+      dir: in
+      doc: '- Mapped resource to access.'
+    arrayIndex:
+      type: unsigned int
+      dir: in
+      doc: '- Array index for the subresource to access.'
+    mipLevel:
+      type: unsigned int
+      dir: in
+      doc: '- Mipmap level for the subresource to access.'
+  doc: Get an array through which to access a subresource of a mapped graphics resource.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    note: In this API, the value of arrayIndex higher than zero is currently not supported.
+- function: hipGraphicsResourceGetMappedPointer
+  params:
+    devPtr:
+      type: void**
+      dir: out
+      doc: '- Pointer of device through which graphic resource may be accessed.'
+    size:
+      type: size_t*
+      dir: out
+      doc: '- Size of the buffer accessible from devPtr.'
+    resource:
+      type: hipGraphicsResource_t
+      dir: in
+      doc: '- Mapped resource to access.'
+  doc: Gets device accessible address of a graphics resource.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphicsUnmapResources
+  params:
+    count:
+      type: int
+      dir: in
+      doc: '- Number of resources to unmap.'
+    resources:
+      type: hipGraphicsResource_t*
+      dir: in
+      doc: '- Pointer of resources to unmap.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream for synchronization.'
+  doc: Unmaps graphics resources.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    - hipErrorContextIsDestroyed
+- function: hipGraphicsUnregisterResource
+  params:
+    resource:
+      type: hipGraphicsResource_t
+      dir: in
+      doc: '- Graphics resources to unregister.'
+  doc: Unregisters a graphics resource.
+  doxygen:
+    returns:
+    - hipSuccess

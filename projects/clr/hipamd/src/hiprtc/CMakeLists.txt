@@ -143,6 +143,7 @@ set(HIPRTC_GEN_MCIN "${HIPRTC_GEN_DIR}/hipRTC_header.mcin")
 set(HIPRTC_GEN_PREPROCESSED "${HIPRTC_GEN_DIR}/hipRTC")
 set(HIPRTC_GEN_OBJ "${HIPRTC_GEN_DIR}/hipRTC_header${CMAKE_CXX_OUTPUT_EXTENSION}")
 # list of headers which needs to be appended to the hiprtc preprocessed file
+# (a header generated from the HIP API spec comes before the header that includes it)
 set(HIPRTC_HEADERS
 ${HIP_COMMON_INCLUDE_DIR}/hip/hip_common.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/device_library_decls.h
@@ -150,6 +151,7 @@ ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/hip_assert.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/library_types.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/driver_types.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/surface_types.h
+${PROJECT_SOURCE_DIR}/include/hip/amd_detail/amd_channel_descriptor_decls.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/amd_channel_descriptor.h
 ${HIP_COMMON_INCLUDE_DIR}/hip/texture_types.h
 ${PROJECT_SOURCE_DIR}/include/hip/amd_detail/ockl_image.h

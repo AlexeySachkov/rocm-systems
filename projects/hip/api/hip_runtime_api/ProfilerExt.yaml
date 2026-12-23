@@ -1,0 +1,451 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Built-in profiling
+doc: |-
+  HIP built-in profiling extension — BETA API. This interface is under active
+  development: structures, function signatures, and enum values may change in
+  future releases without notice. Do not use in production code.
+items:
+- define: HIP_PROFILER_EXT_VERSION_MAJOR
+  value: 0
+- define: HIP_PROFILER_EXT_VERSION_MINOR
+  value: 1
+- define: HIP_PROFILER_EXT_VERSION_PATCH
+  value: 0
+- enum: HipGpuOpExt
+  doc: GPU operation type stored in hipGpuActivityExt::op.
+  enumerators:
+    HIP_OP_DISPATCH_EXT:
+      value: 0
+      doc: Kernel dispatch
+    HIP_OP_COPY_EXT:
+      value: 1
+      doc: Memory copy (DMA / blit)
+    HIP_OP_BARRIER_EXT:
+      value: 2
+      doc: Barrier / fence
+- enum: HipCopyKindExt
+  doc: Memory copy direction stored in hipGpuActivityExt::copy_kind.
+  doxygen:
+    details: |-
+      Valid only when op == HIP_OP_COPY_EXT.
+
+      Each value corresponds to one OpenCL CL_COMMAND_* copy command so callers
+      can distinguish rectangular copies, image copies, and format-conversion copies
+      without consulting any internal OpenCL headers.
+
+      The 4-bit copy_kind bitfield supports values 0–15; this enum uses 0–12.
+  enumerators:
+    HIP_COPY_KIND_UNKNOWN_EXT:
+      value: 0
+      doc: Direction not determined
+    # Buffer ↔ host (SDMA / PCIe)
+    HIP_COPY_KIND_H2D_EXT:
+      value: 1
+      doc: Host buffer → device buffer
+    HIP_COPY_KIND_H2D_RECT_EXT:
+      value: 2
+      doc: Host buffer → device buffer, rectangular region
+    HIP_COPY_KIND_H2D_IMAGE_EXT:
+      value: 3
+      doc: Host buffer → device image
+    HIP_COPY_KIND_D2H_EXT:
+      value: 4
+      doc: Device buffer → host buffer
+    HIP_COPY_KIND_D2H_RECT_EXT:
+      value: 5
+      doc: Device buffer → host buffer, rectangular region
+    HIP_COPY_KIND_D2H_IMAGE_EXT:
+      value: 6
+      doc: Device image → host buffer
+    # Device ↔ device (GPU blit / compute engine)
+    HIP_COPY_KIND_D2D_EXT:
+      value: 7
+      doc: Device buffer → device buffer
+    HIP_COPY_KIND_D2D_RECT_EXT:
+      value: 8
+      doc: Device buffer → device buffer, rectangular region
+    HIP_COPY_KIND_D2D_IMAGE_EXT:
+      value: 9
+      doc: Device image → device image
+    HIP_COPY_KIND_BUFFER_TO_IMAGE_EXT:
+      value: 10
+      doc: Device buffer → device image (format conversion)
+    HIP_COPY_KIND_IMAGE_TO_BUFFER_EXT:
+      value: 11
+      doc: Device image → device buffer (format conversion)
+    HIP_COPY_KIND_FILL_EXT:
+      value: 12
+      doc: Device buffer fill (pattern written by compute engine)
+    HIP_COPY_KIND_BATCH_EXT:
+      value: 13
+      doc: Batched buffer copy (may mix D2D, P2P, H2D, D2H)
+- function: hipCopyKindIsSDMAExt
+  specifiers: [static, inline]
+  return_type: int
+  params:
+    kind:
+      type: HipCopyKindExt
+  doc: Returns non-zero if the copy kind crosses PCIe and uses the SDMA engine.
+  doxygen:
+    details: |-
+      Convenience predicate for callers that want to separate SDMA transfers from
+      device-side blit/compute copies without enumerating every kind individually.
+  body: |-
+    return kind == HIP_COPY_KIND_H2D_EXT || kind == HIP_COPY_KIND_H2D_RECT_EXT ||
+           kind == HIP_COPY_KIND_H2D_IMAGE_EXT || kind == HIP_COPY_KIND_D2H_EXT ||
+           kind == HIP_COPY_KIND_D2H_RECT_EXT || kind == HIP_COPY_KIND_D2H_IMAGE_EXT ||
+           kind == HIP_COPY_KIND_BATCH_EXT;
+- struct: hipGpuActivityExt
+  size: 128
+  doc: GPU activity record returned by hipProfilerGetRecordsExt().
+  doxygen:
+    details: |-
+      Fixed size: 128 bytes.  Fields beyond the active payload are reserved for
+      future use and must be treated as zero by callers.
+
+      When embedded as hipApiRecordExt::gpu this struct describes the first (or
+      only) GPU operation for the API call.  gpu_op_count and gpu_ops expose all
+      operations (>1 for hipGraphLaunch with multiple nodes).
+  fields:
+    flags:
+      anonymous: true
+      union:
+        _flags_u64:
+          type: uint64_t
+          doc: Raw 64-bit access to the packed flags word
+        bits:
+          anonymous: true
+          struct:
+            op:
+              type: uint64_t
+              bits: 3
+              doc: HipGpuOpExt value
+            is_graph:
+              type: uint64_t
+              bits: 1
+              doc: Set when the op was launched from a HIP graph
+            copy_kind:
+              type: uint64_t
+              bits: 4
+              doc: HipCopyKindExt; valid when op==HIP_OP_COPY_EXT
+            reserved_8:
+              anonymous: true
+              type: uint64_t
+              bits: 8
+              doc: Unnamed reserved bits — must be zero
+            device_id:
+              type: uint64_t
+              bits: 16
+              doc: Device index (up to 65535 devices)
+            queue_id:
+              type: uint64_t
+              bits: 16
+              doc: Queue/stream index (up to 65535 queues)
+            reserved_16:
+              anonymous: true
+              type: uint64_t
+              bits: 16
+              doc: Unnamed reserved bits — must be zero
+    begin_ns:
+      type: uint64_t
+      doc: GPU begin timestamp (ns)
+    end_ns:
+      type: uint64_t
+      doc: GPU end timestamp (ns)
+    size_or_name:
+      anonymous: true
+      union:
+        bytes:
+          type: uint64_t
+          doc: Bytes transferred (op==HIP_OP_COPY_EXT)
+        kernel_name:
+          type: const char*
+          doc: Kernel name        (op==HIP_OP_DISPATCH_EXT, may be NULL)
+    # Originally _pad1[96].  First 16 bytes repurposed for multi-op linked list;
+    # next 40 bytes repurposed for op-specific payload (dispatch dims/args or copy src/dst);
+    # remaining 40 bytes stay reserved and must be treated as zero by external callers.
+    gpu_op_count:
+      type: uint32_t
+      doc: Total GPU ops (0=none, 1=in gpu field, >1=graph)
+    _reserved_u32:
+      type: uint32_t
+      doc: Reserved — must be zero
+    next:
+      type: const struct hipGpuActivityExt*
+      doc: Next spill node (ops 2..N); NULL at tail or when gpu_op_count <= 1.  rec->gpu.next is
+        the head.
+    # Op-specific payload — 40 bytes, two arms sharing the same storage.
+    payload:
+      anonymous: true
+      union:
+        # op==HIP_OP_DISPATCH_EXT: grid/block dims and kernel arg blob.
+        # Dims are valid when launched from a single hipLaunchKernel or a graph node
+        # captured at hipGraphInstantiate time; zero for barriers/copies.
+        dispatch:
+          anonymous: true
+          struct:
+            grid_x:
+              type: uint32_t
+              doc: Grid X (number of blocks)
+            grid_y:
+              type: uint32_t
+              doc: Grid Y
+            grid_z:
+              type: uint32_t
+              doc: Grid Z
+            block_x:
+              type: uint32_t
+              doc: Block X (threads per block)
+            block_y:
+              type: uint32_t
+              doc: Block Y
+            block_z:
+              type: uint32_t
+              doc: Block Z
+            kernel_args:
+              type: const uint8_t*
+              doc: Packed arg blob, or NULL.  Owned by the profiler.
+            kernel_args_size:
+              type: uint32_t
+              doc: Byte length of kernel_args blob
+            _reserved_dispatch:
+              type: uint32_t
+              doc: Reserved — must be zero
+        # op==HIP_OP_COPY_EXT: source and destination addresses.
+        # Populated for both direct copies and graph copy nodes captured at
+        # hipGraphInstantiate time.  NULL when address is unavailable.
+        copy:
+          anonymous: true
+          struct:
+            src:
+              type: const void*
+              doc: Source address (host or device)
+            dst:
+              type: const void*
+              doc: Destination address (host or device)
+            _reserved_copy:
+              type: uint8_t[24]
+              doc: Reserved — must be zero
+    _pad1:
+      type: uint8_t[40]
+      doc: Remaining reserved padding — must be zero
+- struct: hipApiRecordExt
+  size: 256
+  doc: Per-HIP-API profiling record returned by hipProfilerGetRecordsExt().
+  doxygen:
+    details: |-
+      Timestamps are nanoseconds from the Unix epoch (clock_gettime CLOCK_REALTIME
+      on Linux, or QueryPerformanceCounter-based on Windows).
+
+      The gpu field is valid only when has_gpu_activity != 0.  It always holds the
+      first GPU operation.  gpu.gpu_op_count gives the total count; for graph launches
+      with more than one op, gpu.next is the head of the spill linked list (ops 2..N).
+
+      Fixed size: 256 bytes (48-byte CPU header + 8-byte _spill_tail + 24-byte memory ptrs +
+                  4-byte chunk_id + 44-byte pad + 128-byte hipGpuActivityExt).
+
+      Dispatch grid/block dims and kernel argument blobs are stored in the hipGpuActivityExt
+      dispatch union arm (grid_x/y/z, block_x/y/z, kernel_args, kernel_args_size).
+      Copy source/destination addresses are stored in the copy union arm (src, dst).
+      Both are available per-GPU-op for direct launches and graph nodes.
+  fields:
+    # CPU call info — first 128-byte half
+    api_name:
+      type: const char*
+      doc: Points into the DLL's API name table; never NULL
+    flags:
+      anonymous: true
+      union:
+        _flags_u64:
+          type: uint64_t
+          doc: Raw 64-bit access to the flags word
+        bits:
+          anonymous: true
+          struct:
+            has_gpu_activity:
+              type: uint64_t
+              bits: 1
+              doc: Non-zero when gpu field is valid
+            reserved_63:
+              anonymous: true
+              type: uint64_t
+              bits: 63
+              doc: Unnamed reserved bits — must be zero
+    thread_id:
+      type: uint64_t
+      doc: Hash of std::thread::id
+    start_ns:
+      type: uint64_t
+      doc: CPU call begin (ns)
+    end_ns:
+      type: uint64_t
+      doc: CPU call end (ns)
+    stream:
+      type: hipStream_t
+      doc: Stream argument, or NULL for default/no-stream APIs
+    # Internal tail pointer for the gpu spill linked list — used by the profiler
+    # runtime to achieve O(1) append without scanning to the end of the list.
+    # Callers must treat this field as opaque and must not read or write it.
+    _spill_tail:
+      type: const struct hipGpuActivityExt*
+      doc: Internal — do not use
+    # Memory operation pointers and size.
+    # memory1: destination/allocated pointer (hipMalloc, hipMemcpy dst, hipGraphLaunch exec handle).
+    # memory2: source pointer for copies.
+    # size:    byte count for allocations, copies, and memsets.
+    # Zero for kernel launches and other non-memory APIs.
+    memory1:
+      type: void*
+      doc: Dst/allocated ptr for memory ops, or graphExec for hipGraphLaunch
+    memory2:
+      type: void*
+      doc: Src ptr for copies
+    size:
+      type: uint64_t
+      doc: Bytes for allocs/copies/sets
+    # chunk_id: monotonically increasing sequence number assigned when the record is
+    # allocated.  Used by hipProfilerRegisterChunkCallbackExt to order delivery.
+    # The 4 bytes come from shrinking _pad1 by 4; struct size stays 256.
+    chunk_id:
+      type: uint32_t
+      doc: Delivery sequence number — assigned at allocation
+    # Remaining padding to complete the 128-byte CPU half.
+    # Reserved — must be treated as zero by callers.
+    _pad1:
+      type: uint8_t[44]
+    # GPU activity — second 128-byte half (valid when has_gpu_activity != 0)
+    gpu:
+      type: hipGpuActivityExt
+- function: hipProfilerEnableExt
+  params:
+    start_record_id:
+      type: uint64_t*
+      dir: out
+      doc: |-
+        Set to the record counter value at the moment
+        profiling was enabled (i.e. the index of the
+        first record that will be attributed to this
+        session).  May be NULL.
+    state:
+      type: uint64_t
+      dir: in
+      doc: |-
+        Feature flags for this profiling session.
+        Pass 0 for default behaviour (all features off).
+        Reserved for future use — all bits must be zero
+        in this version; non-zero values are accepted but
+        ignored.
+  doc: Enable built-in profiling at runtime.
+  doxygen:
+    returns: hipSuccess
+    details: |-
+      Increments an internal reference counter.  Profiling becomes active on the
+      first call (ref count 0 → 1).  Subsequent calls increase the counter further,
+      allowing multiple independent profiling sessions to coexist — profiling stays
+      active until the matching number of hipProfilerDisableExt() calls has been
+      made.
+- function: hipProfilerDisableExt
+  params:
+    end_record_id:
+      type: uint64_t*
+      dir: out
+      doc: |-
+        Set to the record counter value at the moment
+        profiling was disabled (i.e. one past the index
+        of the last record for this session).  May be NULL.
+  doc: Disable built-in profiling.  Already-collected records are kept.
+  doxygen:
+    returns: hipSuccess
+    details: |-
+      Decrements the internal reference counter.  When the counter reaches zero
+      all pending GPU work is drained before profiling is deactivated, ensuring
+      that every in-flight GPU activity callback has fired and all records for
+      this session are fully populated.
+
+      Must be paired with a prior call to hipProfilerEnableExt().  Calling this
+      function more times than hipProfilerEnableExt() has no effect once the
+      counter is already zero.
+- function: hipProfilerGetRecordsExt
+  params:
+    chunks:
+      type: const hipApiRecordExt* const**
+      dir: out
+      doc: Set to the profiler's internal chunk pointer array.
+    chunk_count:
+      type: size_t*
+      dir: out
+      doc: Number of chunks (length of the chunks array).
+    chunk_size:
+      type: size_t*
+      dir: out
+      doc: Capacity of each chunk in records.
+    total_count:
+      type: size_t*
+      dir: out
+      doc: Total number of valid records across all chunks.
+  doc: Return the raw profiler chunk array without copying.
+  doxygen:
+    details: |-
+      Records are stored internally as an array of fixed-size chunks.  This call
+      exposes those chunks directly — no allocation, no copy.
+
+      Iteration pattern:
+      @code
+        const hipApiRecordExt* const* chunks;
+        size_t chunk_count, chunk_size, total;
+        hipProfilerGetRecordsExt(&chunks, &chunk_count, &chunk_size, &total);
+        for (size_t c = 0; c < chunk_count; ++c) {
+          size_t n = (total - c * chunk_size < chunk_size)
+                     ? total - c * chunk_size : chunk_size;
+          for (size_t i = 0; i < n; ++i) {
+            const hipApiRecordExt* r = &chunks[c][i];
+            // use r->api_name, r->start_ns, r->end_ns, r->gpu, ...
+          }
+        }
+      @endcode
+
+      Lifetime: the returned pointers are owned by the profiler and remain valid
+      for the lifetime of the process.
+
+      Note: hipApiRecordExt::_spill_tail is used internally by the profiler runtime
+      to maintain the gpu spill linked list.  Treat it as opaque; do not read or write it.
+      Use gpu.gpu_ops[0..gpu_op_count-1] to access all GPU operations.
+- typedef: hipProfilerChunkCallback
+  type: void (*)(const hipApiRecordExt* records, uint32_t count, uint32_t chunk_id, void* user_data)
+  doc: Callback type for streaming delivery of completed activity records.
+  doxygen:
+    details: |-
+      @param records     Pointer to the slab — an array of count records.  Valid only for
+                         the duration of the callback; do not store this pointer.  The profiler
+                         frees the records immediately after the callback returns.
+      @param count       Number of valid records in the slab (always kChunkSize except for the
+                         last partial slab delivered at exit).
+      @param chunk_id    Monotonically increasing slab index (0, 1, 2, …).  Slabs are always
+                         delivered in order.  records[i].chunk_id == chunk_id * kChunkSize + i.
+      @param user_data   Opaque pointer supplied to hipProfilerRegisterChunkCallbackExt.
+- function: hipProfilerRegisterChunkCallbackExt
+  params:
+    cb:
+      type: hipProfilerChunkCallback
+      doc: Chunk delivery callback.  Pass NULL to unregister.
+    user_data:
+      type: void*
+      doc: Opaque pointer forwarded to every callback invocation.
+  doc: Register a chunk callback for streaming delivery of completed activity records.
+  doxygen:
+    returns: hipSuccess
+    details: |-
+      When registered, records are delivered in chunks as GPU activity completes,
+      and freed immediately after the callback returns.  Records pointer is valid
+      only for the duration of the callback — do not store it.
+
+      If not registered, all records are buffered and written at exit (existing
+      behaviour).  Must be called before hipProfilerEnableExt or setting
+      GPU_CLR_PROFILE_OUTPUT to take effect.

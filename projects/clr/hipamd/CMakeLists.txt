@@ -48,6 +48,11 @@ message(STATUS "HIPCC_BIN_DIR found at ${HIPCC_BIN_DIR}")
 message(STATUS "HIP_COMMON_DIR found at ${HIP_COMMON_DIR}")
 message(STATUS "HIPNV_DIR found at ${HIPNV_DIR}")
 set(HIP_COMMON_INCLUDE_DIR ${HIP_COMMON_DIR}/include)
+# The headers generated from the HIP API specs are checked in as mirrors in
+# runtimes/api-headers, and next to the AMD headers that include them here;
+# hip regenerates them when a spec changes.
+include("${HIP_COMMON_DIR}/cmake/HipApiHeaders.cmake")
+hip_api_headers_generate(AMD_DETAIL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail")
 set(HIP_COMMON_BIN_DIR ${HIP_COMMON_DIR}/bin)
 if (WIN32)
   set(HIPCC_EXECUTABLE "hipcc.exe")

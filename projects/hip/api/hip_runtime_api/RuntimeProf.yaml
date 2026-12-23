@@ -1,0 +1,55 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Activity names
+doc: The names of the runtime's GPU activities (roctracer).
+items:
+# HIP ROCclr Op IDs enumeration
+- enum: HipVdiOpId
+  c_typedef: false
+  enumerators:
+    kHipVdiOpIdDispatch:
+      value: 0
+    kHipVdiOpIdCopy:
+      value: 1
+    kHipVdiOpIdBarrier:
+      value: 2
+    kHipVdiOpIdNumber:
+      value: 3
+# Types of ROCclr commands
+- enum: HipVdiCommandKind
+  c_typedef: false
+  enumerators:
+    kHipVdiCommandKernel:
+      value: 0x11F0
+    kHipVdiCommandTask:
+      value: 0x11F1
+    kHipVdiMemcpyDeviceToHost:
+      value: 0x11F3
+    kHipHipVdiMemcpyHostToDevice:
+      value: 0x11F4
+    kHipVdiMemcpyDeviceToDevice:
+      value: 0x11F5
+    kHipVidMemcpyDeviceToHostRect:
+      value: 0x1201
+    kHipVdiMemcpyHostToDeviceRect:
+      value: 0x1202
+    kHipVdiMemcpyDeviceToDeviceRect:
+      value: 0x1203
+    kHipVdiFillMemory:
+      value: 0x1207
+- function: hipGetCmdName
+  return_type: const char*
+  params:
+    id:
+      type: uint32_t
+      dir: in
+      doc: Command kind id (@see HipVdiCommandKind)
+  doc: Returns the description string for the operation kind
+  doxygen:
+    returns: A pointer to a const string with the command description

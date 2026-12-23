@@ -1,0 +1,91 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Error
+title: Error Handling
+doc: This section describes the error handling functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipGetLastError
+  doc: 'Return last error returned by any HIP runtime API call and resets the stored error code to #hipSuccess'
+  doxygen:
+    returns: return code from last HIP called from the active host thread
+    details: |-
+      Returns the last error that has been returned by any of the runtime calls in the same host
+      thread, and then resets the saved error to #hipSuccess.
+    see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipExtGetLastError
+  doc: 'Return last error returned by any HIP runtime API call and resets the stored error code to #hipSuccess'
+  doxygen:
+    returns: return code from last HIP called from the active host thread
+    details: |-
+      Returns the last error that has been returned by any of the runtime calls in the same host
+      thread, and then resets the saved error to #hipSuccess.
+    see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipPeekAtLastError
+  doc: Return last error returned by any HIP runtime API call.
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      Returns the last error that has been returned by any of the runtime calls in the same host
+      thread. Unlike hipGetLastError, this function does not reset the saved error code.
+    see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipGetErrorName
+  return_type: const char*
+  params:
+    hip_error:
+      type: hipError_t
+      doc: Error code to convert to name.
+  doc: Return hip error as text string form.
+  doxygen:
+    returns: const char pointer to the NULL-terminated error name
+    see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipGetErrorString
+  return_type: const char*
+  params:
+    hipError:
+      type: hipError_t
+      doc: Error code to convert to string.
+  doc: Return handy text string message to explain the error which occurred
+  doxygen:
+    returns: const char pointer to the NULL-terminated error string
+    see: hipGetErrorName, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipDrvGetErrorName
+  params:
+    hipError:
+      type: hipError_t
+      dir: in
+      doc: Error code to convert to string.
+    errorString:
+      type: const char**
+      dir: out
+      doc: char pointer to the NULL-terminated error string
+  doc: Return hip error as text string form.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    see: hipGetErrorName, hipGetLastError, hipPeakAtLastError, hipError_t
+- function: hipDrvGetErrorString
+  params:
+    hipError:
+      type: hipError_t
+      dir: in
+      doc: Error code to convert to string.
+    errorString:
+      type: const char**
+      dir: out
+      doc: char pointer to the NULL-terminated error string
+  doc: Return handy text string message to explain the error which occurred
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    see: hipGetErrorName, hipGetLastError, hipPeakAtLastError, hipError_t

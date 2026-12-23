@@ -1,0 +1,91 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Library types
+doc: The data types and library properties shared by the HIP libraries.
+items:
+- enum: hipDataType
+  enumerators:
+    HIP_R_32F:
+      value: 0
+    HIP_R_64F:
+      value: 1
+    HIP_R_16F:
+      value: 2
+    HIP_R_8I:
+      value: 3
+    HIP_C_32F:
+      value: 4
+    HIP_C_64F:
+      value: 5
+    HIP_C_16F:
+      value: 6
+    HIP_C_8I:
+      value: 7
+    HIP_R_8U:
+      value: 8
+    HIP_C_8U:
+      value: 9
+    HIP_R_32I:
+      value: 10
+    HIP_C_32I:
+      value: 11
+    HIP_R_32U:
+      value: 12
+    HIP_C_32U:
+      value: 13
+    HIP_R_16BF:
+      value: 14
+    HIP_C_16BF:
+      value: 15
+    HIP_R_4I:
+      value: 16
+    HIP_C_4I:
+      value: 17
+    HIP_R_4U:
+      value: 18
+    HIP_C_4U:
+      value: 19
+    HIP_R_16I:
+      value: 20
+    HIP_C_16I:
+      value: 21
+    HIP_R_16U:
+      value: 22
+    HIP_C_16U:
+      value: 23
+    HIP_R_64I:
+      value: 24
+    HIP_C_64I:
+      value: 25
+    HIP_R_64U:
+      value: 26
+    HIP_C_64U:
+      value: 27
+    HIP_R_8F_E4M3:
+      value: 28
+    HIP_R_8F_E5M2:
+      value: 29
+    HIP_R_8F_UE8M0:
+      value: 30
+    HIP_R_6F_E2M3:
+      value: 31
+    HIP_R_6F_E3M2:
+      value: 32
+    HIP_R_4F_E2M1:
+      value: 33
+    # HIP specific Data Types
+    HIP_R_8F_E4M3_FNUZ:
+      value: 1000
+    HIP_R_8F_E5M2_FNUZ:
+      value: 1001
+- enum: hipLibraryPropertyType
+  enumerators:
+    HIP_LIBRARY_MAJOR_VERSION:
+    HIP_LIBRARY_MINOR_VERSION:
+    HIP_LIBRARY_PATCH_LEVEL:

@@ -1,0 +1,130 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Compiler ABI
+compiler_abi: true
+doc: |-
+  The functions that the code the compiler generates calls to register a
+  module's device code and its symbols with the runtime, when the module is
+  loaded, and to unregister them. Programs do not call them.
+items:
+- function: __hipRegisterFatBinary
+  return_type: void**
+  params:
+    data:
+      type: const void*
+      doc: The fat binary wrapper of the module.
+  doc: Registers the device code of a module; returns its handle.
+- function: __hipRegisterFunction
+  return_type: void
+  params:
+    modules:
+      type: void**
+      doc: The handle of the module.
+    hostFunction:
+      type: const void*
+      doc: The host stub of the kernel.
+    deviceFunction:
+      type: char*
+      doc: The mangled name of the kernel.
+    deviceName:
+      type: const char*
+      doc: The mangled name of the kernel.
+    threadLimit:
+      type: unsigned int
+    tid:
+      type: uint3*
+    bid:
+      type: uint3*
+    blockDim:
+      type: dim3*
+    gridDim:
+      type: dim3*
+    wSize:
+      type: int*
+  doc: Registers a kernel of a module.
+- function: __hipRegisterVar
+  return_type: void
+  params:
+    modules:
+      type: void**
+      doc: The handle of the module.
+    var:
+      type: void*
+      doc: The host shadow of the variable.
+    hostVar:
+      type: char*
+    deviceVar:
+      type: char*
+      doc: The name of the variable in the device code.
+    ext:
+      type: int
+    size:
+      type: size_t
+    constant:
+      type: int
+    global:
+      type: int
+  doc: Registers a device variable of a module.
+- function: __hipRegisterSurface
+  return_type: void
+  params:
+    modules:
+      type: void**
+    var:
+      type: void*
+    hostVar:
+      type: char*
+    deviceVar:
+      type: char*
+    type:
+      type: int
+    ext:
+      type: int
+  doc: Registers a surface reference of a module.
+- function: __hipRegisterTexture
+  return_type: void
+  params:
+    modules:
+      type: void**
+    var:
+      type: void*
+    hostVar:
+      type: char*
+    deviceVar:
+      type: char*
+    type:
+      type: int
+    norm:
+      type: int
+    ext:
+      type: int
+  doc: Registers a texture reference of a module.
+- function: __hipRegisterManagedVar
+  return_type: void
+  params:
+    hipModule:
+      type: void*
+    pointer:
+      type: void**
+    init_value:
+      type: void*
+    name:
+      type: const char*
+    size:
+      type: size_t
+    align:
+      type: unsigned
+  doc: Registers a managed variable of a module.
+- function: __hipUnregisterFatBinary
+  return_type: void
+  params:
+    modules:
+      type: void**
+      doc: The handle of the module.
+  doc: Unregisters the device code of a module, when it is unloaded.

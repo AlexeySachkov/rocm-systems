@@ -1,0 +1,313 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Virtual
+title: Virtual Memory Management
+doc: This section describes the virtual memory management functions of HIP runtime API.
+doxygen:
+  note: |-
+    Please note, the virtual memory management functions of HIP runtime
+    API are implemented on Linux, under development on Windows. The
+    following Virtual Memory Management APIs are not (yet)
+    supported in HIP:
+    - hipMemMapArrayAsync
+  ingroup: API
+items:
+- function: hipMemAddressFree
+  params:
+    devPtr:
+      type: void*
+      dir: in
+      doc: '- starting address of the range.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the range.'
+  doc: Frees an address range reservation made via hipMemAddressReserve
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemAddressReserve
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: '- starting address of the reserved range.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the reservation.'
+    alignment:
+      type: size_t
+      dir: in
+      doc: '- alignment of the address.'
+    addr:
+      type: void*
+      dir: in
+      doc: '- requested starting address of the range.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- currently unused, must be zero.'
+  doc: Reserves an address range
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemCreate
+  params:
+    handle:
+      type: hipMemGenericAllocationHandle_t*
+      dir: out
+      doc: '- value of the returned handle.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the allocation.'
+    prop:
+      type: const hipMemAllocationProp*
+      dir: in
+      doc: '- properties of the allocation.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- currently unused, must be zero.'
+  doc: Creates a memory handle for the allocation described by the properties and given size
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      This API creates a memory allocation on the target device specified through the prop structure.
+      The prop allocation type must be specified as either #hipMemAllocationTypePinned or
+      #hipMemAllocationTypeUncached.
+      The prop location type must be specified as #hipMemLocationTypeDevice or #hipMemLocationTypeHost.
+      Any other value results in #hipErrorInvalidValue.
+- function: hipMemExportToShareableHandle
+  params:
+    shareableHandle:
+      type: void*
+      dir: out
+      doc: '- value of the returned handle.'
+    handle:
+      type: hipMemGenericAllocationHandle_t
+      dir: in
+      doc: '- handle to share.'
+    handleType:
+      type: hipMemAllocationHandleType
+      dir: in
+      doc: '- type of the shareable handle.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- currently unused, must be zero.'
+  doc: Exports an allocation to a requested shareable handle type.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipMemGetAccess
+  params:
+    flags:
+      type: unsigned long long*
+      dir: out
+      doc: '- flags for this location.'
+    location:
+      type: const hipMemLocation*
+      dir: in
+      doc: '- target location.'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- address to check the access flags.'
+  doc: Get the access flags set for the given location and ptr.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemGetAllocationGranularity
+  params:
+    granularity:
+      type: size_t*
+      dir: out
+      doc: '- returned granularity.'
+    prop:
+      type: const hipMemAllocationProp*
+      dir: in
+      doc: '- location properties.'
+    option:
+      type: hipMemAllocationGranularity_flags
+      dir: in
+      doc: '- determines which granularity to return.'
+  doc: Calculates either the minimal or recommended granularity.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemGetAllocationPropertiesFromHandle
+  params:
+    prop:
+      type: hipMemAllocationProp*
+      dir: out
+      doc: '- properties of the given handle.'
+    handle:
+      type: hipMemGenericAllocationHandle_t
+      dir: in
+      doc: '- handle to perform the query on.'
+  doc: Retrieve the property structure of the given handle.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemImportFromShareableHandle
+  params:
+    handle:
+      type: hipMemGenericAllocationHandle_t*
+      dir: out
+      doc: '- returned value.'
+    osHandle:
+      type: void*
+      dir: in
+      doc: '- shareable handle representing the memory allocation.'
+    shHandleType:
+      type: hipMemAllocationHandleType
+      dir: in
+      doc: '- handle type.'
+  doc: Imports an allocation from a requested shareable handle type.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipMemMap
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: '- address where the memory will be mapped.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the mapping.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- offset into the memory, currently must be zero.'
+    handle:
+      type: hipMemGenericAllocationHandle_t
+      dir: in
+      doc: '- memory allocation to be mapped.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- currently unused, must be zero.'
+  doc: Maps an allocation handle to a reserved virtual address range.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemMapArrayAsync
+  params:
+    mapInfoList:
+      type: hipArrayMapInfo*
+      dir: in
+      doc: '- list of hipArrayMapInfo.'
+    count:
+      type: unsigned int
+      dir: in
+      doc: '- number of hipArrayMapInfo in mapInfoList.'
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- stream identifier for the stream to use for map or unmap operations.'
+  doc: Maps or unmaps subregions of sparse HIP arrays and sparse HIP mipmapped arrays.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemRelease
+  params:
+    handle:
+      type: hipMemGenericAllocationHandle_t
+      dir: in
+      doc: '- handle of the memory allocation.'
+  doc: Release a memory handle representing a memory allocation which was previously allocated through
+    hipMemCreate.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemRetainAllocationHandle
+  params:
+    handle:
+      type: hipMemGenericAllocationHandle_t*
+      dir: out
+      doc: '- handle representing addr.'
+    addr:
+      type: void*
+      dir: in
+      doc: '- address to look up.'
+  doc: Returns the allocation handle of the backing memory allocation given the address.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemSetAccess
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: '- starting address of the virtual address range.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the range.'
+    desc:
+      type: const hipMemAccessDesc*
+      dir: in
+      doc: '- array of hipMemAccessDesc.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- number of hipMemAccessDesc in desc.'
+  doc: Set the access flags for each location specified in desc for the given virtual address range.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipMemUnmap
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: '- starting address of the range to unmap.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- size of the virtual address range.'
+  doc: Unmap memory allocation of a given address range.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported

@@ -1,0 +1,131 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: LinkerTypes
+title: Jit Linker Data Types
+doc: This section describes the Jit Linker data types.
+items:
+- enum: hipJitOption
+  enumerators:
+    hipJitOptionMaxRegisters:
+      value: 0
+      doc: CUDA Only Maximum registers may be used in a thread, passed to compiler
+    hipJitOptionThreadsPerBlock:
+      doc: CUDA Only Number of thread per block
+    hipJitOptionWallTime:
+      doc: CUDA Only Value for total wall clock time
+    hipJitOptionInfoLogBuffer:
+      doc: CUDA Only Pointer to the buffer with logged information
+    hipJitOptionInfoLogBufferSizeBytes:
+      doc: CUDA Only Size of the buffer in bytes for logged info
+    hipJitOptionErrorLogBuffer:
+      doc: CUDA Only Pointer to the buffer with logged error(s)
+    hipJitOptionErrorLogBufferSizeBytes:
+      doc: CUDA Only Size of the buffer in bytes for logged error(s)
+    hipJitOptionOptimizationLevel:
+      doc: Value of optimization level for generated codes, acceptable options -O0, -O1, -O2, -O3
+    hipJitOptionTargetFromContext:
+      doc: CUDA Only The target context, which is the default
+    hipJitOptionTarget:
+      doc: CUDA Only JIT target
+    hipJitOptionFallbackStrategy:
+      doc: CUDA Only Fallback strategy
+    hipJitOptionGenerateDebugInfo:
+      doc: CUDA Only Generate debug information
+    hipJitOptionLogVerbose:
+      doc: CUDA Only Generate log verbose
+    hipJitOptionGenerateLineInfo:
+      doc: CUDA Only Generate line number information
+    hipJitOptionCacheMode:
+      doc: CUDA Only Set cache mode
+    hipJitOptionSm3xOpt:
+      doc: '@deprecated CUDA Only New SM3X option.'
+    hipJitOptionFastCompile:
+      doc: CUDA Only Set fast compile
+    hipJitOptionGlobalSymbolNames:
+      doc: CUDA Only Array of device symbol names to be relocated to the host
+    hipJitOptionGlobalSymbolAddresses:
+      doc: CUDA Only Array of host addresses to be relocated to the device
+    hipJitOptionGlobalSymbolCount:
+      doc: CUDA Only Number of symbol count.
+    hipJitOptionLto:
+      doc: '@deprecated CUDA Only Enable link-time optimization for device code'
+    hipJitOptionFtz:
+      doc: '@deprecated CUDA Only Set single-precision denormals.'
+    hipJitOptionPrecDiv:
+      doc: '@deprecated CUDA Only Set single-precision floating-point division and reciprocals'
+    hipJitOptionPrecSqrt:
+      doc: '@deprecated CUDA Only Set single-precision floating-point square root'
+    hipJitOptionFma:
+      doc: '@deprecated CUDA Only Enable floating-point multiplies and adds/subtracts operations'
+    hipJitOptionPositionIndependentCode:
+      doc: CUDA Only Generates Position Independent code
+    hipJitOptionMinCTAPerSM:
+      doc: CUDA Only Hints to JIT compiler the minimum number of CTAs frin kernel's grid to be mapped
+        to SM
+    hipJitOptionMaxThreadsPerBlock:
+      doc: CUDA only Maximum number of threads in a thread block
+    hipJitOptionOverrideDirectiveValues:
+      doc: Cuda only Override Directive values
+    hipJitOptionNumOptions:
+      doc: Number of options
+    hipJitOptionIRtoISAOptExt:
+      value: 10000
+      doc: Hip Only Linker options to be passed on to compiler
+    hipJitOptionIRtoISAOptCountExt:
+      doc: Hip Only Count of linker options to be passed on to compiler
+- enum: hipJitInputType
+  enumerators:
+    hipJitInputCubin:
+      value: 0
+      doc: Cuda only Input cubin
+    hipJitInputPtx:
+      doc: Cuda only Input PTX
+    hipJitInputFatBinary:
+      doc: Cuda Only Input FAT Binary
+    hipJitInputObject:
+      doc: Cuda Only Host Object with embedded device code
+    hipJitInputLibrary:
+      doc: Cuda Only Archive of Host Objects with embedded device code
+    hipJitInputNvvm:
+      doc: '@deprecated Cuda only High Level intermediate code for LTO'
+    hipJitNumLegacyInputTypes:
+      doc: Count of Legacy Input Types
+    hipJitInputLLVMBitcode:
+      value: 100
+      doc: HIP Only LLVM Bitcode or IR assembly
+    hipJitInputLLVMBundledBitcode:
+      value: 101
+      doc: HIP Only LLVM Clang Bundled Code
+    hipJitInputLLVMArchivesOfBundledBitcode:
+      value: 102
+      doc: HIP Only LLVM Archive of Bundled Bitcode
+    hipJitInputSpirv:
+      value: 103
+      doc: HIP Only SPIRV Code Object
+    hipJitNumInputTypes:
+      value: 10
+      doc: Count of Input Types
+- enum: hipJitCacheMode
+  enumerators:
+    hipJitCacheOptionNone:
+      value: 0
+    hipJitCacheOptionCG:
+    hipJitCacheOptionCA:
+- enum: hipJitFallback
+  enumerators:
+    hipJitPreferPTX:
+      value: 0
+    hipJitPreferBinary:
+- enum: hipLibraryOption_e
+  public_name: hipLibraryOption
+  enumerators:
+    hipLibraryHostUniversalFunctionAndDataTable:
+      value: 0
+    hipLibraryBinaryIsPreserved:
+      value: 1

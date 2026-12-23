@@ -13,10 +13,15 @@
 #include <hip/amd_detail/amd_hip_vector_types.h>
 #endif
 
-#ifdef __cplusplus
+// The declaration of hipCreateChannelDesc is generated from the HIP API spec (projects/hip/api)
+// into amd_channel_descriptor_decls.h.
+// hiprtc's builtin header has the text of this header, after that of the
+// generated one (clr's hiprtc CMakeLists.txt), and no files to include.
+#ifndef HIP_INCLUDE_HIP_AMD_CHANNEL_DESCRIPTOR_DECLS_H
+#include <hip/amd_detail/amd_channel_descriptor_decls.h>
+#endif
 
-extern "C" hipChannelFormatDesc hipCreateChannelDesc(int x, int y, int z, int w,
-                                                     hipChannelFormatKind f);
+#ifdef __cplusplus
 
 static inline hipChannelFormatDesc hipCreateChannelDescHalf() {
   int e = (int)sizeof(unsigned short) * 8;
@@ -284,11 +289,6 @@ template <> inline hipChannelFormatDesc hipCreateChannelDesc<long4>() {
   return hipCreateChannelDesc(e, e, e, e, hipChannelFormatKindSigned);
 }
 #endif /* !__LP64__ */
-
-#else
-
-struct hipChannelFormatDesc hipCreateChannelDesc(int x, int y, int z, int w,
-                                                 enum hipChannelFormatKind f);
 
 #endif /* __cplusplus */
 

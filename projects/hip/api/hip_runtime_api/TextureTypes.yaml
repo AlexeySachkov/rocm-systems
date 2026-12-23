@@ -1,0 +1,127 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Texture types
+doc: The types of texture objects and texture references, and their limits.
+items:
+- define: hipTextureType1D
+  value: 0x01
+- define: hipTextureType2D
+  value: 0x02
+- define: hipTextureType3D
+  value: 0x03
+- define: hipTextureTypeCubemap
+  value: 0x0C
+- define: hipTextureType1DLayered
+  value: 0xF1
+- define: hipTextureType2DLayered
+  value: 0xF2
+- define: hipTextureTypeCubemapLayered
+  value: 0xFC
+- define: HIP_IMAGE_OBJECT_SIZE_DWORD
+  value: 12
+  doc: Should be same as HSA_IMAGE_OBJECT_SIZE_DWORD/HSA_SAMPLER_OBJECT_SIZE_DWORD
+- define: HIP_SAMPLER_OBJECT_SIZE_DWORD
+  value: 8
+- define: HIP_SAMPLER_OBJECT_OFFSET_DWORD
+  value: HIP_IMAGE_OBJECT_SIZE_DWORD
+- define: HIP_TEXTURE_OBJECT_SIZE_DWORD
+  value: (HIP_IMAGE_OBJECT_SIZE_DWORD + HIP_SAMPLER_OBJECT_SIZE_DWORD)
+- typedef: hipTextureObject_t
+  type: struct __hip_texture*
+  doc: An opaque value that represents a hip texture object
+- enum: hipTextureAddressMode
+  c_typedef: false
+  doc: hip texture address modes
+  enumerators:
+    hipAddressModeWrap:
+      value: 0
+    hipAddressModeClamp:
+      value: 1
+    hipAddressModeMirror:
+      value: 2
+    hipAddressModeBorder:
+      value: 3
+- enum: hipTextureFilterMode
+  c_typedef: false
+  doc: hip texture filter modes
+  enumerators:
+    hipFilterModePoint:
+      value: 0
+    hipFilterModeLinear:
+      value: 1
+- enum: hipTextureReadMode
+  c_typedef: false
+  doc: hip texture read modes
+  enumerators:
+    hipReadModeElementType:
+      value: 0
+    hipReadModeNormalizedFloat:
+      value: 1
+- struct: textureReference
+  doc: hip texture reference
+  fields:
+    normalized:
+      type: int
+    # used only for driver API's
+    readMode:
+      type: enum hipTextureReadMode
+    filterMode:
+      type: enum hipTextureFilterMode
+    # Texture address mode for up to 3 dimensions
+    addressMode:
+      type: enum hipTextureAddressMode[3]
+    channelDesc:
+      type: struct hipChannelFormatDesc
+    # Perform sRGB->linear conversion during texture read
+    sRGB:
+      type: int
+    # Limit to the anisotropy ratio
+    maxAnisotropy:
+      type: unsigned int
+    mipmapFilterMode:
+      type: enum hipTextureFilterMode
+    mipmapLevelBias:
+      type: float
+    minMipmapLevelClamp:
+      type: float
+    maxMipmapLevelClamp:
+      type: float
+    textureObject:
+      type: hipTextureObject_t
+    numChannels:
+      type: int
+    format:
+      type: enum hipArray_Format
+- struct: hipTextureDesc
+  doc: hip texture descriptor
+  fields:
+    # Texture address mode for up to 3 dimensions
+    addressMode:
+      type: enum hipTextureAddressMode[3]
+    filterMode:
+      type: enum hipTextureFilterMode
+    readMode:
+      type: enum hipTextureReadMode
+    # Perform sRGB->linear conversion during texture read
+    sRGB:
+      type: int
+    borderColor:
+      type: float[4]
+    normalizedCoords:
+      type: int
+    maxAnisotropy:
+      type: unsigned int
+    mipmapFilterMode:
+      type: enum hipTextureFilterMode
+    mipmapLevelBias:
+      type: float
+    minMipmapLevelClamp:
+      type: float
+    maxMipmapLevelClamp:
+      type: float

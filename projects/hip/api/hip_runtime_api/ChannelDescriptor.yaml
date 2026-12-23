@@ -1,0 +1,27 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Channel descriptors
+doc: |-
+  Creates channel format descriptors. The C++ overloads for the vector types
+  (hipCreateChannelDesc<T>()) are written by hand, next to the generated
+  declaration.
+items:
+- function: hipCreateChannelDesc
+  return_type: hipChannelFormatDesc
+  params:
+    x:
+      type: int
+    y:
+      type: int
+    z:
+      type: int
+    w:
+      type: int
+    f:
+      type: hipChannelFormatKind
