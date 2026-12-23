@@ -14,8 +14,7 @@
 
 #ifndef HIP_INCLUDE_HIP_HIP_RUNTIME_API_H
 #define HIP_INCLUDE_HIP_HIP_RUNTIME_API_H
-
-#if __cplusplus
+#ifdef __cplusplus
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -31,7 +30,7 @@
 #include <hip/linker_types.h>
 
 #if HIP_TARGET_API_VERSION > HIP_API_VERSION
-#  error "HIP_TARGET_API_VERSION is newer than the installed HIP headers"
+#error "HIP_TARGET_API_VERSION is newer than the installed HIP headers"
 #endif
 
 enum {
@@ -85,6 +84,12 @@ typedef struct hipUUID_t {
   char bytes[16];
 } hipUUID;
 
+#if defined(_MSC_VER) && (_MSC_VER >= 1800)
+#define UINT32_BASE :uint32_t
+#else
+#define UINT32_BASE
+#endif
+
 //---
 // Common headers for both NVCC and HIP-Clang paths:
 
@@ -94,12 +99,6 @@ typedef struct hipUUID_t {
 #define __HIP_NODISCARD [[nodiscard]]
 #else
 #define __HIP_NODISCARD
-#endif
-
-#if defined(_MSC_VER) && (_MSC_VER >= 1800)
-#define UINT32_BASE :uint32_t
-#else
-#define UINT32_BASE
 #endif
 
 /**
@@ -249,7 +248,8 @@ typedef enum __HIP_NODISCARD hipError_t UINT32_BASE {
 // Legacy version, HIP_ABI_IMPL is on the latest version, so it must not see this.
 typedef hipDeviceProp_tR0000 hipDeviceProp_t;
 // Dummy struct for hip_prof_str.h
-typedef struct hipDeviceProp_tR0600 {} hipDeviceProp_tR0600;
+typedef struct hipDeviceProp_tR0600 {
+} hipDeviceProp_tR0600;
 
 #endif
 
@@ -740,6 +740,22 @@ enum hipFlushGPUDirectRDMAWritesScope {
 #include <hip/driver_types.h>
 #include <hip/texture_types.h>
 #include <hip/surface_types.h>
+#define HIP_LAUNCH_PARAM_BUFFER_POINTER ((void*)0x01)
+#define HIP_LAUNCH_PARAM_BUFFER_SIZE ((void*)0x02)
+#define HIP_LAUNCH_PARAM_END ((void*)0x03)
+#ifdef __GNUC__
+#pragma GCC visibility push(default)
+#endif
+#ifdef __cplusplus
+namespace hip_impl {
+hipError_t hip_init(void);
+}  // namespace hip_impl
+#endif
+#ifdef __cplusplus
+#define __dparm(x) = x
+#else
+#define __dparm(x)
+#endif
 
 #if defined(HIP_ABI_IMPL)
 // Nothing is deprecated if we are implementing the HIP ABI.
@@ -754,22 +770,6 @@ enum hipFlushGPUDirectRDMAWritesScope {
   "This API is marked as deprecated and might not be supported in future releases. For more "      \
   "details please refer "                                                                          \
   "https://github.com/ROCm/HIP/blob/develop/docs/reference/deprecated_api_list.md"
-#define HIP_LAUNCH_PARAM_BUFFER_POINTER ((void*)0x01)
-#define HIP_LAUNCH_PARAM_BUFFER_SIZE ((void*)0x02)
-#define HIP_LAUNCH_PARAM_END ((void*)0x03)
-#ifdef __cplusplus
-#define __dparm(x) = x
-#else
-#define __dparm(x)
-#endif
-#ifdef __GNUC__
-#pragma GCC visibility push(default)
-#endif
-#ifdef __cplusplus
-namespace hip_impl {
-hipError_t hip_init();
-}  // namespace hip_impl
-#endif
 // Structure definitions:
 #ifdef __cplusplus
 extern "C" {
@@ -783,19 +783,19 @@ typedef enum hipDevResourceType {
   hipDevResourceTypeInvalid = 0,
   hipDevResourceTypeSm = 1,
   hipDevResourceTypeWorkqueueConfig = 1000,
-  hipDevResourceTypeWorkqueue = 10000,
+  hipDevResourceTypeWorkqueue = 10000
 } hipDevResourceType;
 typedef enum hipDevSmResourceGroup_flags {
   hipDevSmResourceGroupDefault = 0,
-  hipDevSmResourceGroupBackfill = 0x1,
+  hipDevSmResourceGroupBackfill = 0x1
 } hipDevSmResourceGroup_flags;
 typedef enum hipDevSmResourceSplitByCount_flags {
   hipDevSmResourceSplitIgnoreSmCoscheduling = 0x1,
-  hipDevSmResourceSplitMaxPotentialClusterSize = 0x2,
+  hipDevSmResourceSplitMaxPotentialClusterSize = 0x2
 } hipDevSmResourceSplitByCount_flags;
 typedef enum hipDevWorkqueueConfigScope {
   hipDevWorkqueueConfigScopeDeviceCtx = 0,
-  hipDevWorkqueueConfigScopeGreenCtxBalanced = 1,
+  hipDevWorkqueueConfigScopeGreenCtxBalanced = 1
 } hipDevWorkqueueConfigScope;
 
 #define HIP_RESOURCE_ABI_BYTES 40
@@ -860,7 +860,7 @@ typedef struct hipIpcEventHandle_st {
   char reserved[HIP_IPC_HANDLE_SIZE];
 } hipIpcEventHandle_t;
 typedef struct hipMemFabricHandle_st {
-    unsigned char data[HIP_IPC_HANDLE_SIZE];
+  unsigned char data[HIP_IPC_HANDLE_SIZE];
 } hipMemFabricHandle_t;
 typedef struct ihipModule_t* hipModule_t;
 typedef struct ihipModuleSymbol_t* hipFunction_t;
@@ -1645,7 +1645,6 @@ typedef struct hipGraphExec* hipGraphExec_t;
  */
 typedef struct hipUserObject* hipUserObject_t;
 
-
 /**
  * hipGraphNodeType
  */
@@ -1820,7 +1819,6 @@ typedef enum hipLaunchAttributeID {
   hipLaunchAttributeExtDynDataPrefetch = 1024,  ///< Valid for launches. Prefetch data into L2 before kernel execution.
   hipLaunchAttributeMax
 } hipLaunchAttributeID;
-
 
 /**
  *  Launch Attribute Value
@@ -2007,7 +2005,6 @@ typedef struct hipGraphInstantiateParams {
   If it failed, the reason why */
   hipStream_t uploadStream;             /**< Upload stream */
 } hipGraphInstantiateParams;
-
 
 /**
  * Memory allocation properties
@@ -2244,7 +2241,6 @@ typedef struct hipGraphNodeParams {
     hipMemcpyBatchNodeParams memcpyBatch;
     hipExtMemcpyBatchNodeParams extMemcpyBatch;
   };
-
   long long reserved2;
 } hipGraphNodeParams;
 
@@ -2284,7 +2280,6 @@ typedef struct hipGraphEdgeData {
       to_port;  ///< Currently no node types define non-zero ports. This field must be set to zero.
   unsigned char type;  ///< This should be populated with a value from hipGraphDependencyType
 } hipGraphEdgeData;
-
 
 /**
  * Used to specify custom attributes for launching kernels
@@ -2370,7 +2365,6 @@ typedef enum hipMemRangeFlags {
   hipMemRangeFlagDmaBufMappingTypePcie = 0x1,
   hipMemRangeFlagsMax = 0x7fffffff
 } hipMemRangeFlags;
-
 
 // Doxygen end group GlobalDefs
 /**
@@ -2772,7 +2766,6 @@ static inline hipError_t hipGetDeviceProperties(hipDeviceProp_t* prop, int devic
 
 #endif
 
-
 /**
  * @brief Gets the maximum width for 1D linear textures on the specified device
  *
@@ -3135,7 +3128,8 @@ hipError_t hipFuncSetAttribute(const void* func, hipFuncAttribute attr, int valu
  *
  */
 
-hipError_t hipKernelSetAttribute(hipFunction_attribute attrib, int value, hipKernel_t kernel, hipDevice_t dev);
+hipError_t hipKernelSetAttribute(hipFunction_attribute attrib, int value, hipKernel_t kernel,
+                                 hipDevice_t dev);
 
 /**
  * @brief Set a device-wide attribute for a kernel on a specific device.
@@ -4014,11 +4008,7 @@ hipError_t hipEventRecordWithFlags(hipEvent_t event, hipStream_t stream __dparm(
  * hipEventDestroy, hipEventElapsedTime
  *
  */
-#ifdef __cplusplus
-hipError_t hipEventRecord(hipEvent_t event, hipStream_t stream = NULL);
-#else
-hipError_t hipEventRecord(hipEvent_t event, hipStream_t stream);
-#endif
+hipError_t hipEventRecord(hipEvent_t event, hipStream_t stream __dparm(NULL));
 /**
  *  @brief Destroy the specified event.
  *
@@ -4147,7 +4137,6 @@ hipError_t hipEventQuery(hipEvent_t event);
  */
 hipError_t hipPointerSetAttribute(const void* value, hipPointer_attribute attribute,
                                   hipDeviceptr_t ptr);
-
 
 /**
  *  @brief Returns attributes for the specified pointer
@@ -4357,7 +4346,6 @@ hipError_t hipMalloc(void** ptr, size_t size);
  * hipHostFree, hiHostMalloc
  */
 hipError_t hipExtMallocWithFlags(void** ptr, size_t sizeBytes, unsigned int flags);
-
 
 /**
  *-------------------------------------------------------------------------------------------------
@@ -4599,10 +4587,9 @@ hipError_t hipDrvMemDiscardBatchAsync(hipDeviceptr_t* dptrs, size_t* sizes, size
  * @see hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync, hipMallocManaged
  */
 hipError_t hipMemDiscardAndPrefetchBatchAsync(void** dptrs, size_t* sizes, size_t count,
-                                              hipMemLocation* prefetchLocs,
-                                              size_t* prefetchLocIdxs,
-                                              size_t numPrefetchLocs,
-                                              unsigned long long flags, hipStream_t stream);
+                                              hipMemLocation* prefetchLocs, size_t* prefetchLocIdxs,
+                                              size_t numPrefetchLocs, unsigned long long flags,
+                                              hipStream_t stream);
 /**
  * @brief Discards and prefetches a batch of memory ranges asynchronously (driver API variant).
  *
@@ -4623,8 +4610,7 @@ hipError_t hipMemDiscardAndPrefetchBatchAsync(void** dptrs, size_t* sizes, size_
  */
 hipError_t hipDrvMemDiscardAndPrefetchBatchAsync(hipDeviceptr_t* dptrs, size_t* sizes, size_t count,
                                                  hipMemLocation* prefetchLocs,
-                                                 size_t* prefetchLocIdxs,
-                                                 size_t numPrefetchLocs,
+                                                 size_t* prefetchLocIdxs, size_t numPrefetchLocs,
                                                  unsigned long long flags, hipStream_t stream);
 
 // Deprecated since 800. Introduced in 700.
@@ -4707,7 +4693,7 @@ hipError_t hipMemAdvise_v2(const void* dev_ptr, size_t count, hipMemoryAdvise ad
  * @note  Since 7.16, this API is an alias to the old hipMemAdvise_v2 API.
  */
 static inline hipError_t hipMemAdvise(const void* dev_ptr, size_t count, hipMemoryAdvise advice,
-                        hipMemLocation location) {
+                                      hipMemLocation location) {
   return hipMemAdvise_v2(dev_ptr, count, advice, location);
 }
 
@@ -5709,7 +5695,6 @@ hipError_t hipModuleGetGlobal(hipDeviceptr_t* dptr, size_t* bytes, hipModule_t h
  */
 hipError_t hipGetSymbolAddress(void** devPtr, const void* symbol);
 
-
 /**
  *  @brief Gets the size of the given symbol on the device.
  *
@@ -6658,13 +6643,10 @@ hipError_t hipMemcpyBatchAsync(void** dsts, void** srcs, size_t* sizes, size_t c
  * @warning This API is marked as Beta. While this feature is complete, it can
  *          change and might have outstanding issues.
  */
-hipError_t hipExtMemcpyBatchAsync(void** dsts, void** srcs,
-                                  size_t* sizes, size_t* sizesDst,
-                                  hipExtMemcpyWait* waits,
-                                  hipExtMemcpySignal* signals,
-                                  size_t count,
-                                  hipExtMemcpyAttributes* attrs, size_t* attrsIdxs, size_t numAttrs,
-                                  hipStream_t stream __dparm(0));
+hipError_t hipExtMemcpyBatchAsync(void** dsts, void** srcs, size_t* sizes, size_t* sizesDst,
+                                  hipExtMemcpyWait* waits, hipExtMemcpySignal* signals,
+                                  size_t count, hipExtMemcpyAttributes* attrs, size_t* attrsIdxs,
+                                  size_t numAttrs, hipStream_t stream __dparm(0));
 
 /**
  * @brief Perform Batch of 3D copies
@@ -6704,8 +6686,7 @@ hipError_t hipMemcpy3DBatchAsync(size_t numOps, struct hipMemcpy3DBatchOp* opLis
  * @see hipMemcpy, hipMemcpyAsync, hipMemcpyBatchAsync, hipMemcpy3DWithAttributesAsync
  */
 hipError_t hipMemcpyWithAttributesAsync(void* dst, const void* src, size_t size,
-                                        hipMemcpyAttributes* attr,
-                                        hipStream_t stream __dparm(0));
+                                        hipMemcpyAttributes* attr, hipStream_t stream __dparm(0));
 
 /**
  * @brief Performs 3D memory copy with attributes asynchronously.
@@ -6920,7 +6901,7 @@ hipError_t hipMemcpyPeerAsync(void* dst, int dstDeviceId, const void* src, int s
 hipError_t hipDeviceGetDevResource(hipDevice_t device, hipDevResource* resource,
                                    hipDevResourceType type);
 
- /**
+/**
  * @brief Splits SM resources into groups containing the specified number of SMs.
  *
  * @param [out] result - Output device resource pointer
@@ -6957,8 +6938,7 @@ hipError_t hipDevSmResourceSplitByCount(hipDevResource* result, unsigned int* nb
  */
 hipError_t hipDevSmResourceSplit(hipDevResource* result, unsigned int nbGroups,
                                  const hipDevResource* input, hipDevResource* remainder,
-                                 unsigned int flags,
-                                 hipDevSmResourceGroupParams* groupParams);
+                                 unsigned int flags, hipDevSmResourceGroupParams* groupParams);
 
 /**
  * @brief Generates a resource descriptor from one or more device resources.
@@ -6971,7 +6951,7 @@ hipError_t hipDevSmResourceSplit(hipDevResource* result, unsigned int nbGroups,
  * #hipErrorInvalidDevice
  */
 hipError_t hipDevResourceGenerateDesc(hipDevResourceDesc_t* phDesc, hipDevResource* resources,
-                                       unsigned int nbResources);
+                                      unsigned int nbResources);
 
 /**
  * @brief Creates a green context from a resource descriptor.
@@ -7017,7 +6997,7 @@ hipError_t hipDeviceGetExecutionCtx(hipExecutionCtx_t* ctx, int device);
  * @returns #hipSuccess, #hipErrorInvalidValue, #hipErrorOutOfMemory
  */
 hipError_t hipExecutionCtxStreamCreate(hipStream_t* stream, hipExecutionCtx_t greenctx,
-                                        unsigned int flags, int priority);
+                                       unsigned int flags, int priority);
 
 /**
  * @brief Returns the device resource of a given type for an execution context
@@ -7029,7 +7009,7 @@ hipError_t hipExecutionCtxStreamCreate(hipStream_t* stream, hipExecutionCtx_t gr
  * @returns #hipSuccess, #hipErrorInvalidValue
  */
 hipError_t hipExecutionCtxGetDevResource(hipExecutionCtx_t ctx, hipDevResource* resource,
-                                          hipDevResourceType type);
+                                         hipDevResourceType type);
 
 /**
  * @brief Returns the device associated with an execution context
@@ -7061,7 +7041,7 @@ hipError_t hipExecutionCtxGetId(hipExecutionCtx_t ctx, unsigned long long* ctxId
  * @returns #hipSuccess, #hipErrorInvalidValue, #hipErrorInvalidResourceType, #hipErrorInvalidHandle
  */
 hipError_t hipStreamGetDevResource(hipStream_t hStream, hipDevResource* resource,
-                                    hipDevResourceType type);
+                                   hipDevResourceType type);
 
 /**
  * @brief Records an event on an execution context
@@ -7568,7 +7548,7 @@ hipError_t hipModuleGetFunctionCount(unsigned int* count, hipModule_t mod);
  * #hipErrorInvalidContext, #hipErrorNotInitialized, #hipErrorNotFound
  */
 hipError_t hipModuleEnumerateFunctions(hipFunction_t* functions, unsigned int numFunctions,
-                                     hipModule_t mod);
+                                       hipModule_t mod);
 
 /**
  * @brief Returns information about a kernel.
@@ -7661,7 +7641,7 @@ hipError_t hipLibraryGetKernel(hipKernel_t* pKernel, hipLibrary_t library, const
  * @param [in] library Input created hip library
  * @return #hipSuccess, #hipErrorInvalidValue
 */
-hipError_t hipLibraryGetKernelCount(unsigned int *count, hipLibrary_t library);
+hipError_t hipLibraryGetKernelCount(unsigned int* count, hipLibrary_t library);
 
 /**
  * @brief Get device pointer to a `__device__` global variable defined in a library.
@@ -7677,8 +7657,7 @@ hipError_t hipLibraryGetKernelCount(unsigned int *count, hipLibrary_t library);
  * @return #hipSuccess, #hipErrorInvalidValue, #hipErrorInvalidResourceHandle,
  *         #hipErrorNotFound, #hipErrorInvalidSymbol
  */
-hipError_t hipLibraryGetGlobal(void** dptr, size_t* bytes, hipLibrary_t library,
-                               const char* name);
+hipError_t hipLibraryGetGlobal(void** dptr, size_t* bytes, hipLibrary_t library, const char* name);
 
 /**
  * @brief Get host pointer to a `__managed__` variable defined in a library.
@@ -7696,8 +7675,7 @@ hipError_t hipLibraryGetGlobal(void** dptr, size_t* bytes, hipLibrary_t library,
  * @return #hipSuccess, #hipErrorInvalidValue, #hipErrorInvalidResourceHandle,
  *         #hipErrorNotFound
  */
-hipError_t hipLibraryGetManaged(void** dptr, size_t* bytes, hipLibrary_t library,
-                                const char* name);
+hipError_t hipLibraryGetManaged(void** dptr, size_t* bytes, hipLibrary_t library, const char* name);
 
 /**
  * @brief Get the module handle backing a library.
@@ -8119,7 +8097,6 @@ hipError_t hipMemGetHandleForAddressRange(void* handle, hipDeviceptr_t dptr, siz
  * @}
  */
 
-
 /**
  *-------------------------------------------------------------------------------------------------
  *-------------------------------------------------------------------------------------------------
@@ -8187,8 +8164,11 @@ hipError_t hipModuleOccupancyMaxActiveBlocksPerMultiprocessor(int* numBlocks, hi
  * @param [in]  flags            Extra flags for occupancy calculation (only default supported)
  * @returns  #hipSuccess, #hipErrorInvalidValue
  */
-hipError_t hipModuleOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(
-    int* numBlocks, hipFunction_t f, int blockSize, size_t dynSharedMemPerBlk, unsigned int flags);
+hipError_t hipModuleOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int* numBlocks,
+                                                                       hipFunction_t f,
+                                                                       int blockSize,
+                                                                       size_t dynSharedMemPerBlk,
+                                                                       unsigned int flags);
 /**
  * @brief Returns occupancy for a device function.
  *
@@ -8293,7 +8273,7 @@ hipError_t hipOccupancyMaxPotentialClusterSize(int* clusterSize, const void* f,
  * @warning hipProfilerStart API is deprecated, use roctracer/rocTX instead.
  */
 HIP_DEPRECATED("use roctracer/rocTX instead")
-hipError_t hipProfilerStart();
+hipError_t hipProfilerStart(void);
 /**
  * @brief Stop recording of profiling information [Deprecated]
  * When using this API, start the profiler with profiling disabled.  (--startdisabled)
@@ -8301,7 +8281,7 @@ hipError_t hipProfilerStart();
  * @warning  hipProfilerStart API is deprecated, use roctracer/rocTX instead.
  */
 HIP_DEPRECATED("use roctracer/rocTX instead")
-hipError_t hipProfilerStop();
+hipError_t hipProfilerStop(void);
 // doxygen end profiler
 /**
  * @}
@@ -10009,7 +9989,6 @@ hipError_t hipGraphMemcpyNodeSetParamsToSymbol(hipGraphNode_t node, const void* 
                                                const void* src, size_t count, size_t offset,
                                                hipMemcpyKind kind);
 
-
 /**
  * @brief Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the
  * device.
@@ -10171,7 +10150,6 @@ hipError_t hipGraphExecChildGraphNodeSetParams(hipGraphExec_t hGraphExec, hipGra
 hipError_t hipGraphAddEmptyNode(hipGraphNode_t* pGraphNode, hipGraph_t graph,
                                 const hipGraphNode_t* pDependencies, size_t numDependencies);
 
-
 /**
  * @brief Creates an event record node and adds it to a graph.
  *
@@ -10233,7 +10211,6 @@ hipError_t hipGraphExecEventRecordNodeSetEvent(hipGraphExec_t hGraphExec, hipGra
 hipError_t hipGraphAddEventWaitNode(hipGraphNode_t* pGraphNode, hipGraph_t graph,
                                     const hipGraphNode_t* pDependencies, size_t numDependencies,
                                     hipEvent_t event);
-
 
 /**
  * @brief Returns the event associated with an event wait node.
@@ -10655,7 +10632,6 @@ hipError_t hipDrvGraphExecMemsetNodeSetParams(hipGraphExec_t hGraphExec, hipGrap
  * @}
  */
 
-
 /**
  *-------------------------------------------------------------------------------------------------
  *-------------------------------------------------------------------------------------------------
@@ -10953,7 +10929,6 @@ hipError_t hipCreateSurfaceObject(hipSurfaceObject_t* pSurfObject, const hipReso
 hipError_t hipDestroySurfaceObject(hipSurfaceObject_t surfaceObject);
 // end of surface
 
-
 /**
  * @brief Enable HIP runtime logging.
  *
@@ -10964,7 +10939,7 @@ hipError_t hipDestroySurfaceObject(hipSurfaceObject_t surfaceObject);
  *
  * @see hipExtDisableLogging, hipExtSetLoggingParams
  */
-hipError_t hipExtEnableLogging();
+hipError_t hipExtEnableLogging(void);
 /**
  * @brief Disable HIP runtime logging.
  *
@@ -10975,7 +10950,7 @@ hipError_t hipExtEnableLogging();
  *
  * @see hipExtEnableLogging, hipExtSetLoggingParams
  */
-hipError_t hipExtDisableLogging();
+hipError_t hipExtDisableLogging(void);
 /**
  * @brief Set HIP runtime logging parameters.
  *
@@ -10996,16 +10971,21 @@ hipError_t hipExtSetLoggingParams(size_t log_level, size_t log_size, size_t log_
 * @}
 */
 #ifdef __cplusplus
-} /* extern "c" */
+}  /* extern "c" */
 #endif
 #ifdef __cplusplus
 #if defined(__clang__) && defined(__HIP__)
-template <typename T> static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSize(
-    int* gridSize, int* blockSize, T f, size_t dynSharedMemPerBlk = 0, int blockSizeLimit = 0) {
+template <typename T>
+static __host__ inline hipError_t hipOccupancyMaxPotentialBlockSize(int* gridSize, int* blockSize,
+                                                                    T f,
+                                                                    size_t dynSharedMemPerBlk = 0,
+                                                                    int blockSizeLimit = 0) {
   return hipOccupancyMaxPotentialBlockSize(gridSize, blockSize, reinterpret_cast<const void*>(f),
                                            dynSharedMemPerBlk, blockSizeLimit);
 }
-template <typename T> static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSizeWithFlags(
+
+template <typename T>
+static __host__ inline hipError_t hipOccupancyMaxPotentialBlockSizeWithFlags(
     int* gridSize, int* blockSize, T f, size_t dynSharedMemPerBlk = 0, int blockSizeLimit = 0,
     unsigned int flags = 0) {
   (void)flags;
@@ -11048,12 +11028,6 @@ template <typename T> hipError_t hipGetSymbolSize(size_t* size, const T& symbol)
  *
  * @see hipMemcpyToSymbol
  */
-template <typename T>
-hipError_t hipMemcpyToSymbol(const T& symbol, const void* src, size_t sizeBytes,
-                             size_t offset __dparm(0),
-                             hipMemcpyKind kind __dparm(hipMemcpyHostToDevice)) {
-  return ::hipMemcpyToSymbol((const void*)&symbol, src, sizeBytes, offset, kind);
-}
 /**
  * @ingroup Memory
  * @brief Copies data to the given symbol on the device asynchronously on the stream.
@@ -11062,11 +11036,6 @@ hipError_t hipMemcpyToSymbol(const T& symbol, const void* src, size_t sizeBytes,
  *
  * @see hipMemcpyToSymbolAsync
  */
-template <typename T>
-hipError_t hipMemcpyToSymbolAsync(const T& symbol, const void* src, size_t sizeBytes, size_t offset,
-                                  hipMemcpyKind kind, hipStream_t stream __dparm(0)) {
-  return ::hipMemcpyToSymbolAsync((const void*)&symbol, src, sizeBytes, offset, kind, stream);
-}
 /**
  * @brief Copies data from the given symbol on the device.
  * @ingroup Memory
@@ -11074,12 +11043,6 @@ hipError_t hipMemcpyToSymbolAsync(const T& symbol, const void* src, size_t sizeB
  *
  * @see hipMemcpyFromSymbol
  */
-template <typename T>
-hipError_t hipMemcpyFromSymbol(void* dst, const T& symbol, size_t sizeBytes,
-                               size_t offset __dparm(0),
-                               hipMemcpyKind kind __dparm(hipMemcpyDeviceToHost)) {
-  return ::hipMemcpyFromSymbol(dst, (const void*)&symbol, sizeBytes, offset, kind);
-}
 /**
  * @brief Copies data from the given symbol on the device asynchronously on the stream.
  * @ingroup Memory
@@ -11087,9 +11050,26 @@ hipError_t hipMemcpyFromSymbol(void* dst, const T& symbol, size_t sizeBytes,
  *
  * @see hipMemcpyFromSymbolAsync
  */
-template <typename T>
-hipError_t hipMemcpyFromSymbolAsync(void* dst, const T& symbol, size_t sizeBytes, size_t offset,
-                                    hipMemcpyKind kind, hipStream_t stream __dparm(0)) {
+template <typename T> hipError_t hipMemcpyToSymbol(const T& symbol, const void* src,
+                                                   size_t sizeBytes, size_t offset = 0,
+                                                   hipMemcpyKind kind = hipMemcpyHostToDevice) {
+  return ::hipMemcpyToSymbol((const void*)&symbol, src, sizeBytes, offset, kind);
+}
+template <typename T> hipError_t hipMemcpyToSymbolAsync(const T& symbol, const void* src,
+                                                        size_t sizeBytes, size_t offset,
+                                                        hipMemcpyKind kind,
+                                                        hipStream_t stream = 0) {
+  return ::hipMemcpyToSymbolAsync((const void*)&symbol, src, sizeBytes, offset, kind, stream);
+}
+template <typename T> hipError_t hipMemcpyFromSymbol(void* dst, const T& symbol, size_t sizeBytes,
+                                                     size_t offset = 0,
+                                                     hipMemcpyKind kind = hipMemcpyDeviceToHost) {
+  return ::hipMemcpyFromSymbol(dst, (const void*)&symbol, sizeBytes, offset, kind);
+}
+template <typename T> hipError_t hipMemcpyFromSymbolAsync(void* dst, const T& symbol,
+                                                          size_t sizeBytes, size_t offset,
+                                                          hipMemcpyKind kind,
+                                                          hipStream_t stream = 0) {
   return ::hipMemcpyFromSymbolAsync(dst, (const void*)&symbol, sizeBytes, offset, kind, stream);
 }
 
@@ -11123,8 +11103,11 @@ inline hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessor(int* numBlocks, T
  * @returns #hipSuccess, #hipErrorInvalidValue
  *
  */
-template <class T> inline hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(
-    int* numBlocks, T f, int blockSize, size_t dynSharedMemPerBlk, unsigned int flags) {
+template <class T>
+inline hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int* numBlocks, T f,
+                                                                        int blockSize,
+                                                                        size_t dynSharedMemPerBlk,
+                                                                        unsigned int flags) {
   return hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(
       numBlocks, reinterpret_cast<const void*>(f), blockSize, dynSharedMemPerBlk, flags);
 }
@@ -11150,8 +11133,30 @@ template <class T> inline hipError_t hipOccupancyMaxActiveBlocksPerMultiprocesso
  * @return #hipSuccess, #hipErrorInvalidDevice, #hipErrorInvalidDeviceFunction,
  * #hipErrorInvalidValue, #hipErrorUnknown
  */
+
+/**
+ * @brief Returns grid and block size that achieves maximum potential occupancy for a device
+ * function
+ *
+ * @ingroup Occupancy
+ * Returns in \p *min_grid_size and \p *block_size a suggested grid /
+ * block size pair that achieves the best potential occupancy
+ * (i.e. the maximum number of active warps on the current device with the smallest number
+ * of blocks for a particular function).
+ *
+ * @param [out] min_grid_size minimum grid size needed to achieve the best potential occupancy
+ * @param [out] block_size    block size required for the best potential occupancy
+ * @param [in]  func          device function symbol
+ * @param [in]  block_size_to_dynamic_smem_size - a unary function/functor that takes block size,
+ * and returns the size, in bytes, of dynamic shared memory needed for a block
+ * @param [in]  block_size_limit the maximum block size \p func is designed to work with. 0 means no
+ * limit.
+ *
+ * @return #hipSuccess, #hipErrorInvalidDevice, #hipErrorInvalidDeviceFunction,
+ * #hipErrorInvalidValue, #hipErrorUnknown
+ */
 template <typename UnaryFunction, class T>
-static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSizeVariableSMemWithFlags(
+static __host__ inline hipError_t hipOccupancyMaxPotentialBlockSizeVariableSMemWithFlags(
     int* min_grid_size, int* block_size, T func, UnaryFunction block_size_to_dynamic_smem_size,
     int block_size_limit = 0, unsigned int flags = 0) {
   if (min_grid_size == nullptr || block_size == nullptr ||
@@ -11237,30 +11242,8 @@ static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSizeVariableSMemW
 
   return status;
 }
-
-/**
- * @brief Returns grid and block size that achieves maximum potential occupancy for a device
- * function
- *
- * @ingroup Occupancy
- * Returns in \p *min_grid_size and \p *block_size a suggested grid /
- * block size pair that achieves the best potential occupancy
- * (i.e. the maximum number of active warps on the current device with the smallest number
- * of blocks for a particular function).
- *
- * @param [out] min_grid_size minimum grid size needed to achieve the best potential occupancy
- * @param [out] block_size    block size required for the best potential occupancy
- * @param [in]  func          device function symbol
- * @param [in]  block_size_to_dynamic_smem_size - a unary function/functor that takes block size,
- * and returns the size, in bytes, of dynamic shared memory needed for a block
- * @param [in]  block_size_limit the maximum block size \p func is designed to work with. 0 means no
- * limit.
- *
- * @return #hipSuccess, #hipErrorInvalidDevice, #hipErrorInvalidDeviceFunction,
- * #hipErrorInvalidValue, #hipErrorUnknown
- */
 template <typename UnaryFunction, class T>
-static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSizeVariableSMem(
+static __host__ inline hipError_t hipOccupancyMaxPotentialBlockSizeVariableSMem(
     int* min_grid_size, int* block_size, T func, UnaryFunction block_size_to_dynamic_smem_size,
     int block_size_limit = 0) {
   return hipOccupancyMaxPotentialBlockSizeVariableSMemWithFlags(
@@ -11281,10 +11264,10 @@ static hipError_t __host__ inline hipOccupancyMaxPotentialBlockSizeVariableSMem(
  *
  * @see hipOccupancyMaxPotentialBlockSize
  */
-template <typename F> inline hipError_t hipOccupancyMaxPotentialBlockSize(int* gridSize,
-                                                                          int* blockSize, F kernel,
-                                                                          size_t dynSharedMemPerBlk,
-                                                                          uint32_t blockSizeLimit) {
+template <typename F>
+inline hipError_t hipOccupancyMaxPotentialBlockSize(int* gridSize, int* blockSize, F kernel,
+                                                    size_t dynSharedMemPerBlk,
+                                                    uint32_t blockSizeLimit) {
   return hipOccupancyMaxPotentialBlockSize(gridSize, blockSize, (hipFunction_t)kernel,
                                            dynSharedMemPerBlk, blockSizeLimit);
 }
@@ -11307,8 +11290,8 @@ template <typename F> inline hipError_t hipOccupancyMaxPotentialBlockSize(int* g
 template <typename F>
 inline hipError_t hipOccupancyAvailableDynamicSMemPerBlock(size_t* dynamicSmemSize, F f,
                                                            int numBlocks, int blockSize) {
-    return hipOccupancyAvailableDynamicSMemPerBlock(dynamicSmemSize, reinterpret_cast<const void*>(f),
-                                                    numBlocks, blockSize);
+  return hipOccupancyAvailableDynamicSMemPerBlock(dynamicSmemSize, reinterpret_cast<const void*>(f),
+                                                  numBlocks, blockSize);
 }
 /**
  * @brief Launches a device function
@@ -11331,9 +11314,10 @@ inline hipError_t hipOccupancyAvailableDynamicSMemPerBlock(size_t* dynamicSmemSi
  * #hipErrorInvalidResourceHandle
  *
  */
-template <class T>
-inline hipError_t hipLaunchCooperativeKernel(T f, dim3 gridDim, dim3 blockDim, void** kernelParams,
-                                             unsigned int sharedMemBytes, hipStream_t stream) {
+template <class T> inline hipError_t hipLaunchCooperativeKernel(T f, dim3 gridDim, dim3 blockDim,
+                                                                void** kernelParams,
+                                                                unsigned int sharedMemBytes,
+                                                                hipStream_t stream) {
   return hipLaunchCooperativeKernel(reinterpret_cast<const void*>(f), gridDim, blockDim,
                                     kernelParams, sharedMemBytes, stream);
 }
@@ -11370,10 +11354,8 @@ inline hipError_t hipLaunchCooperativeKernelMultiDevice(hipLaunchParams* launchP
  *
  * @returns #hipSuccess, #hipErrorInvalidValue
  */
-template <class T>
-inline hipError_t hipExtLaunchMultiKernelMultiDevice(hipLaunchParams* launchParamsList,
-                                                     unsigned int numDevices,
-                                                     unsigned int flags = 0) {
+template <class T> inline hipError_t hipExtLaunchMultiKernelMultiDevice(
+    hipLaunchParams* launchParamsList, unsigned int numDevices, unsigned int flags = 0) {
   return hipExtLaunchMultiKernelMultiDevice(launchParamsList, numDevices, flags);
 }
 /**
@@ -11389,7 +11371,8 @@ inline hipError_t hipExtLaunchMultiKernelMultiDevice(hipLaunchParams* launchPara
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
 static inline hipError_t hipBindTexture(size_t* offset, const struct texture<T, dim, readMode>& tex,
                                         const void* devPtr, size_t size = UINT_MAX) {
   return hipBindTexture(offset, &tex, devPtr, &tex.channelDesc, size);
@@ -11408,10 +11391,11 @@ static inline hipError_t hipBindTexture(size_t* offset, const struct texture<T, 
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
-static inline hipError_t
-    hipBindTexture(size_t* offset, const struct texture<T, dim, readMode>& tex, const void* devPtr,
-                   const struct hipChannelFormatDesc& desc, size_t size = UINT_MAX) {
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+static inline hipError_t hipBindTexture(size_t* offset, const struct texture<T, dim, readMode>& tex,
+                                        const void* devPtr, const struct hipChannelFormatDesc& desc,
+                                        size_t size = UINT_MAX) {
   return hipBindTexture(offset, &tex, devPtr, &desc, size);
 }
 /**
@@ -11429,10 +11413,12 @@ static inline hipError_t
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
-static inline hipError_t
-    hipBindTexture2D(size_t* offset, const struct texture<T, dim, readMode>& tex,
-                     const void* devPtr, size_t width, size_t height, size_t pitch) {
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+static inline hipError_t hipBindTexture2D(size_t* offset,
+                                          const struct texture<T, dim, readMode>& tex,
+                                          const void* devPtr, size_t width, size_t height,
+                                          size_t pitch) {
   return hipBindTexture2D(offset, &tex, devPtr, &tex.channelDesc, width, height, pitch);
 }
 /**
@@ -11451,11 +11437,13 @@ static inline hipError_t
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
-static inline hipError_t
-    hipBindTexture2D(size_t* offset, const struct texture<T, dim, readMode>& tex,
-                     const void* devPtr, const struct hipChannelFormatDesc& desc, size_t width,
-                     size_t height, size_t pitch) {
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+static inline hipError_t hipBindTexture2D(size_t* offset,
+                                          const struct texture<T, dim, readMode>& tex,
+                                          const void* devPtr,
+                                          const struct hipChannelFormatDesc& desc, size_t width,
+                                          size_t height, size_t pitch) {
   return hipBindTexture2D(offset, &tex, devPtr, &desc, width, height, pitch);
 }
 /**
@@ -11469,9 +11457,10 @@ static inline hipError_t
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
-static inline hipError_t
-    hipBindTextureToArray(const struct texture<T, dim, readMode>& tex, hipArray_const_t array) {
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+static inline hipError_t hipBindTextureToArray(const struct texture<T, dim, readMode>& tex,
+                                               hipArray_const_t array) {
   struct hipChannelFormatDesc desc;
   hipError_t err = hipGetChannelDesc(&desc, array);
   return (err == hipSuccess) ? hipBindTextureToArray(&tex, array, &desc) : err;
@@ -11488,10 +11477,11 @@ static inline hipError_t
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
-static inline hipError_t
-    hipBindTextureToArray(const struct texture<T, dim, readMode>& tex, hipArray_const_t array,
-                          const struct hipChannelFormatDesc& desc) {
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+static inline hipError_t hipBindTextureToArray(const struct texture<T, dim, readMode>& tex,
+                                               hipArray_const_t array,
+                                               const struct hipChannelFormatDesc& desc) {
   return hipBindTextureToArray(&tex, array, &desc);
 }
 /**
@@ -11505,7 +11495,8 @@ static inline hipError_t
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
 static inline hipError_t hipBindTextureToMipmappedArray(const struct texture<T, dim, readMode>& tex,
                                                         hipMipmappedArray_const_t mipmappedArray) {
   struct hipChannelFormatDesc desc;
@@ -11529,7 +11520,8 @@ static inline hipError_t hipBindTextureToMipmappedArray(const struct texture<T, 
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
 static inline hipError_t hipBindTextureToMipmappedArray(const struct texture<T, dim, readMode>& tex,
                                                         hipMipmappedArray_const_t mipmappedArray,
                                                         const struct hipChannelFormatDesc& desc) {
@@ -11545,7 +11537,8 @@ static inline hipError_t hipBindTextureToMipmappedArray(const struct texture<T, 
  * @warning This API is deprecated.
  *
  */
-template <class T, int dim, enum hipTextureReadMode readMode> HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+template <class T, int dim, enum hipTextureReadMode readMode>
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
 static inline hipError_t hipUnbindTexture(const struct texture<T, dim, readMode>& tex) {
   return hipUnbindTexture(&tex);
 }
@@ -11601,8 +11594,8 @@ template <class T> static inline hipError_t hipMallocAsync(T** dev_ptr, size_t s
  *
  * @note  This API is implemented on Linux and is under development on Microsoft Windows.
  */
-template <class T>
-static inline hipError_t hipMallocAsync(T** dev_ptr, size_t size, hipStream_t stream) {
+template <class T> static inline hipError_t hipMallocAsync(T** dev_ptr, size_t size,
+                                                           hipStream_t stream) {
   return hipMallocAsync(reinterpret_cast<void**>(dev_ptr), size, stream);
 }
 /**
@@ -11646,20 +11639,17 @@ static inline __host__ hipError_t hipLaunchKernelEx(const hipLaunchConfig_t* con
  * @}
  */
 
-
 #endif  // __cplusplus
 
 #ifdef __GNUC__
 #pragma GCC visibility pop
 #endif
 
-
 #elif !defined(__HIP_PLATFORM_AMD__) && defined(__HIP_PLATFORM_NVIDIA__)
 #include "hip/nvidia_detail/nvidia_hip_runtime_api.h"
 #else
 #error ("Must define exactly one of __HIP_PLATFORM_AMD__ or __HIP_PLATFORM_NVIDIA__");
 #endif
-
 
 /**
  * @brief: C++ wrapper for hipMalloc
@@ -11672,7 +11662,8 @@ static inline __host__ hipError_t hipLaunchKernelEx(const hipLaunchConfig_t* con
  *
  * @see hipMalloc
  */
-#if defined(__cplusplus) && !defined(__HIP_DISABLE_CPP_FUNCTIONS__)
+#ifdef __cplusplus
+#if !defined(__HIP_DISABLE_CPP_FUNCTIONS__)
 template <class T> static inline hipError_t hipMalloc(T** devPtr, size_t size) {
   return hipMalloc((void**)devPtr, size);
 }
@@ -11687,8 +11678,8 @@ template <class T> static inline hipError_t hipMalloc(T** devPtr, size_t size) {
  *
  * @see hipMallocPitch
  */
-template <class T>
-static inline hipError_t hipMallocPitch(T** devPtr, size_t* pitch, size_t width, size_t height) {
+template <class T> static inline hipError_t hipMallocPitch(T** devPtr, size_t* pitch, size_t width,
+                                                           size_t height) {
   return hipMallocPitch((void**)devPtr, pitch, width, height);
 }
 /**
@@ -11703,9 +11694,8 @@ static inline hipError_t hipMallocPitch(T** devPtr, size_t* pitch, size_t width,
  *
  * @see hipHostMalloc
  */
-template <class T>
-static inline hipError_t hipHostMalloc(T** ptr, size_t size,
-                                       unsigned int flags = hipHostMallocDefault) {
+template <class T> static inline hipError_t hipHostMalloc(
+    T** ptr, size_t size, unsigned int flags = hipHostMallocDefault) {
   return hipHostMalloc((void**)ptr, size, flags);
 }
 /**
@@ -11738,12 +11728,12 @@ template <class T> static inline hipError_t hipHostAlloc(T** ptr, size_t size,
  * @see hipMallocManaged
  *
  */
-template <class T>
-static inline hipError_t hipMallocManaged(T** devPtr, size_t size,
-                                          unsigned int flags = hipMemAttachGlobal) {
+template <class T> static inline hipError_t hipMallocManaged(
+    T** devPtr, size_t size, unsigned int flags = hipMemAttachGlobal) {
   return hipMallocManaged((void**)devPtr, size, flags);
 }
 
+#endif
 #endif
 #endif
 // doxygen end HIP API

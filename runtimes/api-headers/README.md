@@ -35,7 +35,10 @@ The row pitch alignment remains `size_t` and image support remains `bool`.
 
 `hip/hip_runtime_api.h` is a copy of the HIP runtime API header that is being
 prepared to become generated from the HIP API specification
-(`docs/rfcs/hip-api-spec.md`). Builds do not use it yet.
+(`docs/rfcs/hip-api-spec.md`). Its code is laid out like the generated header;
+it is equivalent to the source: the same declarations in the same order, the
+same comments, identical preprocessed code and macros. Builds do not use it
+yet.
 
 When mirroring AMDF, replace only the leading copyright and license notice
 with the AMD/MIT notice. Preserve every other byte, including comments.
