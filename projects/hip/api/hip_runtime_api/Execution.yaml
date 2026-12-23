@@ -1,0 +1,201 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Execution
+title: Execution Control
+doc: This section describes the execution control functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipFuncSetAttribute
+  params:
+    func:
+      type: const void*
+      dir: in
+      doc: Pointer of the function
+    attr:
+      type: hipFuncAttribute
+      dir: in
+      doc: Attribute to set
+    value:
+      type: int
+      dir: in
+      doc: Value to set
+  doc: Set attribute for a specific function
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidValue
+    details: |-
+      Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
+      ignored on those architectures.
+- function: hipKernelSetAttribute
+  params:
+    attrib:
+      type: hipFunction_attribute
+      dir: in
+      doc: Attribute to set
+    value:
+      type: int
+      dir: in
+      doc: Value to set
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel to set attribute for
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device kernel execute on
+  doc: Set attribute for a specific kernel
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorInvalidDevice
+    - hipErrorInvalidDeviceFunction
+    - hipErrorMissingConfiguration
+    note: AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on
+      those architectures.
+- function: hipKernelSetAttributeForDevice
+  params:
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel to set the attribute for
+    attr:
+      type: hipFuncAttribute
+      dir: in
+      doc: Attribute to set
+    value:
+      type: int
+      dir: in
+      doc: Value to set
+    device:
+      type: int
+      dir: in
+      doc: Device ordinal on which to set the attribute
+  doc: Set a device-wide attribute for a kernel on a specific device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidResourceHandle
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+    - hipErrorInvalidDeviceFunction
+    details: |-
+      Sets @p attr for @p kernel on @p device without requiring @p device to be
+      current. Supported attributes are #hipFuncAttributeMaxDynamicSharedMemorySize,
+      #hipFuncAttributePreferredSharedMemoryCarveout,
+      #hipFuncAttributeRequiredClusterWidth,
+      #hipFuncAttributeRequiredClusterHeight,
+      #hipFuncAttributeRequiredClusterDepth,
+      #hipFuncAttributeNonPortableClusterSizeAllowed, and
+      #hipFuncAttributeClusterSchedulingPolicyPreference.
+
+      Attributes set with #hipFuncSetAttribute override values set by this function
+      for the corresponding device, regardless of call order.
+    note: On AMD devices, non-portable cluster size and cluster scheduling policy are stored for readback
+      but may not affect dispatch.
+- function: hipKernelGetFunction
+  params:
+    pFunc:
+      type: hipFunction_t*
+      dir: out
+      doc: Pointer to function handle for the kernel
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: kernel to get handle for
+  doc: Function will be extracted for specific kernel
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotFound
+- function: hipKernelSetCacheConfig
+  params:
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: The kernel whose carveout will be specified
+    config:
+      type: hipFuncCache_t
+      dir: in
+      doc: The enumeration specifying the L1/shared memory split
+    device:
+      type: hipDevice_t
+      dir: in
+      doc: The device where change the carveout for the specific kernel
+  doc: Sets the preferred carveout setting for the specific kernel on a device
+  doxygen:
+    returns:
+    - hipErrorInvalidResourceHandle
+    - hipErrorInvalidDevice
+    - hipErrorInvalidDeviceFunction
+    - hipErrorMissingConfiguration
+    - hipErrorInvalidValue
+    details: |-
+      On devices that allow setting a L1/shared memory split, this function allows to specify a
+      preference:
+      - hipFuncCachePreferNone no preference for shared memory or L1 (default)
+      - hipFuncCachePreferShared prefer larger shared memory and smaller L1 cache
+      - hipFuncCachePreferL1 prefer larger L1 cache and smaller shared memory
+      - hipFuncCachePreferEqual prefer equal size L1 cache and shared memory
+      This is only a hint and the underlying driver might not honor the setting. Additionally,
+      a call to hipFuncSetCacheConfig(), referring to the same symbol and device, would override the
+      value passed here, regardless of the relative execution order between the calls.
+
+      hipKernelSetAttributeForDevice() can also be used to set a L1/shared memory split preference,
+      in a more fine grained fashion. All AMD devices that support setting the carveout support this
+      function too.
+
+      As not all Nvidia devices allow setting a fine grained (numeric percentage) carveout
+      value, when having a mixture of devices, where some support and others do not support numeric
+      carveouts, hipKernelSetCacheConfig could be use to establish a baseline.
+
+      The call does nothing on devices whose carveout is fixed.
+    see: hipKernelSetAttributeForDevice
+- function: hipFuncSetCacheConfig
+  params:
+    func:
+      type: const void*
+      dir: in
+      doc: Pointer of the function.
+    config:
+      type: hipFuncCache_t
+      dir: in
+      doc: Configuration to set.
+  doc: Set Cache configuration for a specific function
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    note: AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on
+      those architectures.
+- function: hipFuncSetSharedMemConfig
+  params:
+    func:
+      type: const void*
+      dir: in
+      doc: Pointer of the function
+    config:
+      type: hipSharedMemConfig
+      dir: in
+      doc: Configuration
+  doc: Set shared memory configuation for a specific function
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidValue
+    details: |-
+      Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
+      ignored on those architectures.

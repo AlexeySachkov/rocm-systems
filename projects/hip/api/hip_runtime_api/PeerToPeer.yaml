@@ -1,0 +1,144 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: PeerToPeer
+title: PeerToPeer Device Memory Access
+doc: This section describes the PeerToPeer device memory access functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipDeviceCanAccessPeer
+  params:
+    canAccessPeer:
+      type: int*
+      dir: out
+      doc: '- Returns the peer access capability (0 or 1)'
+    deviceId:
+      type: int
+      dir: in
+      doc: '- The device accessing the peer device memory.'
+    peerDeviceId:
+      type: int
+      dir: in
+      doc: '- Peer device where memory is physically located'
+  doc: Determines if a device can access a peer device's memory.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    details: |-
+      The value of @p canAccessPeer,
+
+      Returns "1" if the specified @p deviceId is capable of directly accessing memory physically
+      located on @p peerDeviceId,
+
+      Returns "0" if the specified @p deviceId is not capable of directly accessing memory physically
+      located on @p peerDeviceId.
+
+      Returns "0" if @p deviceId == @p peerDeviceId, both are valid devices,
+      however, a device is not a peer of itself.
+
+      Returns #hipErrorInvalidDevice if deviceId or peerDeviceId are not valid devices
+- function: hipDeviceEnablePeerAccess
+  params:
+    peerDeviceId:
+      type: int
+      dir: in
+      doc: '- Peer device to enable direct access to from the current device'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Reserved for future use, must be zero'
+  doc: Enables direct access to memory allocations on a peer device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    - code: hipErrorPeerAccessAlreadyEnabled
+      when: peer access is already enabled for this device
+    details: |-
+      When this API is successful, all memory allocations on peer device will be mapped into the
+      address space of the current device. In addition, any future memory allocation on the
+      peer device will remain accessible from the current device, until the access is disabled using
+      hipDeviceDisablePeerAccess or device is reset using hipDeviceReset.
+- function: hipDeviceDisablePeerAccess
+  params:
+    peerDeviceId:
+      type: int
+      dir: in
+      doc: Peer device to disable direct access to
+  doc: Disables direct access to memory allocations on a peer device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorPeerAccessNotEnabled
+    details: |-
+      If direct access to memory allocations on peer device has not been enabled yet from the current
+      device, it returns #hipErrorPeerAccessNotEnabled.
+- function: hipMemcpyPeer
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: '- Destination device pointer'
+    dstDeviceId:
+      type: int
+      dir: in
+      doc: '- Destination device'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Source device pointer'
+    srcDeviceId:
+      type: int
+      dir: in
+      doc: '- Source device'
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: '- Size of memory copy in bytes'
+  doc: Copies memory between two devices.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+- function: hipMemcpyPeerAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: '- Destination device pointer'
+    dstDeviceId:
+      type: int
+      dir: in
+      doc: '- Destination device'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Source device pointer'
+    srcDevice:
+      type: int
+      dir: in
+      doc: '- Source device'
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: '- Size of memory copy in bytes'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream identifier'
+  doc: Copies memory between two devices asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice

@@ -1,0 +1,2137 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: GlobalDefs
+items:
+# Opaque handles to objects of the HIP runtime.
+- typedef: hipCtx_t
+  type: struct ihipCtx_t*
+- typedef: hipExecutionCtx_t
+  type: struct ihipExecutionCtx_t*
+- typedef: hipDevResourceDesc_t
+  type: struct ihipDevResourceDesc_t*
+- typedef: hipStream_t
+  type: struct ihipStream_t*
+- typedef: hipModule_t
+  type: struct ihipModule_t*
+- typedef: hipFunction_t
+  type: struct ihipModuleSymbol_t*
+- typedef: hipLinkState_t
+  type: struct ihipLinkState_t*
+- typedef: hipLibrary_t
+  type: struct ihipLibrary_t*
+- typedef: hipKernel_t
+  type: struct ihipKernel_t*
+- typedef: hipMemPool_t
+  type: struct ihipMemPoolHandle_t*
+  doc: HIP memory pool
+- typedef: hipEvent_t
+  type: struct ihipEvent_t*
+- typedef: hipExternalMemory_t
+  type: void*
+- typedef: hipExternalSemaphore_t
+  type: void*
+- typedef: hipGraphicsResource
+  type: struct _hipGraphicsResource
+- typedef: hipGraphicsResource_t
+  type: hipGraphicsResource*
+- typedef: hipGraph_t
+  type: struct ihipGraph*
+  doc: An opaque value that represents a hip graph
+- typedef: hipGraphNode_t
+  type: struct hipGraphNode*
+  doc: An opaque value that represents a hip graph node
+- typedef: hipGraphExec_t
+  type: struct hipGraphExec*
+  doc: An opaque value that represents a hip graph Exec
+- typedef: hipUserObject_t
+  type: struct hipUserObject*
+  doc: An opaque value that represents a user obj
+- typedef: hipMemGenericAllocationHandle_t
+  type: struct ihipMemGenericAllocationHandle*
+  doc: Generic handle for memory allocation
+- define: HIP_LAUNCH_PARAM_BUFFER_POINTER
+  value: ((void*)0x01)
+- define: HIP_LAUNCH_PARAM_BUFFER_SIZE
+  value: ((void*)0x02)
+- define: HIP_LAUNCH_PARAM_END
+  value: ((void*)0x03)
+# Structure definitions:
+# API-visible structures
+- enum: hipDevResourceType
+  enumerators:
+    hipDevResourceTypeInvalid:
+      value: 0
+    hipDevResourceTypeSm:
+      value: 1
+    hipDevResourceTypeWorkqueueConfig:
+      value: 1000
+    hipDevResourceTypeWorkqueue:
+      value: 10000
+- enum: hipDevSmResourceGroup_flags
+  enumerators:
+    hipDevSmResourceGroupDefault:
+      value: 0
+    hipDevSmResourceGroupBackfill:
+      value: 0x1
+- enum: hipDevSmResourceSplitByCount_flags
+  enumerators:
+    hipDevSmResourceSplitIgnoreSmCoscheduling:
+      value: 0x1
+    hipDevSmResourceSplitMaxPotentialClusterSize:
+      value: 0x2
+- enum: hipDevWorkqueueConfigScope
+  enumerators:
+    hipDevWorkqueueConfigScopeDeviceCtx:
+      value: 0
+    hipDevWorkqueueConfigScopeGreenCtxBalanced:
+      value: 1
+- define: HIP_RESOURCE_ABI_BYTES
+  value: 40
+- struct: hipDevSmResource
+  fields:
+    smCount:
+      type: unsigned int
+    minSmPartitionSize:
+      type: unsigned int
+    smCoscheduledAlignment:
+      type: unsigned int
+    flags:
+      type: unsigned int
+- struct: hipDevWorkqueueConfigResource
+  fields:
+    device:
+      type: int
+    wqConcurrencyLimit:
+      type: unsigned int
+    sharingScope:
+      type: hipDevWorkqueueConfigScope
+- struct: hipDevWorkqueueResource
+  fields:
+    reserved:
+      type: unsigned char[HIP_RESOURCE_ABI_BYTES]
+- struct: hipDevResource_st
+  public_name: hipDevResource
+  fields:
+    type:
+      type: hipDevResourceType
+    _internal_padding:
+      type: unsigned char[92]
+    union:
+      sm:
+        type: hipDevSmResource
+      wqConfig:
+        type: hipDevWorkqueueConfigResource
+      wq:
+        type: hipDevWorkqueueResource
+      _oversize:
+        type: unsigned char[HIP_RESOURCE_ABI_BYTES]
+    nextResource:
+      type: struct hipDevResource_st*
+- struct: hipDevSmResourceGroupParams_st
+  public_name: hipDevSmResourceGroupParams
+  fields:
+    smCount:
+      type: unsigned int
+    coscheduledSmCount:
+      type: unsigned int
+    preferredCoscheduledSmCount:
+      type: unsigned int
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[12]
+# Note many APIs also use integer deviceIds as an alternative to the device pointer:
+- typedef: hipDevice_t
+  type: int
+- enum: hipDeviceP2PAttr
+  enumerators:
+    hipDevP2PAttrPerformanceRank:
+      value: 0
+    hipDevP2PAttrAccessSupported:
+    hipDevP2PAttrNativeAtomicSupported:
+    hipDevP2PAttrHipArrayAccessSupported:
+- enum: hipDriverEntryPointQueryResult
+  enumerators:
+    hipDriverEntryPointSuccess:
+      value: 0
+    hipDriverEntryPointSymbolNotFound:
+      value: 1
+    hipDriverEntryPointVersionNotSufficent:
+      value: 2
+- define: hipIpcMemLazyEnablePeerAccess
+  value: 0x01
+- define: HIP_IPC_HANDLE_SIZE
+  value: 64
+- struct: hipIpcMemHandle_st
+  public_name: hipIpcMemHandle_t
+  fields:
+    reserved:
+      type: char[HIP_IPC_HANDLE_SIZE]
+- struct: hipIpcEventHandle_st
+  public_name: hipIpcEventHandle_t
+  fields:
+    reserved:
+      type: char[HIP_IPC_HANDLE_SIZE]
+- struct: hipMemFabricHandle_st
+  public_name: hipMemFabricHandle_t
+  fields:
+    data:
+      type: unsigned char[HIP_IPC_HANDLE_SIZE]
+- struct: hipFuncAttributes
+  fields:
+    binaryVersion:
+      type: int
+    cacheModeCA:
+      type: int
+    constSizeBytes:
+      type: size_t
+    localSizeBytes:
+      type: size_t
+    maxDynamicSharedSizeBytes:
+      type: int
+    maxThreadsPerBlock:
+      type: int
+    numRegs:
+      type: int
+    preferredShmemCarveout:
+      type: int
+    ptxVersion:
+      type: int
+    sharedSizeBytes:
+      type: size_t
+- enum: hipLimit_t
+  c_typedef: false
+  doxygen:
+    note: In HIP device limit-related APIs, any input limit value other than those defined in the enum
+      is treated as "UnsupportedLimit" by default.
+  enumerators:
+    hipLimitStackSize:
+      value: 0x0
+      doc: Limit of stack size in bytes on the current device, per thread. The size is in units of 256
+        dwords, up to the limit of (128K - 16)
+    hipLimitPrintfFifoSize:
+      value: 0x01
+      doc: Size limit in bytes of fifo used by printf call on the device. Currently not supported
+    hipLimitMallocHeapSize:
+      value: 0x02
+      doc: Limit of heap size in bytes on the current device, should be less than the global memory size
+        on the device
+    hipLimitPersistingL2CacheSize:
+      value: 0x03
+      doc: Requested persisting L2 cache size in bytes for the current device. This size can be set to
+        a value up to persistingL2CacheMaxSize reported in hipDeviceProp_t.
+    hipExtLimitScratchMin:
+      value: 0x1000
+      doc: Minimum allowed value in bytes for scratch limit on this device. Valid only on Rocm device.
+        This is read only.
+    hipExtLimitScratchMax:
+      value: 0x1001
+      doc: Maximum allowed value in bytes for scratch limit on this device. Valid only on Rocm device.
+        This is read only.
+    hipExtLimitScratchCurrent:
+      value: 0x1002
+      doc: Current scratch limit threshold in bytes on this device. Must be between hipExtLimitScratchMin
+        and hipExtLimitScratchMaxValid values. Valid only on Rocm device. This can be modified.
+    hipLimitRange:
+      doc: Supported limit range
+# Flags that can be used with hipStreamCreateWithFlags.
+- define: hipStreamDefault
+  value: 0x00
+  doc: Default stream creation flags. These are used with hipStreamCreate().
+- define: hipStreamNonBlocking
+  value: 0x01
+  doc: Stream does not implicitly synchronize with null stream.
+# Flags that can be used with hipEventCreateWithFlags.
+- define: hipEventDefault
+  value: 0x0
+  doc: Default flags.
+- define: hipEventBlockingSync
+  value: 0x1
+  doc: Waiting will yield CPU. Power-friendly and usage-friendly but may increase latency.
+- define: hipEventDisableTiming
+  value: 0x2
+  doc: Disable event's capability to record timing information. May improve performance.
+- define: hipEventInterprocess
+  value: 0x4
+  doc: Event can support IPC. hipEventDisableTiming also must be set.
+# Flags that can be used with hipEventRecordWithFlags.
+- define: hipEventRecordDefault
+  value: 0x00
+  doc: Default flag.
+- define: hipEventRecordExternal
+  value: 0x01
+  doc: Event is captured in the graph as an external event node when performing stream capture.
+# Flags that can be used with hipStreamWaitEvent.
+- define: hipEventWaitDefault
+  value: 0x00
+  doc: Default flag.
+- define: hipEventWaitExternal
+  value: 0x01
+  doc: Wait is captured in the graph as an external event node when performing stream capture.
+- define: hipEventDisableSystemFence
+  value: 0x20000000
+  doc: Disable performing a system scope sequentially consistent memory fence when the event transitions
+    from recording to recorded. This can be used for events that are only being used to measure timing,
+    and do not require the event inspection operations (see ::hipEventSynchronize, ::hipEventQuery, and
+    ::hipEventElapsedTime) to synchronize-with the work on which the recorded event (see ::hipEventRecord)
+    is waiting. On some AMD GPU devices this can improve the accuracy of timing measurements by avoiding
+    the cost of cache writeback and invalidation, and the performance impact of those actions on the execution
+    of following work.
+- define: hipEventReleaseToDevice
+  value: 0x40000000
+  doc: Use a device-scope release when recording this event. This flag is useful to obtain more precise
+    timings of commands between events. The flag is a no-op on CUDA platforms.
+- define: hipEventReleaseToSystem
+  value: 0x80000000
+  doc: Use a system-scope release when recording this event. This flag is useful to make non-coherent
+    host memory visible to the host. The flag is a no-op on CUDA platforms.
+# Flags that can be used with hipGetDriverEntryPoint.
+- define: hipEnableDefault
+  value: 0x0
+  doc: |-
+    Default flag. Equivalent to hipEnablePerThreadDefaultStream if compiled with
+     -fgpu-default-stream=per-thread flag or HIP_API_PER_THREAD_DEFAULT_STREAM macro is
+    defined.
+- define: hipEnableLegacyStream
+  value: 0x1
+  doc: Search for all symbols except the corresponding per-thread versions.
+- define: hipEnablePerThreadDefaultStream
+  value: 0x2
+  doc: Search for all symbols including the per-thread versions. If a per-thread version cannot be found,
+    returns the legacy version.
+# Flags that can be used with hipHostMalloc/hipHostAlloc.
+- define: hipHostAllocDefault
+  value: 0x0
+  doc: Default pinned memory allocation on the host.
+- define: hipHostMallocDefault
+  value: 0x0
+  doc: Default pinned memory allocation on the host.
+  doxygen:
+    note: 'This is the same definition as #hipHostAllocPortable.'
+- define: hipHostAllocPortable
+  value: 0x1
+  doc: Memory is considered allocated by all contexts.
+- define: hipHostMallocPortable
+  value: 0x1
+  doc: Memory is considered allocated by all contexts.
+  doxygen:
+    note: 'This is the same definition as #hipHostAllocPortable.'
+- define: hipHostAllocMapped
+  value: 0x2
+  doc: 'Map the allocation into the address space for the current device. The device pointer can be obtained
+    with #hipHostGetDevicePointer.'
+- define: hipHostMallocMapped
+  value: 0x2
+  doc: 'Map the allocation into the address space for the current device. The device pointer can be obtained
+    with #hipHostGetDevicePointer.'
+  doxygen:
+    note: 'This is the same #hipHostMallocMapped.'
+- define: hipHostAllocWriteCombined
+  value: 0x4
+  doc: Allocates the memory as write-combined. On some system configurations, write-combined allocation
+    may be transferred faster across the PCI Express bus, however, could have low read efficiency by most
+    CPUs. It's a good option for data transfer from host to device via mapped pinned memory.
+  doxygen:
+    note: This flag is only for CUDA source compatibility but not functional within HIP runtime, because
+      the allocation path is currently not supported on the AMD platform.
+- define: hipHostMallocWriteCombined
+  value: 0x4
+  doc: Allocates the memory as write-combined. On some system configurations, write-combined allocation
+    may be transferred faster across the PCI Express bus, however, could have low read efficiency by most
+    CPUs. It's a good option for data transfer from host to device via mapped pinned memory.
+  doxygen:
+    note: 'This flag is the same definition as #hipHostAllocWriteCombined which is equivalent to cudaHostAllocWriteCombined.
+      It is only for CUDA source compatibility but not functional within HIP runtime, because the allocation
+      path is currently not supported on the AMD platform.'
+- define: hipHostMallocUncached
+  value: 0x10000000
+  doc: Host memory will be forcedly allocated on extended fine grained system memory pool which is with
+    MTYPE_UC.
+  doxygen:
+    note: This allocation flag is applicable on AMD devices, except for Navi4X, in Linux only.
+- define: hipHostAllocUncached
+  value: hipHostMallocUncached
+  doc: 'Alias of #hipHostMallocUncached.'
+- define: hipHostMallocNumaUser
+  value: 0x20000000
+  doc: Host memory allocation will follow numa policy set by user.
+  doxygen:
+    note: This numa allocation flag is applicable on Linux, under development on Windows.
+- define: hipHostMallocCoherent
+  value: 0x40000000
+  doc: Allocate coherent memory. Overrides HIP_HOST_COHERENT for specific allocation.
+- define: hipHostMallocNonCoherent
+  value: 0x80000000
+  doc: Allocate non-coherent memory. Overrides HIP_HOST_COHERENT for specific allocation.
+- define: hipMemAttachGlobal
+  value: 0x01
+  doc: Memory can be accessed by any stream on any device
+- define: hipMemAttachHost
+  value: 0x02
+  doc: Memory cannot be accessed by any stream on any device.
+- define: hipMemAttachSingle
+  value: 0x04
+  doc: Memory can only be accessed by a single stream on the associated device.
+- define: hipDeviceMallocDefault
+  value: 0x0
+  doc: Default device memory allocation flag.
+- define: hipDeviceMallocFinegrained
+  value: 0x1
+  doc: Memory is allocated in fine grained region of device.
+- define: hipMallocSignalMemory
+  value: 0x2
+  doc: Memory represents a HSA signal.
+- define: hipDeviceMallocUncached
+  value: 0x3
+  doc: Memory allocated will be uncached.
+- define: hipDeviceMallocContiguous
+  value: 0x4
+  doc: Memory allocated will be contiguous.
+# Flags that can be used with hipHostRegister.
+- define: hipHostRegisterDefault
+  value: 0x0
+  doc: Memory is Mapped and Portable.
+- define: hipHostRegisterPortable
+  value: 0x1
+  doc: Memory is considered registered by all contexts.
+- define: hipHostRegisterMapped
+  value: 0x2
+  doc: 'Map the allocation into the address space for the current device. The device pointer can be obtained
+    with #hipHostGetDevicePointer.'
+- define: hipHostRegisterIoMemory
+  value: 0x4
+  doc: The passed memory pointer is treated as pointing to some memory-mapped I/O space, e.g. belonging
+    to a third-party PCIe device, and it will be marked as non cache-coherent and contiguous.
+- define: hipHostRegisterReadOnly
+  value: 0x08
+  doc: This flag is ignored On AMD devices.
+- define: hipExtHostRegisterCoarseGrained
+  value: 0x8
+  doc: Coarse Grained host memory lock.
+- define: hipExtHostRegisterUncached
+  value: 0x80000000
+  doc: Map host memory onto extended fine grained access host memory pool when enabled. It is applicable
+    on AMD devices, except for Navi4X, in Linux only.
+- define: hipDeviceScheduleAuto
+  value: 0x0
+  doc: Automatically select between Spin and Yield.
+- define: hipDeviceScheduleSpin
+  value: 0x1
+  doc: Dedicate a CPU core to spin-wait. Provides lowest latency, but burns a CPU core and may consume
+    more power.
+- define: hipDeviceScheduleYield
+  value: 0x2
+  doc: Yield the CPU to the operating system when waiting. May increase latency, but lowers power and
+    is friendlier to other threads in the system.
+- define: hipDeviceScheduleBlockingSync
+  value: 0x4
+  doc: Use blocking synchronization when waiting on the device.
+- define: hipDeviceScheduleMask
+  value: 0x7
+- define: hipDeviceMapHost
+  value: 0x8
+  doc: Support mapping host memory into the device address space.
+- define: hipDeviceLmemResizeToMax
+  value: 0x10
+  doc: Resize the per-thread local memory to the maximum size.
+- define: hipInitDeviceFlagsAreValid
+  value: 0x1
+  doc: Indicates that the deviceFlags passed to hipInitDevice() are valid and should be applied.
+- define: hipArrayDefault
+  value: 0x00
+  doc: Default HIP array allocation flag.
+- define: hipArrayLayered
+  value: 0x01
+- define: hipArraySurfaceLoadStore
+  value: 0x02
+- define: hipArrayCubemap
+  value: 0x04
+- define: hipArrayTextureGather
+  value: 0x08
+- define: hipOccupancyDefault
+  value: 0x00
+- define: hipOccupancyDisableCachingOverride
+  value: 0x01
+- define: hipCooperativeLaunchMultiDeviceNoPreSync
+  value: 0x01
+- define: hipCooperativeLaunchMultiDeviceNoPostSync
+  value: 0x02
+- define: hipCpuDeviceId
+  value: ((int)-1)
+- define: hipInvalidDeviceId
+  value: ((int)-2)
+  doc: Sentinel value representing an invalid device ordinal.
+# Flags that can be used with hipExtLaunch Set of APIs.
+- define: hipExtAnyOrderLaunch
+  value: 0x01
+  doc: AnyOrderLaunch of kernels.
+# Flags to be used with hipStreamWaitValue32 and hipStreamWaitValue64.
+- define: hipStreamWaitValueGte
+  value: 0x0
+  doc: Wait until *ptr & mask >= value.
+- define: hipStreamWaitValueEq
+  value: 0x1
+  doc: Wait until *ptr & mask == value.
+- define: hipStreamWaitValueAnd
+  value: 0x2
+  doc: Wait until ((*ptr & mask) & value) != 0.
+- define: hipStreamWaitValueNor
+  value: 0x3
+  doc: Wait until ~((*ptr & mask) | (value & mask)) != 0.
+# Flags to be used with hipStreamWriteValue32 and hipStreamWriteValue64.
+- define: hipStreamWriteValueDefault
+  value: 0x0
+- define: hipExtStreamWriteValueIncrement
+  value: 0x1000
+- define: hipExtStreamWriteValueDecrement
+  value: 0x1001
+- enum: hipStreamBatchMemOpType
+  doc: Operations for hipStreamBatchMemOp
+  enumerators:
+    hipStreamMemOpWaitValue32:
+      value: 0x1
+    hipStreamMemOpWriteValue32:
+      value: 0x2
+    hipStreamMemOpWaitValue64:
+      value: 0x4
+    hipStreamMemOpWriteValue64:
+      value: 0x5
+    hipStreamMemOpBarrier:
+      value: 0x6
+      doc: Currently not supported
+    hipStreamMemOpFlushRemoteWrites:
+      value: 0x3
+      doc: Currently not supported
+- union: hipStreamBatchMemOpParams_union
+  public_name: hipStreamBatchMemOpParams
+  doc: Union representing batch memory operation parameters for HIP streams.
+  doxygen:
+    details: |-
+      hipStreamBatchMemOpParams is used to specify the parameters for batch memory
+      operations in a HIP stream. This union supports various operations including
+      waiting for a specific value, writing a value, and different flags for wait conditions.
+
+      The union includes fields for different types of operations defined in the
+      enum hipStreamBatchMemOpType:
+      - hipStreamMemOpWaitValue32:  Wait for a 32-bit value.
+      - hipStreamMemOpWriteValue32: Write a 32-bit value.
+      - hipStreamMemOpWaitValue64:  Wait for a 64-bit value.
+      - hipStreamMemOpWriteValue64: Write a 64-bit value.
+
+      Each operation type includes an address, the value to wait for or write, flags, and an
+      optional alias that is not relevant on AMD GPUs. Flags can be used to specify different
+      wait conditions such as equality, bitwise AND, greater than or equal, and bitwise NOR.
+
+      Example usage:
+      @code
+      hipStreamBatchMemOpParams myArray[2];
+      myArray[0].operation = hipStreamMemOpWaitValue32;
+      myArray[0].waitValue.address = waitAddr1;
+      myArray[0].waitValue.value = 0x1;
+      myArray[0].waitValue.flags = CU_STREAM_WAIT_VALUE_EQ;
+
+      myArray[1].operation = hipStreamMemOpWriteValue32;
+      myArray[1].writeValue.address = writeAddr1;
+      myArray[1].writeValue.value = 0x1;
+      myArray[1].writeValue.flags = 0x0;
+
+      result = hipStreamBatchMemOp(stream, 2, myArray, 0);
+      @endcode
+  fields:
+    operation:
+      type: hipStreamBatchMemOpType
+    waitValue:
+      struct: hipStreamMemOpWaitValueParams_t
+      fields:
+        operation:
+          type: hipStreamBatchMemOpType
+        address:
+          type: hipDeviceptr_t
+        union:
+          value:
+            type: uint32_t
+          value64:
+            type: uint64_t
+        flags:
+          type: unsigned int
+        alias:
+          type: hipDeviceptr_t
+          doc: Not valid for AMD backend. Initial value is unimportant
+    writeValue:
+      struct: hipStreamMemOpWriteValueParams_t
+      fields:
+        operation:
+          type: hipStreamBatchMemOpType
+        address:
+          type: hipDeviceptr_t
+        union:
+          value:
+            type: uint32_t
+          value64:
+            type: uint64_t
+        flags:
+          type: unsigned int
+        alias:
+          type: hipDeviceptr_t
+          doc: Not valid for AMD backend. Initial value is unimportant
+    flushRemoteWrites:
+      struct: hipStreamMemOpFlushRemoteWritesParams_t
+      fields:
+        operation:
+          type: hipStreamBatchMemOpType
+        flags:
+          type: unsigned int
+      doc: Currently not supported on AMD
+    memoryBarrier:
+      struct: hipStreamMemOpMemoryBarrierParams_t
+      fields:
+        operation:
+          type: hipStreamBatchMemOpType
+        flags:
+          type: unsigned int
+      doc: Currently not supported on AMD
+    pad:
+      type: uint64_t[6]
+- struct: hipBatchMemOpNodeParams
+  doc: Structure representing node parameters for batch memory operations in HIP graphs.
+  doxygen:
+    details: |-
+      hipBatchMemOpNodeParams is used to specify the parameters for batch memory
+      operations in HIP graphs. This struct includes the context to use for the operations, the
+      number of operations, and an array of hipStreamBatchMemOpParams that describe the operations.
+
+      The structure includes the following fields:
+      - ctx: The HIP context to use for the operations.
+      - count: The number of operations in the paramArray.
+      - paramArray: A pointer to an array of hipStreamBatchMemOpParams.
+      - flags: Flags to control the node.
+
+      Example usage:
+      @code
+      hipBatchMemOpNodeParams nodeParams;
+      nodeParams.ctx = context;
+      nodeParams.count = ARRAY_SIZE;
+      nodeParams.paramArray = myArray;
+      nodeParams.flags = 0;
+
+      Pass nodeParams to a HIP graph APIs hipGraphAddBatchMemOpNode, hipGraphBatchMemOpNodeGetParams,
+      hipGraphBatchMemOpNodeSetParams, hipGraphExecBatchMemOpNodeSetParams
+      @endcode
+  fields:
+    ctx:
+      type: hipCtx_t
+    count:
+      type: unsigned int
+    paramArray:
+      type: hipStreamBatchMemOpParams*
+    flags:
+      type: unsigned int
+# Stream per thread
+- define: hipStreamPerThread
+  value: ((hipStream_t)2)
+  doc: Implicit stream per application thread.
+- define: hipStreamLegacy
+  value: ((hipStream_t)1)
+# Indicates that the external memory object is a dedicated resource
+- define: hipExternalMemoryDedicated
+  value: 0x1
+- enum: hipMemoryAdvise
+  doc: HIP Memory Advise values
+  doxygen:
+    note: This memory advise enumeration is used on Linux, not Windows.
+  enumerators:
+    hipMemAdviseSetReadMostly:
+      value: 1
+      doc: Data will mostly be read and only occassionally be written to
+    hipMemAdviseUnsetReadMostly:
+      value: 2
+      doc: Undo the effect of hipMemAdviseSetReadMostly
+    hipMemAdviseSetPreferredLocation:
+      value: 3
+      doc: Set the preferred location for the data as the specified device
+    hipMemAdviseUnsetPreferredLocation:
+      value: 4
+      doc: Clear the preferred location for the data
+    hipMemAdviseSetAccessedBy:
+      value: 5
+      doc: Data will be accessed by the specified device so prevent page faults as much as possible
+    hipMemAdviseUnsetAccessedBy:
+      value: 6
+      doc: Let HIP to decide on the page faulting policy for the specified device
+    hipMemAdviseSetCoarseGrain:
+      value: 100
+      doc: The default memory model is fine-grain. That allows coherent operations between host and device,
+        while executing kernels. The coarse-grain can be used for data that only needs to be coherent
+        at dispatch boundaries for better performance
+    hipMemAdviseUnsetCoarseGrain:
+      value: 101
+      doc: Restores cache coherency policy back to fine-grain
+- enum: hipMemRangeCoherencyMode
+  doc: HIP Coherency Mode
+  enumerators:
+    hipMemRangeCoherencyModeFineGrain:
+      value: 0
+      doc: Updates to memory with this attribute can be done coherently from all devices
+    hipMemRangeCoherencyModeCoarseGrain:
+      value: 1
+      doc: Writes to memory with this attribute can be performed by a single device at a time
+    hipMemRangeCoherencyModeIndeterminate:
+      value: 2
+      doc: Memory region queried contains subregions with both hipMemRangeCoherencyModeFineGrain and hipMemRangeCoherencyModeCoarseGrain
+        attributes
+- enum: hipMemRangeAttribute
+  doc: HIP range attributes
+  enumerators:
+    hipMemRangeAttributeReadMostly:
+      value: 1
+      doc: Whether the range will mostly be read and only occassionally be written to
+    hipMemRangeAttributePreferredLocation:
+      value: 2
+      doc: The preferred location of the range
+    hipMemRangeAttributeAccessedBy:
+      value: 3
+      doc: Memory range has hipMemAdviseSetAccessedBy set for the specified device
+    hipMemRangeAttributeLastPrefetchLocation:
+      value: 4
+      doc: The last location to where the range was prefetched
+    hipMemRangeAttributeCoherencyMode:
+      value: 100
+      doc: Returns coherency mode @ref hipMemRangeCoherencyMode for the range
+- enum: hipMemPoolAttr
+  doc: HIP memory pool attributes
+  enumerators:
+    hipMemPoolReuseFollowEventDependencies:
+      value: 0x1
+      doc: (value type = int) Allow @p hipMemAllocAsync to use memory asynchronously freed in another
+        streams as long as a stream ordering dependency of the allocating stream on the free action exists.
+        hip events and null stream interactions can create the required stream ordered dependencies. (default
+        enabled)
+    hipMemPoolReuseAllowOpportunistic:
+      value: 0x2
+      doc: (value type = int) Allow reuse of already completed frees when there is no dependency between
+        the free and allocation. (default enabled)
+    hipMemPoolReuseAllowInternalDependencies:
+      value: 0x3
+      doc: (value type = int) Allow @p hipMemAllocAsync to insert new stream dependencies in order to
+        establish the stream ordering required to reuse a piece of memory released by cuFreeAsync (default
+        enabled).
+    hipMemPoolAttrReleaseThreshold:
+      value: 0x4
+      doc: (value type = uint64_t) Amount of reserved memory in bytes to hold onto before trying to release
+        memory back to the OS. When more than the release threshold bytes of memory are held by the memory
+        pool, the allocator will try to release memory back to the OS on the next call to stream, event
+        or context synchronize. (default 0)
+    hipMemPoolAttrReservedMemCurrent:
+      value: 0x5
+      doc: (value type = uint64_t) Amount of backing memory currently allocated for the mempool.
+    hipMemPoolAttrReservedMemHigh:
+      value: 0x6
+      doc: (value type = uint64_t) High watermark of backing memory allocated for the mempool since the
+        last time it was reset. High watermark can only be reset to zero.
+    hipMemPoolAttrUsedMemCurrent:
+      value: 0x7
+      doc: (value type = uint64_t) Amount of memory from the pool that is currently in use by the application.
+    hipMemPoolAttrUsedMemHigh:
+      value: 0x8
+      doc: (value type = uint64_t) High watermark of the amount of memory from the pool that was in use
+        by the application since the last time it was reset. High watermark can only be reset to zero.
+- enum: hipMemAccessFlags
+  doc: Specifies the memory protection flags for mapping
+  enumerators:
+    hipMemAccessFlagsProtNone:
+      value: 0
+      doc: Default, make the address range not accessible
+    hipMemAccessFlagsProtRead:
+      value: 1
+      doc: Set the address range read accessible
+    hipMemAccessFlagsProtReadWrite:
+      value: 3
+      doc: Set the address range read-write accessible
+- struct: hipMemAccessDesc
+  doc: Memory access descriptor structure is used to specify memory access permissions for a virtual memory
+    region in Virtual Memory Management API. This structure changes read, and write permissions for specific
+    memory regions.
+  fields:
+    location:
+      type: hipMemLocation
+      doc: Location on which the accessibility has to change
+    flags:
+      type: hipMemAccessFlags
+      doc: Accessibility flags to set
+- enum: hipMemAllocationType
+  doc: Defines the allocation types
+  enumerators:
+    hipMemAllocationTypeInvalid:
+      value: 0x0
+    hipMemAllocationTypePinned:
+      value: 0x1
+      doc: This allocation type is 'pinned', i.e. cannot migrate from its current location while the application
+        is actively using it
+    hipMemAllocationTypeManaged:
+      value: 0x2
+    hipMemAllocationTypeUncached:
+      value: 0x40000000
+      doc: Allocation is uncached memory.
+    hipMemAllocationTypeMax:
+      value: 0x7FFFFFFF
+- enum: hipMemAllocationHandleType
+  doc: Flags for specifying handle types for memory pool allocations
+  enumerators:
+    hipMemHandleTypeNone:
+      value: 0x0
+      doc: Does not allow any export mechanism
+    hipMemHandleTypePosixFileDescriptor:
+      value: 0x1
+      doc: Allows a file descriptor for exporting. Permitted only on POSIX systems
+    hipMemHandleTypeWin32:
+      value: 0x2
+      doc: Allows a Win32 NT handle for exporting. (HANDLE)
+    hipMemHandleTypeWin32Kmt:
+      value: 0x4
+      doc: Allows a Win32 KMT handle for exporting. (D3DKMT_HANDLE)
+    hipMemHandleTypeFabric:
+      value: 0x8
+      doc: Allows a fabric handle to be used for exporting.
+- struct: hipMemPoolProps
+  doc: Specifies the properties of allocations made from the pool.
+  fields:
+    allocType:
+      type: hipMemAllocationType
+      doc: Allocation type. Currently must be specified as @p hipMemAllocationTypePinned
+    handleTypes:
+      type: hipMemAllocationHandleType
+      doc: Handle types that will be supported by allocations from the pool
+    location:
+      type: hipMemLocation
+      doc: Location where allocations should reside
+    win32SecurityAttributes:
+      type: void*
+      doc: Windows-specific LPSECURITYATTRIBUTES required when @p hipMemHandleTypeWin32 is specified
+    maxSize:
+      type: size_t
+      doc: Maximum pool size. When set to 0, defaults to a system dependent value
+    reserved:
+      type: unsigned char[56]
+      doc: Reserved for future use, must be 0
+- struct: hipMemPoolPtrExportData
+  doc: Opaque data structure for exporting a pool allocation
+  fields:
+    reserved:
+      type: unsigned char[64]
+- enum: hipFuncAttribute
+  doxygen:
+    warning: On AMD devices and some Nvidia devices, these hints and controls are ignored.
+  enumerators:
+    hipFuncAttributeMaxDynamicSharedMemorySize:
+      value: 8
+      doc: The maximum number of bytes requested for dynamically allocated shared memory
+    hipFuncAttributePreferredSharedMemoryCarveout:
+      value: 9
+      doc: Sets the percentage of total shared memory allocated as the shared memory carveout
+    hipFuncAttributeClusterDimMustBeSet:
+      value: 10
+      doc: The kernel must launch with a valid cluster size specified.
+    hipFuncAttributeRequiredClusterWidth:
+      value: 11
+      doc: The required cluster width in blocks
+    hipFuncAttributeRequiredClusterHeight:
+      value: 12
+      doc: The required cluster height in blocks
+    hipFuncAttributeRequiredClusterDepth:
+      value: 13
+      doc: The required cluster depth in blocks
+    hipFuncAttributeNonPortableClusterSizeAllowed:
+      value: 14
+      doc: Is the function allowed to launch with non-portable cluster size.
+    hipFuncAttributeClusterSchedulingPolicyPreference:
+      value: 15
+      doc: The block scheduling policy of a function.
+    hipFuncAttributeMax:
+- enum: hipFuncCache_t
+  doxygen:
+    warning: On AMD devices and some Nvidia devices, these hints and controls are ignored.
+  enumerators:
+    hipFuncCachePreferNone:
+      doc: no preference for shared memory or L1 (default)
+    hipFuncCachePreferShared:
+      doc: prefer larger shared memory and smaller L1 cache
+    hipFuncCachePreferL1:
+      doc: prefer larger L1 cache and smaller shared memory
+    hipFuncCachePreferEqual:
+      doc: prefer equal size L1 cache and shared memory
+- enum: hipSharedMemConfig
+  doxygen:
+    warning: On AMD devices and some Nvidia devices, these hints and controls are ignored.
+  enumerators:
+    hipSharedMemBankSizeDefault:
+      doc: The compiler selects a device-specific value for the banking.
+    hipSharedMemBankSizeFourByte:
+      doc: Shared mem is banked at 4-bytes intervals and performs best when adjacent threads access data
+        4 bytes apart.
+    hipSharedMemBankSizeEightByte:
+      doc: Shared mem is banked at 8-byte intervals and performs best when adjacent threads access data
+        4 bytes apart.
+- struct: dim3
+  doc: Struct for data in 3D
+  fields:
+    x:
+      type: uint32_t
+      doc: x
+    y:
+      type: uint32_t
+      doc: y
+    z:
+      type: uint32_t
+      doc: z
+  constructor:
+    specifiers:
+    - constexpr
+    - __host__
+    - __device__
+    params:
+      _x:
+        type: uint32_t
+        default: 1
+      _y:
+        type: uint32_t
+        default: 1
+      _z:
+        type: uint32_t
+        default: 1
+    initializers: x(_x), y(_y), z(_z)
+- struct: hipLaunchParams_t
+  public_name: hipLaunchParams
+  fields:
+    func:
+      type: void*
+      doc: Device function symbol
+    gridDim:
+      type: dim3
+      doc: Grid dimensions
+    blockDim:
+      type: dim3
+      doc: Block dimensions
+    args:
+      type: void**
+      doc: Arguments
+    sharedMem:
+      type: size_t
+      doc: Shared memory
+    stream:
+      type: hipStream_t
+      doc: Stream identifier
+- struct: hipFunctionLaunchParams_t
+  public_name: hipFunctionLaunchParams
+  fields:
+    function:
+      type: hipFunction_t
+      doc: Kernel to launch
+    gridDimX:
+      type: unsigned int
+      doc: Width(X) of grid in blocks
+    gridDimY:
+      type: unsigned int
+      doc: Height(Y) of grid in blocks
+    gridDimZ:
+      type: unsigned int
+      doc: Depth(Z) of grid in blocks
+    blockDimX:
+      type: unsigned int
+      doc: X dimension of each thread block
+    blockDimY:
+      type: unsigned int
+      doc: Y dimension of each thread block
+    blockDimZ:
+      type: unsigned int
+      doc: Z dimension of each thread block
+    sharedMemBytes:
+      type: unsigned int
+      doc: Shared memory
+    hStream:
+      type: hipStream_t
+      doc: Stream identifier
+    kernelParams:
+      type: void**
+      doc: Kernel parameters
+- enum: hipExternalMemoryHandleType_enum
+  public_name: hipExternalMemoryHandleType
+  enumerators:
+    hipExternalMemoryHandleTypeOpaqueFd:
+      value: 1
+    hipExternalMemoryHandleTypeOpaqueWin32:
+      value: 2
+    hipExternalMemoryHandleTypeOpaqueWin32Kmt:
+      value: 3
+    hipExternalMemoryHandleTypeD3D12Heap:
+      value: 4
+    hipExternalMemoryHandleTypeD3D12Resource:
+      value: 5
+    hipExternalMemoryHandleTypeD3D11Resource:
+      value: 6
+    hipExternalMemoryHandleTypeD3D11ResourceKmt:
+      value: 7
+    hipExternalMemoryHandleTypeNvSciBuf:
+      value: 8
+- struct: hipExternalMemoryHandleDesc_st
+  public_name: hipExternalMemoryHandleDesc
+  fields:
+    type:
+      type: hipExternalMemoryHandleType
+    handle:
+      union:
+        fd:
+          type: int
+        win32:
+          struct:
+            handle:
+              type: void*
+            name:
+              type: const void*
+        nvSciBufObject:
+          type: const void*
+    size:
+      type: unsigned long long
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[16]
+- struct: hipExternalMemoryBufferDesc_st
+  public_name: hipExternalMemoryBufferDesc
+  fields:
+    offset:
+      type: unsigned long long
+    size:
+      type: unsigned long long
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[16]
+- struct: hipExternalMemoryMipmappedArrayDesc_st
+  public_name: hipExternalMemoryMipmappedArrayDesc
+  fields:
+    offset:
+      type: unsigned long long
+    formatDesc:
+      type: hipChannelFormatDesc
+    extent:
+      type: hipExtent
+    flags:
+      type: unsigned int
+    numLevels:
+      type: unsigned int
+- enum: hipExternalSemaphoreHandleType_enum
+  public_name: hipExternalSemaphoreHandleType
+  enumerators:
+    hipExternalSemaphoreHandleTypeOpaqueFd:
+      value: 1
+    hipExternalSemaphoreHandleTypeOpaqueWin32:
+      value: 2
+    hipExternalSemaphoreHandleTypeOpaqueWin32Kmt:
+      value: 3
+    hipExternalSemaphoreHandleTypeD3D12Fence:
+      value: 4
+    hipExternalSemaphoreHandleTypeD3D11Fence:
+      value: 5
+    hipExternalSemaphoreHandleTypeNvSciSync:
+      value: 6
+    hipExternalSemaphoreHandleTypeKeyedMutex:
+      value: 7
+    hipExternalSemaphoreHandleTypeKeyedMutexKmt:
+      value: 8
+    hipExternalSemaphoreHandleTypeTimelineSemaphoreFd:
+      value: 9
+    hipExternalSemaphoreHandleTypeTimelineSemaphoreWin32:
+      value: 10
+- struct: hipExternalSemaphoreHandleDesc_st
+  public_name: hipExternalSemaphoreHandleDesc
+  fields:
+    type:
+      type: hipExternalSemaphoreHandleType
+    handle:
+      union:
+        fd:
+          type: int
+        win32:
+          struct:
+            handle:
+              type: void*
+            name:
+              type: const void*
+        NvSciSyncObj:
+          type: const void*
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[16]
+- struct: hipExternalSemaphoreSignalParams_st
+  public_name: hipExternalSemaphoreSignalParams
+  fields:
+    params:
+      struct:
+        fence:
+          struct:
+            value:
+              type: unsigned long long
+        nvSciSync:
+          union:
+            fence:
+              type: void*
+            reserved:
+              type: unsigned long long
+        keyedMutex:
+          struct:
+            key:
+              type: unsigned long long
+        reserved:
+          type: unsigned int[12]
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[16]
+- struct: hipExternalSemaphoreWaitParams_st
+  public_name: hipExternalSemaphoreWaitParams
+  doc: External semaphore wait parameters, compatible with driver type
+  fields:
+    params:
+      struct:
+        fence:
+          struct:
+            value:
+              type: unsigned long long
+        nvSciSync:
+          union:
+            fence:
+              type: void*
+            reserved:
+              type: unsigned long long
+        keyedMutex:
+          struct:
+            key:
+              type: unsigned long long
+            timeoutMs:
+              type: unsigned int
+        reserved:
+          type: unsigned int[10]
+    flags:
+      type: unsigned int
+    reserved:
+      type: unsigned int[16]
+- function: __hipGetPCH
+  return_type: void
+  params:
+    pch:
+      type: const char**
+    size:
+      type: unsigned int*
+  doc: Internal use only. This API may change in the future Pre-Compiled header for online compilation
+- enum: hipGraphicsRegisterFlags
+  doc: HIP Access falgs for Interop resources.
+  enumerators:
+    hipGraphicsRegisterFlagsNone:
+      value: 0
+    hipGraphicsRegisterFlagsReadOnly:
+      value: 1
+      doc: HIP will not write to this registered resource, read only
+    hipGraphicsRegisterFlagsWriteDiscard:
+      value: 2
+      doc: HIP will only write and will not read from this registered resource, write only
+    hipGraphicsRegisterFlagsSurfaceLoadStore:
+      value: 4
+      doc: HIP will bind this resource to a surface, read and write
+    hipGraphicsRegisterFlagsTextureGather:
+      value: 8
+      doc: HIP will perform texture gather operations on this registered resource, read and write or read
+        only
+- enum: hipGraphNodeType
+  enumerators:
+    hipGraphNodeTypeKernel:
+      value: 0
+      doc: GPU kernel node
+    hipGraphNodeTypeMemcpy:
+      value: 1
+      doc: Memcpy node
+    hipGraphNodeTypeMemset:
+      value: 2
+      doc: Memset node
+    hipGraphNodeTypeHost:
+      value: 3
+      doc: Host (executable) node
+    hipGraphNodeTypeGraph:
+      value: 4
+      doc: Node which executes an embedded graph
+    hipGraphNodeTypeEmpty:
+      value: 5
+      doc: Empty (no-op) node
+    hipGraphNodeTypeWaitEvent:
+      value: 6
+      doc: External event wait node
+    hipGraphNodeTypeEventRecord:
+      value: 7
+      doc: External event record node
+    hipGraphNodeTypeExtSemaphoreSignal:
+      value: 8
+      doc: External Semaphore signal node
+    hipGraphNodeTypeExtSemaphoreWait:
+      value: 9
+      doc: External Semaphore wait node
+    hipGraphNodeTypeMemAlloc:
+      value: 10
+      doc: Memory alloc node
+    hipGraphNodeTypeMemFree:
+      value: 11
+      doc: Memory free node
+    hipGraphNodeTypeMemcpyFromSymbol:
+      value: 12
+      doc: MemcpyFromSymbol node
+    hipGraphNodeTypeMemcpyToSymbol:
+      value: 13
+      doc: MemcpyToSymbol node
+    hipGraphNodeTypeBatchMemOp:
+      value: 14
+      doc: BatchMemOp node
+    hipGraphNodeTypeMemcpyBatch:
+      value: 15
+      doc: Batch of 1D memcpy node; see hipMemcpyBatchAsync
+    hipGraphNodeTypeExtMemcpyBatch:
+      value: 1024
+      doc: Batch of 1D memcpy node; see hipExtMemcpyBatchAsync
+    hipGraphNodeTypeCount:
+- typedef: hipHostFn_t
+  type: void (*)(void* userData)
+- struct: hipHostNodeParams
+  fields:
+    fn:
+      type: hipHostFn_t
+    userData:
+      type: void*
+- struct: hipKernelNodeParams
+  fields:
+    blockDim:
+      type: dim3
+    extra:
+      type: void**
+    func:
+      type: void*
+    gridDim:
+      type: dim3
+    kernelParams:
+      type: void**
+    sharedMemBytes:
+      type: unsigned int
+- struct: hipMemsetParams
+  fields:
+    dst:
+      type: void*
+    elementSize:
+      type: unsigned int
+    height:
+      type: size_t
+    pitch:
+      type: size_t
+    value:
+      type: unsigned int
+    width:
+      type: size_t
+- struct: hipMemAllocNodeParams
+  fields:
+    poolProps:
+      type: hipMemPoolProps
+      doc: Pool properties, which contain where the location should reside
+    accessDescs:
+      type: const hipMemAccessDesc*
+      doc: The number of memory access descriptors.
+    accessDescCount:
+      type: size_t
+      doc: The number of access descriptors. Must not be bigger than the number of GPUs
+    bytesize:
+      type: size_t
+      doc: The size of the requested allocation in bytes
+    dptr:
+      type: void*
+      doc: Returned device address of the allocation
+- enum: hipAccessProperty
+  doc: Specifies performance hint with hipAccessPolicyWindow
+  enumerators:
+    hipAccessPropertyNormal:
+      value: 0
+      doc: Normal cache persistence.
+    hipAccessPropertyStreaming:
+      value: 1
+      doc: Streaming access is less likely to persist from cache
+    hipAccessPropertyPersisting:
+      value: 2
+      doc: Persisting access is more likely to persist in cache
+- struct: hipAccessPolicyWindow
+  doc: Specifies access policy for a window, a contiguous extent of memory beginning at base_ptr and ending
+    at base_ptr + num_bytes.
+  fields:
+    base_ptr:
+      type: void*
+      doc: Starting address of the access policy window
+    hitProp:
+      type: hipAccessProperty
+      doc: hipAccessProperty set for hit
+    hitRatio:
+      type: float
+      doc: hitRatio specifies percentage of lines assigned hitProp
+    missProp:
+      type: hipAccessProperty
+      doc: hipAccessProperty set for miss
+    num_bytes:
+      type: size_t
+      doc: Size in bytes of the window policy.
+- struct: hipLaunchMemSyncDomainMap
+  doc: Memory Synchronization Domain map
+  fields:
+    default_:
+      type: unsigned char
+      doc: The default domain ID to use for designated kernels
+    remote:
+      type: unsigned char
+      doc: The remote domain ID to use for designated kernels
+- enum: hipLaunchMemSyncDomain
+  doc: Memory Synchronization Domain
+  enumerators:
+    hipLaunchMemSyncDomainDefault:
+      value: 0
+      doc: Launch kernels in the default domain
+    hipLaunchMemSyncDomainRemote:
+      value: 1
+      doc: Launch kernels in the remote domain
+- enum: hipSynchronizationPolicy
+  doc: Stream Synchronization Policy. Can be set with hipStreamSetAttribute
+  enumerators:
+    hipSyncPolicyAuto:
+      value: 1
+      doc: Default Synchronization Policy. Host thread waits actively
+    hipSyncPolicySpin:
+      value: 2
+      doc: Host thread spins in tight loop waiting for completition
+    hipSyncPolicyYield:
+      value: 3
+      doc: Host spins but yields to other threads, reducing CPU usage
+    hipSyncPolicyBlockingSync:
+      value: 4
+      doc: Host thread blocks (sleeps) until the stream completes
+# Cluster scheduling policies passed to hipFuncSetAttribute
+- enum: hipClusterSchedulingPolicy
+  enumerators:
+    hipClusterSchedulingPolicyDefault:
+      value: 0
+      doc: the default scheduling policy
+    hipClusterSchedulingPolicySpread:
+      value: 1
+      doc: distribute blocks evenly across cluster's CUs
+    hipClusterSchedulingPolicyLoadBalancing:
+      value: 2
+      doc: Dynamically balance block assignment to optimize resource usage
+- enum: hipExtDynDataPrefetchTemporal
+  doc: Temporal locality hint for dynamic data prefetch.
+  enumerators:
+    hipExtDynDataPrefetchTemporalRegular:
+      value: 0
+      doc: Regular temporal locality
+    hipExtDynDataPrefetchTemporalHigh:
+      value: 1
+      doc: High temporal locality (prefer caching)
+- struct: hipExtDynDataPrefetchRegion
+  doc: Describes one 2D memory region to prefetch into L2 cache.
+  doxygen:
+    details: |-
+      @p address must be aligned to the device's L2 cache line size.
+      @p width is measured in bytes and must be a multiple of the cache line size.
+      @p height is the number of rows to prefetch.
+      @p stride is the byte stride between the start of consecutive rows.
+  fields:
+    address:
+      type: void*
+      doc: Base address (must be cache-line aligned)
+    stride:
+      type: size_t
+      doc: Stride between row starts in bytes
+    width:
+      type: size_t
+      doc: Width of each row in bytes (must be a multiple of cache line size)
+    height:
+      type: size_t
+      doc: Number of rows to prefetch
+- define: HIP_EXT_DYN_DATA_PREFETCH_MAX_REGIONS
+  value: 2
+  doc: Compile-time upper bound for the number of prefetch regions in @ref hipExtDynDataPrefetchConfig.
+    The actual device limit is queried at runtime via @ref hipDeviceAttributeMaxDynDataPrefetchRegions.
+- struct: hipExtDynDataPrefetchConfig
+  doc: Configuration for dynamic data prefetch.
+  doxygen:
+    details: |-
+      Pointed to by a launch attribute via @ref hipLaunchAttributeExtDynDataPrefetch.
+      @p numRegions must not exceed the device limit queried via
+      @ref hipDeviceAttributeMaxDynDataPrefetchRegions (use @ref hipDeviceGetAttribute).
+
+      Cooperative prefetch is always enabled internally; the user only controls
+      the temporal policy.
+  fields:
+    numRegions:
+      type: unsigned int
+      doc: Number of valid regions (1-max)
+    temporal:
+      type: hipExtDynDataPrefetchTemporal
+      doc: Cache retention policy for prefetched data
+    regions:
+      type: hipExtDynDataPrefetchRegion[HIP_EXT_DYN_DATA_PREFETCH_MAX_REGIONS]
+      doc: Prefetch regions
+- enum: hipLaunchAttributeID
+  doc: Launch Attribute ID
+  enumerators:
+    hipLaunchAttributeIgnore:
+      value: 0
+      doc: Ignored entry
+    hipLaunchAttributeAccessPolicyWindow:
+      value: 1
+      doc: Valid for Streams, graph nodes, launches
+    hipLaunchAttributeCooperative:
+      value: 2
+      doc: Valid for graph nodes, launches
+    hipLaunchAttributeSynchronizationPolicy:
+      value: 3
+      doc: Valid for streams
+    hipLaunchAttributeClusterDimension:
+      value: 4
+      doc: Valid for graph nodes, launches
+    hipLaunchAttributeClusterSchedulingPolicyPreference:
+      value: 5
+      doc: Valid for graph nodes, launches
+    hipLaunchAttributePriority:
+      value: 8
+      doc: Valid for graph node, streams, launches
+    hipLaunchAttributeMemSyncDomainMap:
+      value: 9
+      doc: Valid for streams, graph nodes, launches
+    hipLaunchAttributeMemSyncDomain:
+      value: 10
+      doc: Valid for streams, graph nodes, launches
+    hipLaunchAttributeExtDynDataPrefetch:
+      value: 1024
+      doc: Valid for launches. Prefetch data into L2 before kernel execution.
+    hipLaunchAttributeMax:
+- union: hipLaunchAttributeValue
+  doc: Launch Attribute Value
+  fields:
+    pad:
+      type: char[64]
+      doc: 64 byte padding
+    accessPolicyWindow:
+      type: hipAccessPolicyWindow
+      doc: Value of launch attribute ::hipLaunchAttributeAccessPolicyWindow.
+    cooperative:
+      type: int
+      doc: Value of launch attribute ::hipLaunchAttributeCooperative. Indicates whether the kernel is
+        cooperative.
+    priority:
+      type: int
+      doc: 'Value of launch attribute :: hipLaunchAttributePriority. Execution priority of kernel'
+    syncPolicy:
+      type: hipSynchronizationPolicy
+      doc: 'Value of launch attribute :: hipLaunchAttributeSynchronizationPolicy. Used to work queued
+        up in stream'
+    memSyncDomainMap:
+      type: hipLaunchMemSyncDomainMap
+      doc: Value of launch attribute hipLaunchAttributeMemSyncDomainMap
+    memSyncDomain:
+      type: hipLaunchMemSyncDomain
+      doc: Value of launch attribute hipLaunchAttributeMemSyncDomain
+    clusterDim:
+      struct:
+        x:
+          type: unsigned int
+        y:
+          type: unsigned int
+        z:
+          type: unsigned int
+      doc: |-
+        @brief Specifies the desired cluster dimensions for a kernel launch.
+
+        This opaque type is used as the value for the launch attribute
+        ::hipLaunchAttributeClusterDimension. It defines the dimensions of the
+        compute cluster in terms of blocks, where each field must evenly divide
+        the corresponding grid dimension:
+
+         - \p x: Number of blocks along the X-axis.
+         - \p y: Number of blocks along the Y-axis.
+         - \p z: Number of blocks along the Z-axis.
+    clusterSchedulingPolicyPreference:
+      type: hipClusterSchedulingPolicy
+      doc: 'Value of launch attribute :: hipLaunchAttributeClusterSchedulingPolicyPreference determines
+        the preferred strategy for distributing blocks within a compute cluster'
+    dynDataPrefetch:
+      type: const hipExtDynDataPrefetchConfig*
+      doc: Value of launch attribute ::hipLaunchAttributeExtDynDataPrefetch
+- define: hipStreamAttrID
+  value: hipLaunchAttributeID
+  doc: Stream attributes
+- define: hipStreamAttributeAccessPolicyWindow
+  value: hipLaunchAttributeAccessPolicyWindow
+- define: hipStreamAttributeSynchronizationPolicy
+  value: hipLaunchAttributeSynchronizationPolicy
+- define: hipStreamAttributeMemSyncDomainMap
+  value: hipLaunchAttributeMemSyncDomainMap
+- define: hipStreamAttributeMemSyncDomain
+  value: hipLaunchAttributeMemSyncDomain
+- define: hipStreamAttributePriority
+  value: hipLaunchAttributePriority
+- define: hipStreamAttrValue
+  value: hipLaunchAttributeValue
+- define: hipKernelNodeAttrID
+  value: hipLaunchAttributeID
+  doc: Kernel node attributeID
+- define: hipKernelNodeAttributeAccessPolicyWindow
+  value: hipLaunchAttributeAccessPolicyWindow
+- define: hipKernelNodeAttributeCooperative
+  value: hipLaunchAttributeCooperative
+- define: hipKernelNodeAttributePriority
+  value: hipLaunchAttributePriority
+- define: hipKernelNodeAttrValue
+  value: hipLaunchAttributeValue
+  doc: Kernel node attribute value
+- define: hipDrvLaunchAttributeCooperative
+  value: hipLaunchAttributeCooperative
+  doc: hip Drv attributes
+- define: hipDrvLaunchAttributeID
+  value: hipLaunchAttributeID
+- define: hipDrvLaunchAttributeValue
+  value: hipLaunchAttributeValue
+- define: hipDrvLaunchAttribute
+  value: hipLaunchAttribute
+- enum: hipGraphExecUpdateResult
+  doc: Graph execution update result
+  enumerators:
+    hipGraphExecUpdateSuccess:
+      value: 0x0
+      doc: The update succeeded
+    hipGraphExecUpdateError:
+      value: 0x1
+      doc: The update failed for an unexpected reason which is described in the return value of the function
+    hipGraphExecUpdateErrorTopologyChanged:
+      value: 0x2
+      doc: The update failed because the topology changed
+    hipGraphExecUpdateErrorNodeTypeChanged:
+      value: 0x3
+      doc: The update failed because a node type changed
+    hipGraphExecUpdateErrorFunctionChanged:
+      value: 0x4
+      doc: The update failed because the function of a kernel node changed
+    hipGraphExecUpdateErrorParametersChanged:
+      value: 0x5
+      doc: The update failed because the parameters changed in a way that is not supported
+    hipGraphExecUpdateErrorNotSupported:
+      value: 0x6
+      doc: The update failed because something about the node is not supported
+    hipGraphExecUpdateErrorUnsupportedFunctionChange:
+      value: 0x7
+- enum: hipStreamCaptureMode
+  enumerators:
+    hipStreamCaptureModeGlobal:
+      value: 0
+    hipStreamCaptureModeThreadLocal:
+    hipStreamCaptureModeRelaxed:
+- enum: hipStreamCaptureStatus
+  enumerators:
+    hipStreamCaptureStatusNone:
+      value: 0
+      doc: Stream is not capturing
+    hipStreamCaptureStatusActive:
+      doc: Stream is actively capturing
+    hipStreamCaptureStatusInvalidated:
+      doc: Stream is part of a capture sequence that has been invalidated, but not terminated
+- enum: hipStreamUpdateCaptureDependenciesFlags
+  enumerators:
+    hipStreamAddCaptureDependencies:
+      value: 0
+      doc: Add new nodes to the dependency set
+    hipStreamSetCaptureDependencies:
+      doc: Replace the dependency set with the new nodes
+- enum: hipGraphMemAttributeType
+  enumerators:
+    hipGraphMemAttrUsedMemCurrent:
+      value: 0
+      doc: Amount of memory, in bytes, currently associated with graphs
+    hipGraphMemAttrUsedMemHigh:
+      doc: High watermark of memory, in bytes, associated with graphs since the last time.
+    hipGraphMemAttrReservedMemCurrent:
+      doc: Amount of memory, in bytes, currently allocated for graphs.
+    hipGraphMemAttrReservedMemHigh:
+      doc: High watermark of memory, in bytes, currently allocated for graphs
+- enum: hipUserObjectFlags
+  enumerators:
+    hipUserObjectNoDestructorSync:
+      value: 0x1
+      doc: Destructor execution is not synchronized.
+- enum: hipUserObjectRetainFlags
+  enumerators:
+    hipGraphUserObjectMove:
+      value: 0x1
+      doc: Add new reference or retain.
+- enum: hipGraphInstantiateFlags
+  enumerators:
+    hipGraphInstantiateFlagAutoFreeOnLaunch:
+      value: 1
+      doc: Automatically free memory allocated in a graph before relaunching.
+    hipGraphInstantiateFlagUpload:
+      value: 2
+      doc: Automatically upload the graph after instantiation.
+    hipGraphInstantiateFlagDeviceLaunch:
+      value: 4
+      doc: Instantiate the graph to be launched from the device.
+    hipGraphInstantiateFlagUseNodePriority:
+      value: 8
+      doc: Run the graph using the per-node priority attributes rather than the priority of the stream
+        it is launched into.
+- enum: hipGraphDebugDotFlags
+  c_typedef: false
+  enumerators:
+    hipGraphDebugDotFlagsVerbose:
+      value: 1 << 0
+      doc: Output all debug data as if every debug flag is enabled
+    hipGraphDebugDotFlagsKernelNodeParams:
+      value: 1 << 2
+      doc: Adds hipKernelNodeParams to output
+    hipGraphDebugDotFlagsMemcpyNodeParams:
+      value: 1 << 3
+      doc: Adds hipMemcpy3DParms to output
+    hipGraphDebugDotFlagsMemsetNodeParams:
+      value: 1 << 4
+      doc: Adds hipMemsetParams to output
+    hipGraphDebugDotFlagsHostNodeParams:
+      value: 1 << 5
+      doc: Adds hipHostNodeParams to output
+    hipGraphDebugDotFlagsEventNodeParams:
+      value: 1 << 6
+      doc: Adds hipEvent_t handle from record and wait nodes to output
+    hipGraphDebugDotFlagsExtSemasSignalNodeParams:
+      value: 1 << 7
+      doc: Adds hipExternalSemaphoreSignalNodeParams values to output
+    hipGraphDebugDotFlagsExtSemasWaitNodeParams:
+      value: 1 << 8
+      doc: Adds hipExternalSemaphoreWaitNodeParams to output
+    hipGraphDebugDotFlagsKernelNodeAttributes:
+      value: 1 << 9
+      doc: Adds hipKernelNodeAttrID values to output
+    hipGraphDebugDotFlagsHandles:
+      value: 1 << 10
+      doc: Adds node handles and every kernel function handle to output
+    hipGraphDebugDotFlagsMemcpyBatchNodeParams:
+      value: 1 << 16
+      doc: Adds hipMemcpyBatchNodeParams to output
+- enum: hipGraphInstantiateResult
+  doc: hipGraphInstantiateWithParams results
+  enumerators:
+    hipGraphInstantiateSuccess:
+      value: 0
+      doc: Instantiation Success
+    hipGraphInstantiateError:
+      value: 1
+      doc: Instantiation failed for an unexpected reason which is described in the return value of the
+        function
+    hipGraphInstantiateInvalidStructure:
+      value: 2
+      doc: Instantiation failed due to invalid structure, such as cycles
+    hipGraphInstantiateNodeOperationNotSupported:
+      value: 3
+      doc: Instantiation for device launch failed because the graph contained an unsupported operation
+    hipGraphInstantiateMultipleDevicesNotSupported:
+      value: 4
+      doc: Instantiation for device launch failed due to the nodes belonging to different contexts
+- struct: hipGraphInstantiateParams
+  doc: Graph Instantiation parameters
+  fields:
+    errNode_out:
+      type: hipGraphNode_t
+      doc: The node which caused instantiation to fail, if any
+    flags:
+      type: unsigned long long
+      doc: Instantiation flags
+    result_out:
+      type: hipGraphInstantiateResult
+      doc: Whether instantiation was successful. If it failed, the reason why
+    uploadStream:
+      type: hipStream_t
+      doc: Upload stream
+- struct: hipMemAllocationProp
+  doc: Memory allocation properties
+  fields:
+    type:
+      type: hipMemAllocationType
+      doc: Memory allocation type
+    union:
+      requestedHandleType:
+        type: hipMemAllocationHandleType
+        doc: Requested handle type
+      requestedHandleTypes:
+        type: hipMemAllocationHandleType
+        doc: Requested handle types
+    location:
+      type: hipMemLocation
+      doc: Memory location
+    win32HandleMetaData:
+      type: void*
+      doc: Metadata for Win32 handles
+    allocFlags:
+      struct:
+        compressionType:
+          type: unsigned char
+          doc: Compression type
+        gpuDirectRDMACapable:
+          type: unsigned char
+          doc: RDMA capable
+        usage:
+          type: unsigned short
+          doc: Usage
+- struct: hipExternalSemaphoreSignalNodeParams
+  doc: External semaphore signal node parameters
+  fields:
+    extSemArray:
+      type: hipExternalSemaphore_t*
+      doc: Array containing external semaphore handles.
+    paramsArray:
+      type: const hipExternalSemaphoreSignalParams*
+      doc: Array containing parameters of external signal semaphore.
+    numExtSems:
+      type: unsigned int
+      doc: Total number of handles and parameters contained in extSemArray and paramsArray.
+- struct: hipExternalSemaphoreWaitNodeParams
+  doc: External semaphore wait node parameters
+  fields:
+    extSemArray:
+      type: hipExternalSemaphore_t*
+      doc: Array containing external semaphore handles.
+    paramsArray:
+      type: const hipExternalSemaphoreWaitParams*
+      doc: Array containing parameters of external wait semaphore.
+    numExtSems:
+      type: unsigned int
+      doc: Total number of handles and parameters contained in extSemArray and paramsArray.
+- enum: hipMemAllocationGranularity_flags
+  doc: Flags for granularity
+  enumerators:
+    hipMemAllocationGranularityMinimum:
+      value: 0x0
+      doc: Minimum granularity
+    hipMemAllocationGranularityRecommended:
+      value: 0x1
+      doc: Recommended granularity for performance
+- enum: hipMemHandleType
+  doc: Memory handle type
+  enumerators:
+    hipMemHandleTypeGeneric:
+      value: 0x0
+      doc: Generic handle type
+- enum: hipMemOperationType
+  doc: Memory operation types
+  enumerators:
+    hipMemOperationTypeMap:
+      value: 0x1
+      doc: Map operation
+    hipMemOperationTypeUnmap:
+      value: 0x2
+      doc: Unmap operation
+- enum: hipArraySparseSubresourceType
+  doc: Subresource types for sparse arrays
+  enumerators:
+    hipArraySparseSubresourceTypeSparseLevel:
+      value: 0x0
+      doc: Sparse level
+    hipArraySparseSubresourceTypeMiptail:
+      value: 0x1
+      doc: Miptail
+- struct: hipArrayMapInfo
+  doc: Map info for arrays
+  fields:
+    resourceType:
+      type: hipResourceType
+      doc: Resource type
+    resource:
+      union:
+        mipmap:
+          type: hipMipmappedArray
+        array:
+          type: hipArray_t
+    subresourceType:
+      type: hipArraySparseSubresourceType
+      doc: Sparse subresource type
+    subresource:
+      union:
+        sparseLevel:
+          struct:
+            level:
+              type: unsigned int
+              doc: For mipmapped arrays must be a valid mipmap level. For arrays must be zero
+            layer:
+              type: unsigned int
+              doc: For layered arrays must be a valid layer index. Otherwise, must be zero
+            offsetX:
+              type: unsigned int
+              doc: X offset in elements
+            offsetY:
+              type: unsigned int
+              doc: Y offset in elements
+            offsetZ:
+              type: unsigned int
+              doc: Z offset in elements
+            extentWidth:
+              type: unsigned int
+              doc: Width in elements
+            extentHeight:
+              type: unsigned int
+              doc: Height in elements
+            extentDepth:
+              type: unsigned int
+              doc: Depth in elements
+        miptail:
+          struct:
+            layer:
+              type: unsigned int
+              doc: For layered arrays must be a valid layer index. Otherwise, must be zero
+            offset:
+              type: unsigned long long
+              doc: Offset within mip tail
+            size:
+              type: unsigned long long
+              doc: Extent in bytes
+    memOperationType:
+      type: hipMemOperationType
+      doc: Memory operation type
+    memHandleType:
+      type: hipMemHandleType
+      doc: Memory handle type
+    memHandle:
+      union:
+        memHandle:
+          type: hipMemGenericAllocationHandle_t
+    offset:
+      type: unsigned long long
+      doc: Offset within the memory
+    deviceBitMask:
+      type: unsigned int
+      doc: Device ordinal bit mask
+    flags:
+      type: unsigned int
+      doc: flags for future use, must be zero now.
+    reserved:
+      type: unsigned int[2]
+      doc: Reserved for future use, must be zero now.
+- struct: hipMemcpyNodeParams
+  doc: Memcpy node params
+  fields:
+    flags:
+      type: int
+      doc: Must be zero.
+    reserved:
+      type: int[3]
+      doc: Must be zero.
+    copyParams:
+      type: hipMemcpy3DParms
+      doc: Params set for the memory copy.
+- struct: hipChildGraphNodeParams
+  doc: Child graph node params
+  fields:
+    graph:
+      type: hipGraph_t
+      doc: Either the child graph to clone into the node, or a handle to the graph possesed by the node
+        used during query
+- struct: hipEventWaitNodeParams
+  doc: Event record node params
+  fields:
+    event:
+      type: hipEvent_t
+      doc: Event to wait on
+- struct: hipEventRecordNodeParams
+  doc: Event record node params
+  fields:
+    event:
+      type: hipEvent_t
+      doc: The event to be recorded when node executes
+- struct: hipMemFreeNodeParams
+  doc: Memory free node params
+  fields:
+    dptr:
+      type: void*
+      doc: the pointer to be freed
+- struct: hipMemcpyBatchNodeParams
+  doc: 'Batch memcpy node params: the arguments of #hipMemcpyBatchAsync, as a node. The node deep-copies
+    every array, so the caller''s storage need not outlive the call. Add, update and replace the node
+    with #hipGraphAddNode, #hipGraphNodeSetParams, #hipGraphExecNodeSetParams and #hipGraphExecUpdate.'
+  doxygen:
+    details: |-
+      The copies run as one node, unordered with respect to each other. Every copy must run on the
+      device of the stream the graph is launched on, and host-to-host copies are rejected with
+      #hipErrorNotSupported, because neither can be expressed as work on a single graph node.
+  fields:
+    count:
+      type: size_t
+      doc: Size of \p dsts, \p srcs and \p sizes. Cannot be updated in an instantiated graph.
+    dsts:
+      type: void**
+      doc: Array of destination pointers. Can be updated in an instantiated graph.
+    srcs:
+      type: void**
+      doc: Array of source pointers. Can be updated in an instantiated graph.
+    sizes:
+      type: size_t*
+      doc: Array of copy sizes in bytes. A size of 0 disables that copy. Can be updated in an instantiated
+        graph.
+    attrs:
+      type: hipMemcpyAttributes*
+      doc: Array of \p numAttrs attributes, or NULL. Cannot be updated in an instantiated graph.
+    attrsIdxs:
+      type: size_t*
+      doc: Array of \p numAttrs indices of the first copy each attribute applies to. Cannot be updated
+        in an instantiated graph.
+    numAttrs:
+      type: size_t
+      doc: Size of \p attrs and \p attrsIdxs. Cannot be updated in an instantiated graph.
+    ctx:
+      type: hipExecutionCtx_t
+      doc: Preferred execution context for the copies. Must be NULL.
+- struct: hipExtMemcpyBatchNodeParams
+  doc: 'Extended batch memcpy node params: the arguments of #hipExtMemcpyBatchAsync, as a node. The node
+    deep-copies every array, so the caller''s storage need not outlive the call. Add, update and replace
+    the node with #hipGraphAddNode, #hipGraphNodeSetParams, #hipGraphExecNodeSetParams and #hipGraphExecUpdate.'
+  doxygen:
+    details: |-
+      As with #hipExtMemcpyBatchAsync, the copies are unordered with respect to each other unless an
+      entry waits, and the signals are applied on every launch of the graph. Every copy must run on
+      the device of the stream the graph is launched on, and host-to-host copies are rejected with
+      #hipErrorNotSupported, because neither can be expressed as work on a single graph node. An
+      instantiated node keeps its count; everything else may be updated.
+  fields:
+    dsts:
+      type: void**
+      doc: Array of \p count destination pointers.
+    srcs:
+      type: void**
+      doc: Array of \p count source pointers.
+    sizes:
+      type: size_t*
+      doc: Array of \p count copy sizes in bytes. None may be zero.
+    sizesDst:
+      type: size_t*
+      doc: 'Swap entries: bytes copied from dsts[i] to srcs[i]. See #hipExtMemcpyBatchAsync. NULL = symmetric.'
+    waits:
+      type: hipExtMemcpyWait*
+      doc: 'Array of \p count waits, or NULL. See #hipExtMemcpyBatchAsync.'
+    signals:
+      type: hipExtMemcpySignal*
+      doc: 'Array of \p count signals, or NULL. See #hipExtMemcpyBatchAsync.'
+    count:
+      type: size_t
+      doc: Number of copies in the batch.
+    attrs:
+      type: hipExtMemcpyAttributes*
+      doc: Array of \p numAttrs attributes, or NULL.
+    attrsIdxs:
+      type: size_t*
+      doc: Array of \p numAttrs copy indices each attribute starts at.
+    numAttrs:
+      type: size_t
+      doc: Number of entries in \p attrs and \p attrsIdxs.
+- struct: hipGraphNodeParams
+  doc: Params for different graph nodes
+  fields:
+    type:
+      type: hipGraphNodeType
+    reserved0:
+      type: int[3]
+    union:
+      reserved1:
+        type: long long[29]
+      kernel:
+        type: hipKernelNodeParams
+      memcpy:
+        type: hipMemcpyNodeParams
+      memset:
+        type: hipMemsetParams
+      host:
+        type: hipHostNodeParams
+      graph:
+        type: hipChildGraphNodeParams
+      eventWait:
+        type: hipEventWaitNodeParams
+      eventRecord:
+        type: hipEventRecordNodeParams
+      extSemSignal:
+        type: hipExternalSemaphoreSignalNodeParams
+      extSemWait:
+        type: hipExternalSemaphoreWaitNodeParams
+      alloc:
+        type: hipMemAllocNodeParams
+      free:
+        type: hipMemFreeNodeParams
+      memcpyBatch:
+        type: hipMemcpyBatchNodeParams
+      extMemcpyBatch:
+        type: hipExtMemcpyBatchNodeParams
+    reserved2:
+      type: long long
+- define: hipGraphKernelNodePortDefault
+  value: 0
+  doc: This port activates when the kernel has finished executing.
+- define: hipGraphKernelNodePortLaunchCompletion
+  value: 2
+  doc: This port activates when all blocks of the kernel have begun execution.
+- define: hipGraphKernelNodePortProgrammatic
+  value: 1
+  doc: This port activates when all blocks of the kernel have performed hipTriggerProgrammaticLaunchCompletion()
+    or have terminated. It must be used with edge type hipGraphDependencyTypeProgrammatic.
+- enum: hipGraphDependencyType
+  enumerators:
+    hipGraphDependencyTypeDefault:
+      value: 0
+    hipGraphDependencyTypeProgrammatic:
+      value: 1
+- struct: hipGraphEdgeData
+  fields:
+    from_port:
+      type: unsigned char
+      doc: 'This indicates when the dependency is triggered from the upstream node on the edge. The meaning
+        is specfic to the node type. A value of 0 in all cases means full completion of the upstream node,
+        with memory visibility to the downstream node or portion thereof (indicated by to_port). Only
+        kernel nodes define non-zero ports. A kernel node can use the following output port types: hipGraphKernelNodePortDefault,
+        hipGraphKernelNodePortProgrammatic, or hipGraphKernelNodePortLaunchCompletion.'
+    reserved:
+      type: unsigned char[5]
+      doc: These bytes are unused and must be zeroed
+    to_port:
+      type: unsigned char
+      doc: Currently no node types define non-zero ports. This field must be set to zero.
+    type:
+      type: unsigned char
+      doc: This should be populated with a value from hipGraphDependencyType
+- struct: hipLaunchAttribute_st
+  public_name: hipLaunchAttribute
+  doc: Used to specify custom attributes for launching kernels
+  fields:
+    id:
+      type: hipLaunchAttributeID
+      doc: Identifier of the launch attribute
+    pad:
+      type: char[8 - sizeof(hipLaunchAttributeID)]
+      doc: Padding to align the structure to 8 bytes
+    union:
+      val:
+        type: hipLaunchAttributeValue
+        doc: Value associated with the launch attribute
+      value:
+        type: hipLaunchAttributeValue
+        doc: Value associated with the launch attribute
+- struct: hipLaunchConfig_st
+  public_name: hipLaunchConfig_t
+  doc: HIP extensible launch configuration
+  fields:
+    gridDim:
+      type: dim3
+      doc: Grid dimensions
+    blockDim:
+      type: dim3
+      doc: Block dimensions
+    dynamicSmemBytes:
+      type: size_t
+      doc: Dynamic shared-memory size per thread block
+    stream:
+      type: hipStream_t
+      doc: Stream identifier
+    attrs:
+      type: hipLaunchAttribute*
+      doc: Attributes list
+    numAttrs:
+      type: unsigned int
+      doc: Number of attributes
+- struct: HIP_LAUNCH_CONFIG_st
+  public_name: HIP_LAUNCH_CONFIG
+  doc: HIP driver extensible launch configuration
+  fields:
+    gridDimX:
+      type: unsigned int
+      doc: Grid width in blocks
+    gridDimY:
+      type: unsigned int
+      doc: Grid height in blocks
+    gridDimZ:
+      type: unsigned int
+      doc: Grid depth in blocks
+    blockDimX:
+      type: unsigned int
+      doc: Thread block dimension in X
+    blockDimY:
+      type: unsigned int
+      doc: Thread block dimension in Y
+    blockDimZ:
+      type: unsigned int
+      doc: Thread block dimension in Z
+    sharedMemBytes:
+      type: unsigned int
+      doc: Dynamic shared-memory size in bytes per block
+    hStream:
+      type: hipStream_t
+      doc: HIP stream identifier
+    attrs:
+      type: hipLaunchAttribute*
+      doc: Attribute list
+    numAttrs:
+      type: unsigned int
+      doc: Number of attributes
+- struct: hipArrayMemoryRequirements
+  doc: Struct representing array memory requirements.
+  fields:
+    alignment:
+      type: size_t
+    size:
+      type: size_t
+- define: hipArraySparsePropertiesSingleMipTail
+  value: 0x1
+  doc: Indicates that the layered sparse HIP array or HIP mipmapped array has a single mip tail region
+    for all layers.
+- struct: hipArraySparseProperties
+  doc: Sparse HIP array and HIP mipmapped array properties.
+  fields:
+    tileExtent:
+      struct:
+        width:
+          type: unsigned int
+          doc: Width of sparse tile in elements
+        height:
+          type: unsigned int
+          doc: Height of sparse tile in elements
+        depth:
+          type: unsigned int
+          doc: Depth of sparse tile in elements
+    miptailFirstLevel:
+      type: unsigned int
+      doc: First mip level at which the mip tail begins
+    miptailSize:
+      type: unsigned long long
+      doc: Total size of the mip tail
+    flags:
+      type: unsigned int
+      doc: Zero or ::hipArraySparsePropertiesSingleMipTail
+    reserved:
+      type: unsigned int[4]
+      doc: Reserved for future use, must be zero now
+- enum: hipMemRangeHandleType
+  doc: Requested handle type for address range.
+  enumerators:
+    hipMemRangeHandleTypeDmaBufFd:
+      value: 0x1
+    hipMemRangeHandleTypeMax:
+      value: 0x7fffffff
+- enum: hipMemRangeFlags
+  doc: Mem Range Flags used in hipMemGetHandleForAddressRange.
+  enumerators:
+    hipMemRangeFlagDmaBufMappingTypePcie:
+      value: 0x1
+    hipMemRangeFlagsMax:
+      value: 0x7fffffff

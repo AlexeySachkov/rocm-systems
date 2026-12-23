@@ -1,0 +1,13 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime compilation API (hiprtc). After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+# The API of the HIP runtime compilation library (libhiprtc), in the order
+# hiprtc.h declares it. Only this file imports.
+items:
+- import: hiprtc/GlobalDefs.yaml
+- import: hiprtc/Compilation.yaml

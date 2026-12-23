@@ -1,0 +1,272 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Clang
+title: Launch API to support the triple-chevron syntax
+doc: This section describes the API to support the triple-chevron syntax.
+doxygen:
+  ingroup: API
+items:
+- function: hipConfigureCall
+  params:
+    gridDim:
+      type: dim3
+      dir: in
+      doc: grid dimension specified as multiple of blockDim.
+    blockDim:
+      type: dim3
+      dir: in
+      doc: block dimensions specified in work-items
+    sharedMem:
+      type: size_t
+      default: 0
+      dir: in
+      doc: Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+        support for extern shared declarations.
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream where the kernel should be dispatched. May be 0, in which case the default stream is
+        used with associated synchronization rules.
+  doc: Configure a kernel launch.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+- function: hipSetupArgument
+  params:
+    arg:
+      type: const void*
+      dir: in
+      doc: Pointer the argument in host memory.
+    size:
+      type: size_t
+      dir: in
+      doc: Size of the argument.
+    offset:
+      type: size_t
+      dir: in
+      doc: Offset of the argument on the argument stack.
+  doc: Set a kernel argument.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+- function: hipLaunchByPtr
+  params:
+    func:
+      type: const void*
+      dir: in
+      doc: Kernel to launch.
+  doc: Launch a kernel.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+- function: __hipPushCallConfiguration
+  params:
+    gridDim:
+      type: dim3
+      dir: in
+      doc: grid dimension specified as multiple of blockDim.
+    blockDim:
+      type: dim3
+      dir: in
+      doc: block dimensions specified in work-items
+    sharedMem:
+      type: size_t
+      default: 0
+      dir: in
+      doc: Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+        support for extern shared declarations.
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream where the kernel should be dispatched. May be 0, in which case the default stream is
+        used with associated synchronization rules.
+  doc: Push configuration of a kernel launch.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+- function: __hipPopCallConfiguration
+  params:
+    gridDim:
+      type: dim3*
+      dir: out
+      doc: grid dimension specified as multiple of blockDim.
+    blockDim:
+      type: dim3*
+      dir: out
+      doc: block dimensions specified in work-items
+    sharedMem:
+      type: size_t*
+      dir: out
+      doc: Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+        support for extern shared declarations.
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: Stream where the kernel should be dispatched. May be 0, in which case the default stream is
+        used with associated synchronization rules.
+  doc: Pop configuration of a kernel launch.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+- function: hipLaunchKernel
+  params:
+    function_address:
+      type: const void*
+      dir: in
+      doc: '- Kernel stub function pointer.'
+    numBlocks:
+      type: dim3
+      dir: in
+      doc: '- Number of blocks.'
+    dimBlocks:
+      type: dim3
+      dir: in
+      doc: '- Dimension of a block'
+    args:
+      type: void**
+      dir: in
+      doc: '- Pointer of arguments passed to the kernel. If the kernel has multiple parameters, ''args''
+        should be array of pointers, each points the corresponding argument.'
+    sharedMemBytes:
+      type: size_t
+      default: 0
+      dir: in
+      doc: '- Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+        support for extern shared declarations.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream where the kernel should be dispatched. May be 0, in which case th default stream
+        is used with associated synchronization rules.'
+  doc: C compliant kernel launch API
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLaunchHostFunc
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- The stream to enqueue work in.'
+    fn:
+      type: hipHostFn_t
+      dir: in
+      doc: '- The function to call once enqueued preceeding operations are complete.'
+    userData:
+      type: void*
+      dir: in
+      doc: '- User-specified data to be passed to the function.'
+  doc: Enqueues a host function call in a stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidResourceHandle
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      The host function to call in this API will be executed after the preceding operations in
+      the stream are complete. The function is a blocking operation that blocks operations in the
+      stream that follow it, until the function is returned.
+      Event synchronization and internal callback functions make sure enqueued operations will
+      execute in order, in the stream.
+
+      The host function must not make any HIP API calls. The host function is non-reentrant. It must
+      not perform sychronization with any operation that may depend on other processing execution
+      but is not enqueued to run earlier in the stream.
+
+      Host functions that are enqueued respectively in different non-blocking streams can run
+      concurrently.
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+- function: hipDrvMemcpy2DUnaligned
+  params:
+    pCopy:
+      type: const hip_Memcpy2D*
+      doc: '- Parameters for the memory copy'
+  doc: Copies memory for 2D arrays.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+# TODO: Move this to hip_ext.h
+- function: hipExtLaunchKernel
+  params:
+    function_address:
+      type: const void*
+      dir: in
+      doc: '- Pointer to the Kernel to launch.'
+    numBlocks:
+      type: dim3
+      dir: in
+      doc: '- Number of blocks.'
+    dimBlocks:
+      type: dim3
+      dir: in
+      doc: '- Dimension of a block.'
+    args:
+      type: void**
+      dir: in
+      doc: '- Pointer of arguments passed to the kernel. If the kernel has multiple parameters, ''args''
+        should be array of pointers, each points the corresponding argument.'
+    sharedMemBytes:
+      type: size_t
+      dir: in
+      doc: '- Amount of dynamic shared memory to allocate for this kernel. HIP-Clang compiler provides
+        support for extern shared declarations.'
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream where the kernel should be dispatched. May be 0, in which case the default stream
+        is used with associated synchronization rules.'
+    startEvent:
+      type: hipEvent_t
+      dir: in
+      doc: '- If non-null, specified event will be updated to track the start time of the kernel launch.
+        The event must be created before calling this API.'
+    stopEvent:
+      type: hipEvent_t
+      dir: in
+      doc: '- If non-null, specified event will be updated to track the stop time of the kernel launch.
+        The event must be created before calling this API.'
+    flags:
+      type: int
+      dir: in
+      doc: '- The value of hipExtAnyOrderLaunch, signifies if kernel can be launched in any order.'
+  doc: Launches kernel from the pointer address, with arguments and shared memory on stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue

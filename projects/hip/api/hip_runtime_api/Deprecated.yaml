@@ -1,0 +1,199 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: Deprecated device properties
+doc: hipDeviceProp_t and the APIs that use it before HIP 6.0 (HIP_TARGET_API_VERSION < 600).
+items:
+# * Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+# * SPDX-License-Identifier: MIT
+# This file will add older hip functions used in the versioning system
+# Find the deprecated functions and structs in hip_device.cpp
+# This struct is also kept in hip_device.cpp
+- struct: hipDeviceProp_tR0000
+  fields:
+    name:
+      type: char[256]
+      doc: Device name.
+    totalGlobalMem:
+      type: size_t
+      doc: Size of global memory region (in bytes).
+    sharedMemPerBlock:
+      type: size_t
+      doc: Size of shared memory region (in bytes).
+    regsPerBlock:
+      type: int
+      doc: Registers per block.
+    warpSize:
+      type: int
+      doc: Warp size.
+    maxThreadsPerBlock:
+      type: int
+      doc: Max work items per work group or workgroup max size.
+    maxThreadsDim:
+      type: int[3]
+      doc: Max number of threads in each dimension (XYZ) of a block.
+    maxGridSize:
+      type: int[3]
+      doc: Max grid dimensions (XYZ).
+    clockRate:
+      type: int
+      doc: Max clock frequency of the multiProcessors in khz.
+    memoryClockRate:
+      type: int
+      doc: Max global memory clock frequency in khz.
+    memoryBusWidth:
+      type: int
+      doc: Global memory bus width in bits.
+    totalConstMem:
+      type: size_t
+      doc: Size of shared memory region (in bytes).
+    major:
+      type: int
+      doc: Major compute capability. On HCC, this is an approximation and features may differ from CUDA
+        CC. See the arch feature flags for portable ways to query feature caps.
+    minor:
+      type: int
+      doc: Minor compute capability. On HCC, this is an approximation and features may differ from CUDA
+        CC. See the arch feature flags for portable ways to query feature caps.
+    multiProcessorCount:
+      type: int
+      doc: Number of multi-processors. When the GPU works in Compute Unit (CU) mode, this value equals
+        the number of CUs; when in Workgroup Processor (WGP) mode, this value equels half of CUs, because
+        a single WGP contains two CUs.
+    l2CacheSize:
+      type: int
+      doc: L2 cache size.
+    maxThreadsPerMultiProcessor:
+      type: int
+      doc: Maximum resident threads per multi-processor.
+    computeMode:
+      type: int
+      doc: Compute mode.
+    clockInstructionRate:
+      type: int
+      doc: Frequency in khz of the timer used by the device-side "clock*" instructions. New for HIP.
+    arch:
+      type: hipDeviceArch_t
+      doc: Architectural feature flags. New for HIP.
+    concurrentKernels:
+      type: int
+      doc: Device can possibly execute multiple kernels concurrently.
+    pciDomainID:
+      type: int
+      doc: PCI Domain ID
+    pciBusID:
+      type: int
+      doc: PCI Bus ID.
+    pciDeviceID:
+      type: int
+      doc: PCI Device ID.
+    maxSharedMemoryPerMultiProcessor:
+      type: size_t
+      doc: Maximum Shared Memory Per Multiprocessor.
+    isMultiGpuBoard:
+      type: int
+      doc: 1 if device is on a multi-GPU board, 0 if not.
+    canMapHostMemory:
+      type: int
+      doc: Check whether HIP can map host memory
+    gcnArch:
+      type: int
+      doc: 'DEPRECATED: use gcnArchName instead'
+    gcnArchName:
+      type: char[256]
+      doc: AMD GCN Arch Name.
+    integrated:
+      type: int
+      doc: APU vs dGPU
+    cooperativeLaunch:
+      type: int
+      doc: HIP device supports cooperative launch
+    cooperativeMultiDeviceLaunch:
+      type: int
+      doc: HIP device supports cooperative launch on multiple devices
+    maxTexture1DLinear:
+      type: int
+      doc: Maximum size for 1D textures bound to linear memory
+    maxTexture1D:
+      type: int
+      doc: Maximum number of elements in 1D images
+    maxTexture2D:
+      type: int[2]
+      doc: Maximum dimensions (width, height) of 2D images, in image elements
+    maxTexture3D:
+      type: int[3]
+      doc: Maximum dimensions (width, height, depth) of 3D images, in image elements
+    hdpMemFlushCntl:
+      type: unsigned int*
+      doc: Addres of HDP_MEM_COHERENCY_FLUSH_CNTL register
+    hdpRegFlushCntl:
+      type: unsigned int*
+      doc: Addres of HDP_REG_COHERENCY_FLUSH_CNTL register
+    memPitch:
+      type: size_t
+      doc: Maximum pitch in bytes allowed by memory copies
+    textureAlignment:
+      type: size_t
+      doc: Alignment requirement for textures
+    texturePitchAlignment:
+      type: size_t
+      doc: Pitch alignment requirement for texture references bound to pitched memory
+    kernelExecTimeoutEnabled:
+      type: int
+      doc: Run time limit for kernels executed on the device
+    ECCEnabled:
+      type: int
+      doc: Device has ECC support enabled
+    tccDriver:
+      type: int
+      doc: 1:If device is Tesla device using TCC driver, else 0
+    cooperativeMultiDeviceUnmatchedFunc:
+      type: int
+      doc: HIP device supports cooperative launch on multiple
+    cooperativeMultiDeviceUnmatchedGridDim:
+      type: int
+      doc: devices with unmatched functions HIP device supports cooperative launch on multiple
+    cooperativeMultiDeviceUnmatchedBlockDim:
+      type: int
+      doc: devices with unmatched grid dimensions HIP device supports cooperative launch on multiple
+    cooperativeMultiDeviceUnmatchedSharedMem:
+      type: int
+      doc: devices with unmatched block dimensions HIP device supports cooperative launch on multiple
+    isLargeBar:
+      type: int
+      doc: 'devices with unmatched shared memories 1: if it is a large PCI bar device, else 0'
+    asicRevision:
+      type: int
+      doc: Revision of the GPU in this device
+    managedMemory:
+      type: int
+      doc: Device supports allocating managed memory on this system
+    directManagedMemAccessFromHost:
+      type: int
+      doc: Host can directly access managed memory on the device without migration
+    concurrentManagedAccess:
+      type: int
+      doc: Device can coherently access managed memory concurrently with the CPU
+    pageableMemoryAccess:
+      type: int
+      doc: Device supports coherently accessing pageable memory without calling hipHostRegister on it
+    pageableMemoryAccessUsesHostPageTables:
+      type: int
+      doc: Device accesses pageable memory via the host's page tables
+- function: hipGetDevicePropertiesR0000
+  params:
+    prop:
+      type: hipDeviceProp_tR0000*
+    device:
+      type: int
+- function: hipChooseDeviceR0000
+  params:
+    device:
+      type: int*
+    prop:
+      type: const hipDeviceProp_tR0000*

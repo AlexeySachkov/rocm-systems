@@ -1,0 +1,283 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Occupancy
+title: Occupancy
+doc: This section describes the occupancy functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+# TODO - Match CUoccupancyB2DSize
+- function: hipModuleOccupancyMaxPotentialBlockSize
+  params:
+    gridSize:
+      type: int*
+      dir: out
+      doc: minimum grid size for maximum potential occupancy
+    blockSize:
+      type: int*
+      dir: out
+      doc: block size for maximum potential occupancy
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: kernel function for which occupancy is calculated
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: dynamic shared memory usage (in bytes) intended for each block
+    blockSizeLimit:
+      type: int
+      dir: in
+      doc: the maximum block size for the kernel, use 0 for no limit
+  doc: determine the grid and block sizes to achieves maximum occupancy for a kernel
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+# TODO - Match CUoccupancyB2DSize
+- function: hipModuleOccupancyMaxPotentialBlockSizeWithFlags
+  params:
+    gridSize:
+      type: int*
+      dir: out
+      doc: minimum grid size for maximum potential occupancy
+    blockSize:
+      type: int*
+      dir: out
+      doc: block size for maximum potential occupancy
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: kernel function for which occupancy is calculated
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: dynamic shared memory usage (in bytes) intended for each block
+    blockSizeLimit:
+      type: int
+      dir: in
+      doc: the maximum block size for the kernel, use 0 for no limit
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Extra flags for occupancy calculation (only default supported)
+  doc: determine the grid and block sizes to achieves maximum occupancy for a kernel
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+- function: hipModuleOccupancyMaxActiveBlocksPerMultiprocessor
+  params:
+    numBlocks:
+      type: int*
+      dir: out
+      doc: Returned occupancy
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: Kernel function (hipFunction) for which occupancy is calculated
+    blockSize:
+      type: int
+      dir: in
+      doc: Block size the kernel is intended to be launched with
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: Dynamic shared memory usage (in bytes) intended for each block
+  doc: Returns occupancy for a device function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipModuleOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+  params:
+    numBlocks:
+      type: int*
+      dir: out
+      doc: Returned occupancy
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: Kernel function(hipFunction_t) for which occupancy is calculated
+    blockSize:
+      type: int
+      dir: in
+      doc: Block size the kernel is intended to be launched with
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: Dynamic shared memory usage (in bytes) intended for each block
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Extra flags for occupancy calculation (only default supported)
+  doc: Returns occupancy for a device function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipOccupancyMaxActiveBlocksPerMultiprocessor
+  params:
+    numBlocks:
+      type: int*
+      dir: out
+      doc: Returned occupancy
+    f:
+      type: const void*
+      dir: in
+      doc: Kernel function for which occupancy is calculated
+    blockSize:
+      type: int
+      dir: in
+      doc: Block size the kernel is intended to be launched with
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: Dynamic shared memory usage (in bytes) intended for each block
+  doc: Returns occupancy for a device function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidValue
+- function: hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+  params:
+    numBlocks:
+      type: int*
+      dir: out
+      doc: Returned occupancy
+    f:
+      type: const void*
+      dir: in
+      doc: Kernel function for which occupancy is calculated
+    blockSize:
+      type: int
+      dir: in
+      doc: Block size the kernel is intended to be launched with
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: Dynamic shared memory usage (in bytes) intended for each block
+    flags:
+      type: unsigned int
+      default: hipOccupancyDefault
+      dir: in
+      doc: Extra flags for occupancy calculation (currently ignored)
+  doc: Returns occupancy for a device function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidValue
+- function: hipOccupancyMaxPotentialBlockSize
+  params:
+    gridSize:
+      type: int*
+      dir: out
+      doc: minimum grid size for maximum potential occupancy
+    blockSize:
+      type: int*
+      dir: out
+      doc: block size for maximum potential occupancy
+    f:
+      type: const void*
+      dir: in
+      doc: kernel function for which occupancy is calculated
+    dynSharedMemPerBlk:
+      type: size_t
+      dir: in
+      doc: dynamic shared memory usage (in bytes) intended for each block
+    blockSizeLimit:
+      type: int
+      dir: in
+      doc: the maximum block size for the kernel, use 0 for no limit
+  doc: determine the grid and block sizes to achieves maximum occupancy for a kernel
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32.
+- function: hipOccupancyAvailableDynamicSMemPerBlock
+  params:
+    dynamicSmemSize:
+      type: size_t*
+      dir: out
+      doc: Returned maximum dynamic shared memory.
+    f:
+      type: const void*
+      dir: in
+      doc: Kernel function for which occupancy is calculated.
+    numBlocks:
+      type: int
+      dir: in
+      doc: Number of blocks to fit on SM
+    blockSize:
+      type: int
+      dir: in
+      doc: Size of the block
+  doc: Returns dynamic shared memory available per block when launching numBlocks blocks on SM.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    ingroup: Occupancy Returns in \p *dynamicSmemSize the maximum size of dynamic shared memory / to allow
+      numBlocks blocks per SM.
+- function: hipOccupancyMaxActiveClusters
+  params:
+    numClusters:
+      type: int*
+      dir: out
+      doc: the amount of clusters
+    f:
+      type: const void*
+      dir: in
+      doc: kernel function for which occupancy is calculated
+    config:
+      type: const hipLaunchConfig_t*
+      dir: in
+      doc: pointer to the kernel launch configuration structure
+  doc: determines the amount of active kernel clusters can co-exist at the same time in a device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidClusterSize
+    - hipErrorInvalidValue
+- function: hipOccupancyMaxPotentialClusterSize
+  params:
+    clusterSize:
+      type: int*
+      dir: out
+      doc: the maximum cluster size
+    f:
+      type: const void*
+      dir: in
+      doc: kernel function for which occupancy is calculated
+    config:
+      type: const hipLaunchConfig_t*
+      dir: in
+      doc: pointer to the kernel launch configuration structure
+  doc: returns the maximum cluster size (in number of blocks) that can run on the device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+    - hipErrorInvalidClusterSize
+    - hipErrorInvalidValue

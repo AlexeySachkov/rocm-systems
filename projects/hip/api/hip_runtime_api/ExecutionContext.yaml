@@ -1,0 +1,318 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: ExecutionContext
+title: Execution Context Management
+doc: This section describes execution context management functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipDeviceGetDevResource
+  params:
+    device:
+      type: hipDevice_t
+      dir: in
+      doc: '- Device to get resource for'
+    resource:
+      type: hipDevResource*
+      dir: out
+      doc: '- Output device resource pointer'
+    type:
+      type: hipDevResourceType
+      dir: in
+      doc: '- Type of resource to retrieve'
+  doc: Gets device resource of a given type for a device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceType
+    - hipErrorInvalidDevice
+- function: hipDevSmResourceSplitByCount
+  params:
+    result:
+      type: hipDevResource*
+      dir: out
+      doc: '- Output device resource pointer'
+    nbGroups:
+      type: unsigned int*
+      dir: in
+      doc: '- The poiter specifying the number of groups'
+    input:
+      type: const hipDevResource*
+      dir: in
+      doc: '- Valid input SM resource to be split'
+    remainder:
+      type: hipDevResource*
+      dir: in
+      doc: '- If the input resource cannot be evenly split among nbGroups, the remaining resourced are
+        returned through this parameter.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Flags specifying partition usage and constraints to apply when splitting the inout resource.'
+    minCount:
+      type: unsigned int
+      dir: in
+      doc: '- Specifies the minimum number of SMs required'
+  doc: Splits SM resources into groups containing the specified number of SMs.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceType
+    - hipErrorInvalidDevice
+    - hipErrorNotSupported
+- function: hipDevSmResourceSplit
+  params:
+    result:
+      type: hipDevResource*
+      dir: out
+      doc: '- Output device resource pointer'
+    nbGroups:
+      type: unsigned int
+      dir: in
+      doc: '- The poiter specifying the number of groups'
+    input:
+      type: const hipDevResource*
+      dir: in
+      doc: '- Valid input SM resource to be split'
+    remainder:
+      type: hipDevResource*
+      dir: in
+      doc: '- If the input resource cannot be evenly split among nbGroups, the remaining resourced are
+        returned through this parameter.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Flags specifying partition usage and constraints to apply when splitting the inout resource.'
+    groupParams:
+      type: hipDevSmResourceGroupParams*
+      dir: in
+      doc: '- Describes how the SM resources should be partitioned and assigned to the corresponding result
+        entries.'
+  doc: Splits SM resources into structured groups.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceType
+    - hipErrorInvalidResourceConfiguration
+    - hipErrorInvalidDevice
+- function: hipDevResourceGenerateDesc
+  params:
+    phDesc:
+      type: hipDevResourceDesc_t*
+      dir: out
+      doc: '- Output parameter that receives the generated resource descriptor'
+    resources:
+      type: hipDevResource*
+      dir: in
+      doc: '- Pointer of device resources to be included in the descriptor'
+    nbResources:
+      type: unsigned int
+      dir: in
+      doc: '- Number of resources specified'
+  doc: Generates a resource descriptor from one or more device resources.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceType
+    - hipErrorInvalidDevice
+- function: hipGreenCtxCreate
+  params:
+    ctx:
+      type: hipExecutionCtx_t*
+      dir: out
+      doc: '- Output parameter that receives the handle to the created green context'
+    desc:
+      type: hipDevResourceDesc_t
+      dir: in
+      doc: '- Resource descriptor generated via hipDevResourceGenerateDesc that specifies the set of resources
+        to be used'
+    device:
+      type: int
+      dir: in
+      doc: '- Device on which the green context is created'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Flags controlling green context creation'
+  doc: Creates a green context from a resource descriptor.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+- function: hipExecutionCtxDestroy
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to destroy'
+  doc: Destroys an execution context.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDeviceGetExecutionCtx
+  params:
+    ctx:
+      type: hipExecutionCtx_t*
+      dir: out
+      doc: '- Output pointer for execution context'
+    device:
+      type: int
+      dir: in
+      doc: '- The device on which to receive the execution context'
+  doc: Returns the default execution context for a device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+    - hipErrorOutOfMemory
+- function: hipExecutionCtxStreamCreate
+  params:
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: '- Output pointer of the created stream'
+    greenctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context used to create and initialize the stream'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Flags for stream creation'
+    priority:
+      type: int
+      dir: in
+      doc: '- Stream priority'
+  doc: Creates a stream on an execution context with specified flags and priority
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorOutOfMemory
+- function: hipExecutionCtxGetDevResource
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to get resource for'
+    resource:
+      type: hipDevResource*
+      dir: out
+      doc: '- Output pointer that receives the structured device resource'
+    type:
+      type: hipDevResourceType
+      dir: in
+      doc: '- Type of device resource'
+  doc: Returns the device resource of a given type for an execution context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipExecutionCtxGetDevice
+  params:
+    device:
+      type: int*
+      dir: out
+      doc: '- Returns device handle for the specified execution context'
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to obtain the device'
+  doc: Returns the device associated with an execution context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipExecutionCtxGetId
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to obtain the ID'
+    ctxId:
+      type: unsigned long long*
+      dir: out
+      doc: '- Pointer to the context ID'
+  doc: Returns a unique identifier for an execution context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipStreamGetDevResource
+  params:
+    hStream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to get resource for'
+    resource:
+      type: hipDevResource*
+      dir: out
+      doc: '- Pointer to the structured device resource'
+    type:
+      type: hipDevResourceType
+      dir: in
+      doc: '- Type of resource'
+  doc: Returns the device resource of a given type for a stream
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceType
+    - hipErrorInvalidHandle
+- function: hipExecutionCtxRecordEvent
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to record event for'
+    event:
+      type: hipEvent_t
+      dir: out
+      doc: '- Event to record'
+  doc: Records an event on an execution context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+- function: hipExecutionCtxSynchronize
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to synchronize'
+  doc: Blocks until all work on an execution context has completed
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+- function: hipExecutionCtxWaitEvent
+  params:
+    ctx:
+      type: hipExecutionCtx_t
+      dir: in
+      doc: '- Execution context to wait for'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- Event to wait on'
+  doc: Makes an execution context wait on an event
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle

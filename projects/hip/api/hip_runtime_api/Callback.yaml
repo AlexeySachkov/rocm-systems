@@ -1,0 +1,58 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Callback
+title: Callback Activity APIs
+doc: This section describes the callback/Activity of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipApiName
+  return_type: const char*
+  params:
+    id:
+      type: uint32_t
+      dir: in
+      doc: ID of HIP API
+  doc: Returns HIP API name by ID.
+  doxygen:
+    returns: '#hipSuccess, #hipErrorInvalidValue'
+- function: hipKernelNameRef
+  return_type: const char*
+  params:
+    f:
+      type: const hipFunction_t
+      dir: in
+      doc: Name of function
+  doc: Returns kernel name reference by function name.
+  doxygen:
+    returns: '#hipSuccess, #hipErrorInvalidValue'
+- function: hipKernelNameRefByPtr
+  return_type: const char*
+  params:
+    hostFunction:
+      type: const void*
+      dir: in
+      doc: Pointer of host function.
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream the kernel is executed on.
+  doc: Retrives kernel for a given host pointer, unless stated otherwise.
+  doxygen:
+    returns: The name of the passed kernel function object, or nullptr.
+- function: hipGetStreamDeviceId
+  return_type: int
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream of device executed on.
+  doc: Returns device ID on the stream.
+  doxygen:
+    returns: The device ID on the stream.

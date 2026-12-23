@@ -1,0 +1,15 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+# This group is for HIPrtc
+group: Runtime
+title: Runtime Compilation
+doc: This section describes the runtime compilation functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items: []

@@ -1,0 +1,2299 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Graph
+title: Graph Management
+doc: This section describes the graph management types & functions of HIP runtime API.
+doxygen:
+  note: hipGraph_t objects are not thread-safe. It is the user's responsibility to ensure that multiple
+    threads do not concurrently access the same hipGraph_t.
+  ingroup: API
+items:
+- function: hipStreamBeginCapture
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to initiate capture.'
+    mode:
+      type: hipStreamCaptureMode
+      dir: in
+      doc: '- Controls the interaction of this capture sequence with other API calls that are not safe.'
+  doc: Begins graph capture on a stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipStreamBeginCaptureToGraph
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to initiate capture.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Graph to capture into.'
+    dependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Dependencies of the first node captured in the stream. Can be NULL if numDependencies is
+        0.'
+    dependencyData:
+      type: const hipGraphEdgeData*
+      dir: in
+      doc: '- Optional array of data associated with each dependency.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    mode:
+      type: hipStreamCaptureMode
+      dir: in
+      doc: '- Controls the interaction of this capture sequence with other API calls that are not safe.'
+  doc: Begins graph capture on a stream to an existing graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    warning: param "const hipGraphEdgeData* dependencyData" is currently not supported and has to be passed
+      as nullptr. This API is marked as beta, meaning, while this is feature complete, it is still open
+      to changes and may have outstanding issues.
+- function: hipStreamEndCapture
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to end capture.'
+    pGraph:
+      type: hipGraph_t*
+      dir: out
+      doc: '- Captured graph. Set to NULL on every error.'
+  doc: Ends capture on a stream, returning the captured graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorStreamCaptureInvalidated
+    - hipErrorStreamCaptureUnjoined
+- function: hipStreamGetCaptureInfo
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream of which to get capture status from.'
+    pCaptureStatus:
+      type: hipStreamCaptureStatus*
+      dir: out
+      doc: '- Returns current capture status.'
+    pId:
+      type: unsigned long long*
+      dir: out
+      doc: '- Unique capture ID.'
+  doc: Get capture status of a stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorStreamCaptureImplicit
+- function: hipStreamGetCaptureInfo_v2
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream of which to get capture status from.'
+    captureStatus_out:
+      type: hipStreamCaptureStatus*
+      dir: out
+      doc: '- Returns current capture status.'
+    id_out:
+      type: unsigned long long*
+      default: 0
+      dir: out
+      doc: '- Unique capture ID.'
+    graph_out:
+      type: hipGraph_t*
+      default: 0
+      dir: out
+      doc: '- Returns the graph being captured into.'
+    dependencies_out:
+      type: const hipGraphNode_t**
+      default: 0
+      dir: out
+      doc: '- Pointer to an array of nodes representing the graphs dependencies.'
+    numDependencies_out:
+      type: size_t*
+      default: 0
+      dir: out
+      doc: '- Returns size of the array returned in dependencies_out.'
+  doc: Get stream's capture state
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorStreamCaptureImplicit
+- function: hipStreamIsCapturing
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream of which to get capture status from.'
+    pCaptureStatus:
+      type: hipStreamCaptureStatus*
+      dir: out
+      doc: '- Returns current capture status.'
+  doc: Get stream's capture state
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorStreamCaptureImplicit
+- function: hipStreamUpdateCaptureDependencies
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream that is being captured.
+    dependencies:
+      type: hipGraphNode_t*
+      dir: in
+      doc: Pointer to an array of nodes to add/replace.
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: Size of the dependencies array.
+    flags:
+      type: unsigned int
+      default: 0
+      dir: in
+      doc: 'Flag to update dependency set. Should be one of the values in enum #hipStreamUpdateCaptureDependenciesFlags.'
+  doc: Update the set of dependencies in a capturing stream
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorIllegalState
+    - hipErrorStreamCaptureInvalidated
+- function: hipThreadExchangeStreamCaptureMode
+  params:
+    mode:
+      type: hipStreamCaptureMode*
+      dir: in
+      doc: '- Pointer to mode value to swap with the current mode.'
+  doc: Swaps the stream capture mode of a thread.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphCreate
+  params:
+    pGraph:
+      type: hipGraph_t*
+      dir: out
+      doc: '- pointer to graph to create.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- flags for graph creation, must be 0.'
+  doc: Creates a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorMemoryAllocation
+- function: hipGraphDestroy
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- instance of graph to destroy.'
+  doc: Destroys a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddDependencies
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to add dependencies to.'
+    from:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Pointer to the graph nodes with dependencies to add from.'
+    to:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Pointer to the graph nodes to add dependencies to.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies to add.'
+  doc: Adds dependency edges to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphRemoveDependencies
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to remove dependencies from.'
+    from:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Array of nodes that provide the dependencies.'
+    to:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Array of dependent nodes.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies to remove.'
+  doc: Removes dependency edges from a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphGetEdges
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to get the edges from.'
+    from:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to the graph nodes to return edge endpoints.'
+    to:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to the graph nodes to return edge endpoints.'
+    numEdges:
+      type: size_t*
+      dir: out
+      doc: '- Returns number of edges.'
+  doc: Returns a graph's dependency edges.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      from and to may both be NULL, in which case this function only returns the number of edges in
+      numEdges. Otherwise, numEdges entries will be filled in. If numEdges is higher than the actual
+      number of edges, the remaining entries in from and to will be set to NULL, and the number of
+      edges actually returned will be written to numEdges.
+- function: hipGraphGetNodes
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to get the nodes from.'
+    nodes:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to return the graph nodes.'
+    numNodes:
+      type: size_t*
+      dir: out
+      doc: '- Returns the number of graph nodes.'
+  doc: Returns a graph's nodes.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      nodes may be NULL, in which case this function will return the number of nodes in numNodes.
+      Otherwise, numNodes entries will be filled in. If numNodes is higher than the actual number of
+      nodes, the remaining entries in nodes will be set to NULL, and the number of nodes actually
+      obtained will be returned in numNodes.
+- function: hipGraphGetRootNodes
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to get the nodes from.'
+    pRootNodes:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to return the graph''s root nodes.'
+    pNumRootNodes:
+      type: size_t*
+      dir: out
+      doc: '- Returns the number of graph''s root nodes.'
+  doc: Returns a graph's root nodes.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      pRootNodes may be NULL, in which case this function will return the number of root nodes in
+      pNumRootNodes. Otherwise, pNumRootNodes entries will be filled in. If pNumRootNodes is higher
+      than the actual number of root nodes, the remaining entries in pRootNodes will be set to NULL,
+      and the number of nodes actually obtained will be returned in pNumRootNodes.
+- function: hipGraphNodeGetDependencies
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Graph node to get the dependencies from.'
+    pDependencies:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to return the dependencies.'
+    pNumDependencies:
+      type: size_t*
+      dir: out
+      doc: '- Returns the number of graph node dependencies.'
+  doc: Returns a node's dependencies.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      pDependencies may be NULL, in which case this function will return the number of dependencies in
+      pNumDependencies. Otherwise, pNumDependencies entries will be filled in. If pNumDependencies is
+      higher than the actual number of dependencies, the remaining entries in pDependencies will be set
+      to NULL, and the number of nodes actually obtained will be returned in pNumDependencies.
+- function: hipGraphNodeGetDependentNodes
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Graph node to get the dependent nodes from.'
+    pDependentNodes:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to return the graph dependent nodes.'
+    pNumDependentNodes:
+      type: size_t*
+      dir: out
+      doc: '- Returns the number of graph node dependent nodes.'
+  doc: Returns a node's dependent nodes.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      pDependentNodes may be NULL, in which case this function will return the number of dependent
+      nodes in pNumDependentNodes. Otherwise, pNumDependentNodes entries will be filled in. If
+      pNumDependentNodes is higher than the actual number of dependent nodes, the remaining entries in
+      pDependentNodes will be set to NULL, and the number of nodes actually obtained will be returned
+      in pNumDependentNodes.
+- function: hipGraphNodeGetType
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node to get type of.'
+    pType:
+      type: hipGraphNodeType*
+      dir: out
+      doc: '- Returns the node''s type.'
+  doc: Returns a node's type.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphNodeGetLocalId
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node to query.'
+    nodeId:
+      type: unsigned int*
+      dir: out
+      doc: '- Returns the node ID.'
+  doc: Returns the local node ID of a graph node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      Returns the node ID of @p node in @p nodeId. The value matches the node ID reported by
+      #hipGraphDebugDotPrint. The local node ID and graph ID together uniquely identify the node.
+- function: hipGraphNodeGetToolsId
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node to query.'
+    toolsId:
+      type: unsigned long long*
+      dir: out
+      doc: '- Returns the ID used by tools.'
+  doc: Returns an ID used by tools to identify a graph node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+- function: hipGraphGetId
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Graph to query.'
+    graphId:
+      type: unsigned int*
+      dir: out
+      doc: '- Returns the graph ID.'
+  doc: Returns the ID of a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      Returns the ID of @p graph in @p graphId. The value matches the graph ID reported by
+      #hipGraphDebugDotPrint.
+- function: hipGraphExecGetId
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Executable graph to query.'
+    graphId:
+      type: unsigned int*
+      dir: out
+      doc: '- Returns the executable graph ID.'
+  doc: Returns the ID of an executable graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: Returns the ID of @p graphExec in @p graphId.
+- function: hipGraphDestroyNode
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- graph node to remove'
+  doc: Remove a node from the graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphClone
+  params:
+    pGraphClone:
+      type: hipGraph_t*
+      dir: out
+      doc: '- Returns newly created cloned graph.'
+    originalGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- original graph to clone from.'
+  doc: Clones a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorMemoryAllocation
+- function: hipGraphNodeFindInClone
+  params:
+    pNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Returns the cloned node.'
+    originalNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- original node handle.'
+    clonedGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Cloned graph to query.'
+  doc: Finds a cloned version of a node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphInstantiate
+  params:
+    pGraphExec:
+      type: hipGraphExec_t*
+      dir: out
+      doc: '- Pointer to instantiated executable graph.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to instantiate.'
+    pErrorNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to error node. In case an error occured during graph instantiation, it could modify
+        the corresponding node.'
+    pLogBuffer:
+      type: char*
+      dir: out
+      doc: '- Pointer to log buffer.'
+    bufferSize:
+      type: size_t
+      dir: out
+      doc: '- Size of the log buffer.'
+  doc: Creates an executable graph from a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+- function: hipGraphInstantiateWithFlags
+  params:
+    pGraphExec:
+      type: hipGraphExec_t*
+      dir: out
+      doc: '- Pointer to instantiated executable graph.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to instantiate.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- Flags to control instantiation.'
+  doc: Creates an executable graph from a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    warning: This API does not support any of flag and is behaving as hipGraphInstantiate.
+- function: hipGraphInstantiateWithParams
+  params:
+    pGraphExec:
+      type: hipGraphExec_t*
+      dir: out
+      doc: '- Pointer to instantiated executable graph.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to instantiate.'
+    instantiateParams:
+      type: hipGraphInstantiateParams*
+      dir: in
+      doc: '- Graph instantiation Params'
+  doc: Creates an executable graph from a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphLaunch
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of executable graph to launch.'
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Instance of stream in which to launch executable graph.'
+  doc: Launches an executable graph in the specified stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphUpload
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of executable graph to be uploaded.'
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Instance of stream to which the executable graph is uploaded to.'
+  doc: Uploads an executable graph to a stream
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to kernel graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Pointer to the dependencies on the kernel execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    nodeParams:
+      type: hipGraphNodeParams*
+      dir: in
+      doc: '- Pointer to the node parameters.'
+  doc: Creates a kernel execution node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecGetFlags
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Executable graph to get the flags from.'
+    flags:
+      type: unsigned long long*
+      dir: out
+      doc: '- Flags used to instantiate this executable graph.'
+  doc: Return the flags of an executable graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphNodeSetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters for.'
+    nodeParams:
+      type: hipGraphNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters to be set.'
+  doc: Updates parameters of a graph's node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDeviceFunction
+    - hipErrorNotSupported
+- function: hipGraphNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get parameters from.'
+    nodeParams:
+      type: hipGraphNodeParams*
+      dir: out
+      doc: '- Pointer to return the node''s type and parameters.'
+  doc: Returns a graph node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      Any pointers returned in \p nodeParams point to memory owned by the node. That memory remains
+      valid until the node is destroyed or its parameters are set, and must not be modified. A 1D
+      memcpy node is described by linear #hipMemcpy3DParms. Memcpy nodes that copy to or from a
+      symbol, driver memcpy nodes and batch memory operation nodes have no description in
+      #hipGraphNodeParams and return #hipErrorNotSupported.
+    note: Not yet available on the NVIDIA backend.
+- function: hipGraphExecNodeSetParams
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters to.'
+    nodeParams:
+      type: hipGraphNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters to be set.'
+  doc: Updates parameters of an executable graph's node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDeviceFunction
+    - hipErrorNotSupported
+- function: hipGraphExecDestroy
+  params:
+    graphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of executable graph to destroy.'
+  doc: Destroys an executable graph
+  doxygen:
+    returns:
+    - hipSuccess
+# Check whether an executable graph can be updated with a graph and perform the update if possible.
+- function: hipGraphExecUpdate
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of executable graph to update.'
+    hGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- graph that contains the updated parameters.'
+    hErrorNode_out:
+      type: hipGraphNode_t*
+      dir: in
+      doc: '- node which caused the permissibility check to forbid the update.'
+    updateResult_out:
+      type: hipGraphExecUpdateResult*
+      dir: in
+      doc: '- Return code whether the graph update was performed.'
+  doc: Check whether an executable graph can be updated with a graph and perform the update if * possible.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorGraphExecUpdateFailure
+- function: hipGraphAddKernelNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Pointer to the dependencies of the kernel execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of the dependencies.'
+    pNodeParams:
+      type: const hipKernelNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters of the kernel execution node.'
+  doc: Creates a kernel execution node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDeviceFunction
+- function: hipGraphKernelNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to get parameters from.'
+    pNodeParams:
+      type: hipKernelNodeParams*
+      dir: out
+      doc: '- pointer to the parameters'
+  doc: Gets kernel node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphKernelNodeSetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipKernelNodeParams*
+      dir: in
+      doc: '- const pointer to the parameters.'
+  doc: Sets a kernel node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecKernelNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipKernelNodeParams*
+      dir: in
+      doc: '- const pointer to the kernel node parameters.'
+  doc: Sets the parameters for a kernel node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphAddMemcpyNode
+  params:
+    phGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    hGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    dependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memcpy execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies.'
+    copyParams:
+      type: const HIP_MEMCPY3D*
+      dir: in
+      doc: '- const pointer to the parameters for the memory copy.'
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: '- context related to current device.'
+  doc: Creates a memcpy node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemcpyNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memcpy execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies.'
+    pCopyParams:
+      type: const hipMemcpy3DParms*
+      dir: in
+      doc: '- const pointer to the parameters for the memory copy.'
+  doc: Creates a memcpy node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemcpyNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to get parameters from.'
+    pNodeParams:
+      type: hipMemcpy3DParms*
+      dir: out
+      doc: '- pointer to the parameters.'
+  doc: Gets a memcpy node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemcpyNodeSetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to set parameters to.'
+    pNodeParams:
+      type: const hipMemcpy3DParms*
+      dir: in
+      doc: '- const pointer to the parameters.'
+  doc: Sets a memcpy node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphKernelNodeSetAttribute
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    attr:
+      type: hipKernelNodeAttrID
+      dir: in
+      doc: '- The attribute type to be set.'
+    value:
+      type: const hipKernelNodeAttrValue*
+      dir: in
+      doc: '- const pointer to the parameters.'
+  doc: Sets a node's attribute.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphKernelNodeGetAttribute
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    attr:
+      type: hipKernelNodeAttrID
+      dir: in
+      doc: '- The attribute type to be set.'
+    value:
+      type: hipKernelNodeAttrValue*
+      dir: in
+      doc: '- const pointer to the parameters.'
+  doc: Gets a node's attribute.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecMemcpyNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: hipMemcpy3DParms*
+      dir: in
+      doc: '- const pointer to the kernel node parameters.'
+  doc: Sets the parameters of a memcpy node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemcpyNode1D
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memcpy execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the source.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Creates a 1D memcpy node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemcpyNodeSetParams1D
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the source.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Sets a memcpy node's parameters to perform a 1-dimensional copy.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecMemcpyNodeSetParams1D
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the source.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Sets the parameters for a memcpy node in the given graphExec to perform a 1-dimensional copy.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemcpyNodeFromSymbol
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memcpy execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of the dependencies.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Creates a memcpy node to copy from a symbol on the device and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemcpyNodeSetParamsFromSymbol
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Sets a memcpy node's parameters to copy from a symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecMemcpyNodeSetParamsFromSymbol
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    dst:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory address of the destination.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: |-
+    Sets the parameters for a memcpy node in the given graphExec to copy from a symbol on the
+    * device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemcpyNodeToSymbol
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies on the memcpy execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the src.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Creates a memcpy node to copy to a symbol on the device and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemcpyNodeSetParamsToSymbol
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the src.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Sets a memcpy node's parameters to copy to a symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecMemcpyNodeSetParamsToSymbol
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    symbol:
+      type: const void*
+      dir: in
+      doc: '- Device symbol address.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Pointer to memory address of the src.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of the memory to copy.'
+    offset:
+      type: size_t
+      dir: in
+      doc: '- Offset from start of symbol in bytes.'
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: '- Type of memory copy.'
+  doc: Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemsetNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies on the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    pMemsetParams:
+      type: const hipMemsetParams*
+      dir: in
+      doc: '- const pointer to the parameters for the memory set.'
+  doc: Creates a memset node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemsetNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get parameters of.'
+    pNodeParams:
+      type: hipMemsetParams*
+      dir: out
+      doc: '- Pointer to the parameters.'
+  doc: Gets a memset node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemsetNodeSetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipMemsetParams*
+      dir: in
+      doc: '- Pointer to the parameters.'
+  doc: Sets a memset node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecMemsetNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipMemsetParams*
+      dir: in
+      doc: '- Pointer to the parameters.'
+  doc: Sets the parameters for a memset node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddHostNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to add the created node to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    pNodeParams:
+      type: const hipHostNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters.'
+  doc: Creates a host execution node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphHostNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get parameters of.'
+    pNodeParams:
+      type: hipHostNodeParams*
+      dir: out
+      doc: '- Pointer to the parameters.'
+  doc: Returns a host node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphHostNodeSetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipHostNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters.'
+  doc: Sets a host node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecHostNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- Instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set parameters of.'
+    pNodeParams:
+      type: const hipHostNodeParams*
+      dir: in
+      doc: '- Pointer to the parameters.'
+  doc: Sets the parameters for a host node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddChildGraphNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph to add the created node.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies of the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    childGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Graph to clone into this node'
+  doc: Creates a child graph node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphChildGraphNodeGetGraph
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get child graph of.'
+    pGraph:
+      type: hipGraph_t*
+      dir: out
+      doc: '- Pointer to get the graph.'
+  doc: Gets a handle to the embedded graph of a child graph node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecChildGraphNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of the executable graph with the node.'
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- node from the graph which was used to instantiate graphExec.'
+    childGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- child graph with updated parameters.'
+  doc: Updates node parameters in the child graph node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddEmptyNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph the node is added to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the node dependencies.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+  doc: Creates an empty node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddEventRecordNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph the node is added to.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the node dependencies.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- Event of the node.'
+  doc: Creates an event record node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphEventRecordNodeGetEvent
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get event of.'
+    event_out:
+      type: hipEvent_t*
+      dir: out
+      doc: '- Pointer to return the event.'
+  doc: Returns the event associated with an event record node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphEventRecordNodeSetEvent
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set event to.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- Pointer to the event.'
+  doc: Sets an event record node's event.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecEventRecordNodeSetEvent
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of the executable graph with the node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- node from the graph which was used to instantiate graphExec.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- pointer to the event.'
+  doc: Sets the event for an event record node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddEventWaitNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to graph node that is created.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph the node to be added.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the node dependencies.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- Event for the node.'
+  doc: Creates an event wait node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphEventWaitNodeGetEvent
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to get event of.'
+    event_out:
+      type: hipEvent_t*
+      dir: out
+      doc: '- Pointer to return the event.'
+  doc: Returns the event associated with an event wait node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphEventWaitNodeSetEvent
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Instance of the node to set event of.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- Pointer to the event.'
+  doc: Sets an event wait node's event.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecEventWaitNodeSetEvent
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of the executable graph with the node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- node from the graph which was used to instantiate graphExec.'
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: '- pointer to the event.'
+  doc: Sets the event for an event record node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemAllocNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to the graph node to create and add to the graph'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph node to be added'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Const pointer to the node dependencies'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies'
+    pNodeParams:
+      type: hipMemAllocNodeParams*
+      dir: inout
+      doc: '- Node parameters for memory allocation, returns a pointer to the allocated memory.'
+  doc: Creates a memory allocation node and adds it to a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemAllocNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Memory allocation node to query'
+    pNodeParams:
+      type: hipMemAllocNodeParams*
+      dir: out
+      doc: '- Parameters for the specified memory allocation node'
+  doc: Returns parameters for memory allocation node
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddMemFreeNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to the graph node to create and add to the graph'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph node to be added'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Const pointer to the node dependencies'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies'
+    dev_ptr:
+      type: void*
+      dir: in
+      doc: '- Pointer to the memory to be freed'
+  doc: Creates a memory free node and adds it to a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphMemFreeNodeGetParams
+  params:
+    node:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Memory free node to query'
+    dev_ptr:
+      type: void*
+      dir: out
+      doc: '- Device pointer of the specified memory free node'
+  doc: Returns parameters for memory free node
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDeviceGetGraphMemAttribute
+  params:
+    device:
+      type: int
+      dir: in
+      doc: '- Device to get attributes from'
+    attr:
+      type: hipGraphMemAttributeType
+      dir: in
+      doc: '- Attribute type to be queried'
+    value:
+      type: void*
+      dir: out
+      doc: '- Value of the queried attribute'
+  doc: Get the mem attribute for graphs.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+- function: hipDeviceSetGraphMemAttribute
+  params:
+    device:
+      type: int
+      dir: in
+      doc: '- Device to set attribute of.'
+    attr:
+      type: hipGraphMemAttributeType
+      dir: in
+      doc: '- Attribute type to be set.'
+    value:
+      type: void*
+      dir: in
+      doc: '- Value of the attribute.'
+  doc: Set the mem attribute for graphs.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+- function: hipDeviceGraphMemTrim
+  params:
+    device:
+      type: int
+      dir: in
+      doc: '- Device for which memory should be trimmed'
+  doc: Free unused memory reserved for graphs on a specific device and return it back to the OS.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+- function: hipUserObjectCreate
+  params:
+    object_out:
+      type: hipUserObject_t*
+      dir: out
+      doc: '- pointer to instace of userobj.'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- pointer to pass to destroy function.'
+    destroy:
+      type: hipHostFn_t
+      dir: in
+      doc: '- destroy callback to remove resource.'
+    initialRefcount:
+      type: unsigned int
+      dir: in
+      doc: '- reference to resource.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- flags passed to API.'
+  doc: Create an instance of userObject to manage lifetime of a resource.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipUserObjectRelease
+  params:
+    object:
+      type: hipUserObject_t
+      dir: in
+      doc: '- pointer to instace of userobj.'
+    count:
+      type: unsigned int
+      default: 1
+      dir: in
+      doc: '- reference to resource to be retained.'
+  doc: Release number of references to resource.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipUserObjectRetain
+  params:
+    object:
+      type: hipUserObject_t
+      dir: in
+      doc: '- pointer to instace of userobj.'
+    count:
+      type: unsigned int
+      default: 1
+      dir: in
+      doc: '- reference to resource to be retained.'
+  doc: Retain number of references to resource.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphRetainUserObject
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- pointer to graph to retain the user object for.'
+    object:
+      type: hipUserObject_t
+      dir: in
+      doc: '- pointer to instace of userobj.'
+    count:
+      type: unsigned int
+      default: 1
+      dir: in
+      doc: '- reference to resource to be retained.'
+    flags:
+      type: unsigned int
+      default: 0
+      dir: in
+      doc: '- flags passed to API.'
+  doc: Retain user object for graphs.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphReleaseUserObject
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- pointer to graph to retain the user object for.'
+    object:
+      type: hipUserObject_t
+      dir: in
+      doc: '- pointer to instace of userobj.'
+    count:
+      type: unsigned int
+      default: 1
+      dir: in
+      doc: '- reference to resource to be retained.'
+  doc: Release user object from graphs.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphDebugDotPrint
+  params:
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- graph object for which DOT file has to be generated.'
+    path:
+      type: const char*
+      dir: in
+      doc: '- path to write the DOT file.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Flags from hipGraphDebugDotFlags to get additional node information.'
+  doc: Write a DOT file describing graph structure.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorOperatingSystem
+- function: hipGraphKernelNodeCopyAttributes
+  params:
+    hSrc:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Source node. For list of attributes see ::hipKernelNodeAttrID.'
+    hDst:
+      type: hipGraphNode_t
+      dir: out
+      doc: '- Destination node.'
+  doc: Copies attributes from source node to destination node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    details: |-
+      Copies attributes from source node to destination node.
+      Both node must have the same context.
+- function: hipGraphNodeSetEnabled
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- The executable graph in which to set the specified node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    isEnabled:
+      type: unsigned int
+      dir: in
+      doc: '- Node is enabled if != 0, otherwise the node is disabled.'
+  doc: Enables or disables the specified node in the given graphExec
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Sets hNode to be either enabled or disabled. Disabled nodes are functionally equivalent
+      to empty nodes until they are reenabled. Existing node parameters are not affected by
+      disabling/enabling the node.
+
+      The node is identified by the corresponding hNode in the non-executable graph, from which the
+      executable graph was instantiated.
+
+      hNode must not have been removed from the original graph.
+    note: Currently only kernel, memset and memcpy nodes are supported.
+- function: hipGraphNodeGetEnabled
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- The executable graph in which to set the specified node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    isEnabled:
+      type: unsigned int*
+      dir: out
+      doc: '- Location to return the enabled status of the node.'
+  doc: Query whether a node in the given graphExec is enabled
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Sets isEnabled to 1 if hNode is enabled, or 0 if it is disabled.
+
+      The node is identified by the corresponding node in the non-executable graph, from which the
+      executable graph was instantiated.
+
+      hNode must not have been removed from the original graph.
+    note: Currently only kernel, memset and memcpy nodes are supported.
+- function: hipGraphAddExternalSemaphoresWaitNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- pointer to the graph node to create.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- instance of the graph to add the created node.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies on the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- the number of the dependencies.'
+    nodeParams:
+      type: const hipExternalSemaphoreWaitNodeParams*
+      dir: in
+      doc: -pointer to the parameters.
+  doc: Creates a external semaphor wait node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphAddExternalSemaphoresSignalNode
+  params:
+    pGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- pointer to the graph node to create.'
+    graph:
+      type: hipGraph_t
+      dir: in
+      doc: '- instance of the graph to add the created node.'
+    pDependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies on the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- the number of the dependencies.'
+    nodeParams:
+      type: const hipExternalSemaphoreSignalNodeParams*
+      dir: in
+      doc: -pointer to the parameters.
+  doc: Creates a external semaphor signal node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExternalSemaphoresSignalNodeSetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    nodeParams:
+      type: const hipExternalSemaphoreSignalNodeParams*
+      dir: in
+      doc: '- Pointer to the params to be set.'
+  doc: Updates node parameters in the external semaphore signal node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExternalSemaphoresWaitNodeSetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    nodeParams:
+      type: const hipExternalSemaphoreWaitNodeParams*
+      dir: in
+      doc: '- Pointer to the params to be set.'
+  doc: Updates node parameters in the external semaphore wait node.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExternalSemaphoresSignalNodeGetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    params_out:
+      type: hipExternalSemaphoreSignalNodeParams*
+      dir: out
+      doc: '- Pointer to params.'
+  doc: Returns external semaphore signal node params.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExternalSemaphoresWaitNodeGetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    params_out:
+      type: hipExternalSemaphoreWaitNodeParams*
+      dir: out
+      doc: '- Pointer to params.'
+  doc: Returns external semaphore wait node params.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecExternalSemaphoresSignalNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- The executable graph in which to set the specified node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    nodeParams:
+      type: const hipExternalSemaphoreSignalNodeParams*
+      dir: in
+      doc: '- Pointer to the params to be set.'
+  doc: Updates node parameters in the external semaphore signal node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGraphExecExternalSemaphoresWaitNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- The executable graph in which to set the specified node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node from the graph from which graphExec was instantiated.'
+    nodeParams:
+      type: const hipExternalSemaphoreWaitNodeParams*
+      dir: in
+      doc: '- Pointer to the params to be set.'
+  doc: Updates node parameters in the external semaphore wait node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphMemcpyNodeGetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to get parameters from.'
+    nodeParams:
+      type: HIP_MEMCPY3D*
+      dir: out
+      doc: '- pointer to the parameters.'
+  doc: Gets a memcpy node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphMemcpyNodeSetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to Set parameters for.'
+    nodeParams:
+      type: const HIP_MEMCPY3D*
+      dir: out
+      doc: '- pointer to the parameters.'
+  doc: Sets a memcpy node's parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphAddMemsetNode
+  params:
+    phGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- pointer to graph node to create.'
+    hGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- instance of graph to add the created node to.'
+    dependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- const pointer to the dependencies on the memset execution node.'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- number of the dependencies.'
+    memsetParams:
+      type: const hipMemsetParams*
+      dir: in
+      doc: '- const pointer to the parameters for the memory set.'
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: '- cotext related to current device.'
+  doc: Creates a memset node and adds it to a graph.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphAddMemFreeNode
+  params:
+    phGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Pointer to the graph node to create and add to the graph'
+    hGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Instance of the graph the node to be added'
+    dependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Const pointer to the node dependencies'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- The number of dependencies'
+    dptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: '- Pointer to the memory to be freed'
+  doc: Creates a memory free node and adds it to a graph
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphExecMemcpyNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of the executable graph with the node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to set parameters to.'
+    copyParams:
+      type: const HIP_MEMCPY3D*
+      dir: in
+      doc: '- const pointer to the memcpy node params.'
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: '- cotext related to current device.'
+  doc: Sets the parameters for a memcpy node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDrvGraphExecMemsetNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- instance of the executable graph with the node.'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- instance of the node to set parameters to.'
+    memsetParams:
+      type: const hipMemsetParams*
+      dir: in
+      doc: '- pointer to the parameters.'
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: '- cotext related to current device.'
+  doc: Sets the parameters for a memset node in the given graphExec.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue

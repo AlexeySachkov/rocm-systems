@@ -1,0 +1,4056 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Memory
+title: Memory Management
+doxygen:
+  details: |-
+    This section describes the memory management functions of HIP runtime API.
+    The following CUDA APIs are not currently supported:
+    - cudaMalloc3D
+    - cudaMalloc3DArray
+    - TODO - more 2D, 3D, array APIs here.
+  ingroup: API
+items:
+- function: hipPointerSetAttribute
+  params:
+    value:
+      type: const void*
+      dir: in
+      doc: Sets pointer attribute value
+    attribute:
+      type: hipPointer_attribute
+      dir: in
+      doc: Attribute to set
+    ptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to set attributes for
+  doc: Sets information on the specified pointer.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+- function: hipPointerGetAttributes
+  params:
+    attributes:
+      type: hipPointerAttribute_t*
+      dir: out
+      doc: attributes for the specified pointer
+    ptr:
+      type: const void*
+      dir: in
+      doc: pointer to get attributes for
+  doc: Returns attributes for the specified pointer
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    details: |-
+      The output parameter 'attributes' has a member named 'type' that describes what memory the
+      pointer is associated with, such as device memory, host memory, managed memory, and others.
+      Otherwise, the API cannot handle the pointer and returns #hipErrorInvalidValue.
+    note:
+    - 'The unrecognized memory type is unsupported to keep the HIP functionality backward compatibility
+      due to #hipMemoryType enum values.'
+    - The current behavior of this HIP API corresponds to the CUDA API before version 11.0.
+    see: hipPointerGetAttribute
+- function: hipPointerGetAttribute
+  params:
+    data:
+      type: void*
+      dir: inout
+      doc: Returned pointer attribute value
+    attribute:
+      type: hipPointer_attribute
+      dir: in
+      doc: Attribute to query for
+    ptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to get attributes for
+  doc: Returns information about the specified pointer.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipPointerGetAttributes
+- function: hipDrvPointerGetAttributes
+  params:
+    numAttributes:
+      type: unsigned int
+      dir: in
+      doc: number of attributes to query for
+    attributes:
+      type: hipPointer_attribute*
+      dir: in
+      doc: attributes to query for
+    data:
+      type: void**
+      dir: inout
+      doc: a two-dimensional containing pointers to memory locations where the result of each attribute
+        query will be written to
+    ptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: pointer to get attributes for
+  doc: Returns information about the specified pointer.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipPointerGetAttribute
+- group: External
+  title: External Resource Interoperability
+  doc: This section describes the external resource interoperability functions of HIP runtime API.
+  doxygen:
+    ingroup: API
+  items:
+  - function: hipImportExternalSemaphore
+    params:
+      extSem_out:
+        type: hipExternalSemaphore_t*
+        dir: out
+        doc: External semaphores to be waited on
+      semHandleDesc:
+        type: const hipExternalSemaphoreHandleDesc*
+        dir: in
+        doc: Semaphore import handle descriptor
+    doc: Imports an external semaphore.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+      note: This API is currently not supported on Linux.
+  - function: hipSignalExternalSemaphoresAsync
+    params:
+      extSemArray:
+        type: const hipExternalSemaphore_t*
+        dir: in
+        doc: External semaphores to be waited on
+      paramsArray:
+        type: const hipExternalSemaphoreSignalParams*
+        dir: in
+        doc: Array of semaphore parameters
+      numExtSems:
+        type: unsigned int
+        dir: in
+        doc: Number of semaphores to wait on
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: Stream to enqueue the wait operations in
+    doc: Signals a set of external semaphore objects.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+      note: This API is currently not supported on Linux.
+  - function: hipWaitExternalSemaphoresAsync
+    params:
+      extSemArray:
+        type: const hipExternalSemaphore_t*
+        dir: in
+        doc: External semaphores to be waited on
+      paramsArray:
+        type: const hipExternalSemaphoreWaitParams*
+        dir: in
+        doc: Array of semaphore parameters
+      numExtSems:
+        type: unsigned int
+        dir: in
+        doc: Number of semaphores to wait on
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: Stream to enqueue the wait operations in
+    doc: Waits on a set of external semaphore objects
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+      note: This API is currently not supported on Linux.
+  - function: hipDestroyExternalSemaphore
+    params:
+      extSem:
+        type: hipExternalSemaphore_t
+        dir: in
+        doc: handle to an external memory object
+    doc: Destroys an external semaphore object and releases any references to the underlying resource.
+      Any outstanding signals or waits must have completed before the semaphore is destroyed.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+      note: This API is currently not supported on Linux.
+  - function: hipImportExternalMemory
+    params:
+      extMem_out:
+        type: hipExternalMemory_t*
+        dir: out
+        doc: Returned handle to an external memory object
+      memHandleDesc:
+        type: const hipExternalMemoryHandleDesc*
+        dir: in
+        doc: Memory import handle descriptor
+    doc: Imports an external memory object.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+  - function: hipExternalMemoryGetMappedBuffer
+    params:
+      devPtr:
+        type: void**
+        dir: out
+        doc: Returned device pointer to buffer
+      extMem:
+        type: hipExternalMemory_t
+        dir: in
+        doc: Handle to external memory object
+      bufferDesc:
+        type: const hipExternalMemoryBufferDesc*
+        dir: in
+        doc: Buffer descriptor
+    doc: Maps a buffer onto an imported memory object.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+  - function: hipDestroyExternalMemory
+    params:
+      extMem:
+        type: hipExternalMemory_t
+        dir: in
+        doc: External memory object to be destroyed
+    doc: Destroys an external memory object.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      - hipErrorInvalidValue
+  - function: hipExternalMemoryGetMappedMipmappedArray
+    params:
+      mipmap:
+        type: hipMipmappedArray_t*
+        dir: out
+        doc: mipmapped array to return
+      extMem:
+        type: hipExternalMemory_t
+        dir: in
+        doc: external memory object handle
+      mipmapDesc:
+        type: const hipExternalMemoryMipmappedArrayDesc*
+        dir: in
+        doc: external mipmapped array descriptor
+    doc: Maps a mipmapped array onto an external memory object.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorInvalidResourceHandle
+      details: Returned mipmapped array must be freed using hipFreeMipmappedArray.
+      see: hipImportExternalMemory, hipDestroyExternalMemory, hipExternalMemoryGetMappedBuffer, hipFreeMipmappedArray
+- function: hipMalloc
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: Pointer to the allocated memory
+    size:
+      type: size_t
+      dir: in
+      doc: Requested memory size
+  doc: Allocate memory on the default accelerator
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    - code: hipErrorInvalidValue
+      when: bad context, null *ptr
+    details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+    see: hipMallocPitch, hipFree, hipMallocArray, hipFreeArray, hipMalloc3D, hipMalloc3DArray, hipHostFree,
+      hipHostMalloc
+- function: hipExtMallocWithFlags
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: Pointer to the allocated memory
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Requested memory size
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Type of memory allocation
+  doc: Allocate memory on the default accelerator
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    - code: hipErrorInvalidValue
+      when: bad context, null *ptr
+    details: |-
+      If requested memory size is 0, no memory is allocated, *ptr returns nullptr, and #hipSuccess
+      is returned.
+
+      The memory allocation flag should be either #hipDeviceMallocDefault,
+      #hipDeviceMallocFinegrained, #hipDeviceMallocUncached, or #hipMallocSignalMemory.
+      If the flag is any other value, the API returns #hipErrorInvalidValue.
+    see: hipMallocPitch, hipFree, hipMallocArray, hipFreeArray, hipMalloc3D, hipMalloc3DArray, hipHostFree,
+      hiHostMalloc
+- group: MemoryD
+  title: Memory Management
+  deprecated: true
+  doc: This section describes the deprecated memory management functions of HIP runtime API.
+  doxygen:
+    ingroup: Memory
+  items:
+  - function: hipMallocHost
+    deprecated: use hipHostMalloc instead
+    params:
+      ptr:
+        type: void**
+        dir: out
+        doc: Pointer to the allocated host pinned memory
+      size:
+        type: size_t
+        dir: in
+        doc: Requested memory size
+    doc: Allocate pinned host memory
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorOutOfMemory
+      details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+      warning: This API is deprecated, use hipHostMalloc() instead
+  - function: hipMemAllocHost
+    deprecated: use hipHostMalloc instead
+    params:
+      ptr:
+        type: void**
+        dir: out
+        doc: Pointer to the allocated host pinned memory
+      size:
+        type: size_t
+        dir: in
+        doc: Requested memory size
+    doc: Allocate pinned host memory
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorOutOfMemory
+      details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+      warning: This API is deprecated, use hipHostMalloc() instead
+- function: hipHostMalloc
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: Pointer to the allocated host pinned memory
+    size:
+      type: size_t
+      dir: in
+      doc: Requested memory size in bytes If size is 0, no memory is allocated, *ptr returns nullptr,
+        and hipSuccess is returned.
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Type of host memory allocation. See the description of flags in hipSetDeviceFlags.
+  doc: Allocates device accessible page locked (pinned) host memory
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    details: |-
+      This API allocates pinned host memory which is mapped into the address space of all GPUs
+      in the system, the memory can be accessed directly by the GPU device, and can be read or
+      written with much higher bandwidth than pageable memory obtained with functions such as
+      malloc().
+
+      Using the pinned host memory, applications can implement faster data transfers for HostToDevice
+      and DeviceToHost. The runtime tracks the hipHostMalloc allocations and can avoid some of the
+      setup required for regular unpinned memory.
+
+      When the memory accesses are infrequent, zero-copy memory can be a good choice, for coherent
+      allocation. GPU can directly access the host memory over the CPU/GPU interconnect, without need
+      to copy the data.
+
+      Currently the allocation granularity is 4KB for the API.
+
+      Developers need to choose proper allocation flag with consideration of synchronization.
+
+      If no input for flags, it will be the default pinned memory allocation on the host.
+    see: hipSetDeviceFlags, hiptHostFree
+- group: MemoryM
+  title: Managed Memory
+  doc: This section describes the managed memory management functions of HIP runtime API.
+  doxygen:
+    note: The managed memory management APIs are implemented on Linux, under developement on Windows.
+    ingroup: Memory
+  items:
+  - function: hipMallocManaged
+    params:
+      dev_ptr:
+        type: void**
+        dir: out
+        doc: '- pointer to allocated device memory'
+      size:
+        type: size_t
+        dir: in
+        doc: '- requested allocation size in bytes, it should be granularity of 4KB'
+      flags:
+        type: unsigned int
+        default: hipMemAttachGlobal
+        dir: in
+        doc: '- must be either hipMemAttachGlobal or hipMemAttachHost (defaults to hipMemAttachGlobal)'
+    doc: Allocates memory that will be automatically managed by HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorMemoryAllocation
+      - hipErrorNotSupported
+      - hipErrorInvalidValue
+      details: |-
+        This API is used for managed memory, allows data be shared and accessible to both CPU and
+        GPU using a single pointer.
+
+        The API returns the allocation pointer, managed by HMM, can be used further to execute kernels
+        on device and fetch data between the host and device as needed.
+
+        If HMM is not supported, the function behaves the same as @p hipMallocHost .
+      note: It is recommend to do the capability check before call this API.
+  - function: hipMemPrefetchAsync
+    params:
+      dev_ptr:
+        type: const void*
+        dir: in
+        doc: pointer to be prefetched
+      count:
+        type: size_t
+        dir: in
+        doc: size in bytes for prefetching
+      device:
+        type: int
+        dir: in
+        doc: destination device to prefetch to
+      stream:
+        type: hipStream_t
+        default: 0
+        dir: in
+        doc: stream to enqueue prefetch operation
+    doc: Prefetches memory to the specified destination device using HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      note: This API is implemented on Linux and is under development on Microsoft Windows.
+  - function: hipMemPrefetchAsync_v2
+    params:
+      dev_ptr:
+        type: const void*
+        dir: in
+        doc: pointer to be prefetched
+      count:
+        type: size_t
+        dir: in
+        doc: size in bytes for prefetching
+      location:
+        type: hipMemLocation
+        dir: in
+        doc: destination location to prefetch to
+      flags:
+        type: unsigned int
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        default: 0
+        dir: in
+        doc: stream to enqueue prefetch operation
+    doc: Prefetches memory to the specified destination device using HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      note: This API is implemented on Linux and is under development on Microsoft Windows.
+  - function: hipMemPrefetchBatchAsync
+    params:
+      dev_ptrs:
+        type: void**
+        dir: in
+        doc: pointers to the memory ranges to prefetch
+      sizes:
+        type: size_t*
+        dir: in
+        doc: sizes in bytes of the memory ranges to prefetch
+      count:
+        type: size_t
+        dir: in
+        doc: number of memory ranges to prefetch
+      prefetch_locs:
+        type: hipMemLocation*
+        dir: in
+        doc: locations to prefetch the memory ranges to
+      prefetch_loc_idxs:
+        type: size_t*
+        dir: in
+        doc: indices of the memory ranges to prefetch
+      num_prefetch_locs:
+        type: size_t
+        dir: in
+        doc: number of locations to prefetch
+      flags:
+        type: unsigned long long
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: stream to enqueue the prefetch operation
+    doc: Prefetches a batch of memory ranges to the specified locations using HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      note: This API is implemented on Linux and is under development on Microsoft Windows.
+  - function: hipMemDiscardBatchAsync
+    params:
+      dev_ptrs:
+        type: void**
+        dir: in
+        doc: pointers to the memory ranges to discard
+      sizes:
+        type: size_t*
+        dir: in
+        doc: sizes in bytes of the memory ranges to discard
+      count:
+        type: size_t
+        dir: in
+        doc: number of memory ranges to discard
+      flags:
+        type: unsigned long long
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: stream to enqueue the discard operation
+    doc: Discards a batch of memory ranges asynchronously.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      note:
+      - All memory ranges must be managed memory allocated via hipMallocManaged or system-allocated memory
+        (if device supports pageable memory access).
+      - This API is implemented on Linux and requires XNACK to be enabled.
+      - This API is marked as beta, meaning, while this is feature complete, it is still open to changes
+        and may have outstanding issues.
+      warning:
+      - Reading from a discarded range without first writing or prefetching to it will return an indeterminate
+        value.
+      - Concurrent reads, writes, or prefetches to discarded ranges result in undefined behavior.
+      see: hipMemPrefetchBatchAsync, hipMallocManaged
+  - function: hipDrvMemDiscardBatchAsync
+    params:
+      dptrs:
+        type: hipDeviceptr_t*
+        dir: in
+        doc: pointers to the memory ranges to discard
+      sizes:
+        type: size_t*
+        dir: in
+        doc: sizes in bytes of the memory ranges to discard
+      count:
+        type: size_t
+        dir: in
+        doc: number of memory ranges to discard
+      flags:
+        type: unsigned long long
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: stream to enqueue the discard operation
+    doc: Discards a batch of memory ranges asynchronously (driver API variant).
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      note: This is the driver API variant that uses hipDeviceptr_t instead of void*. Both hipMemDiscardBatchAsync
+        and hipDrvMemDiscardBatchAsync use the same internal implementation.
+      warning: Reading from a discarded range without first writing or prefetching to it will return an
+        indeterminate value.
+      see: hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync, hipMallocManaged
+  - function: hipMemDiscardAndPrefetchBatchAsync
+    params:
+      dptrs:
+        type: void**
+        dir: in
+        doc: pointers to the memory ranges
+      sizes:
+        type: size_t*
+        dir: in
+        doc: sizes in bytes of the memory ranges
+      count:
+        type: size_t
+        dir: in
+        doc: number of memory ranges
+      prefetchLocs:
+        type: hipMemLocation*
+        dir: in
+        doc: array of target locations for prefetching
+      prefetchLocIdxs:
+        type: size_t*
+        dir: in
+        doc: indices mapping each range to a prefetch location
+      numPrefetchLocs:
+        type: size_t
+        dir: in
+        doc: number of unique prefetch locations
+      flags:
+        type: unsigned long long
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: stream to enqueue the operation
+    doc: Discards and prefetches a batch of memory ranges asynchronously.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      details: |-
+        Semantically equivalent to calling @p hipMemDiscardBatchAsync followed by
+        @p hipMemPrefetchBatchAsync, but combines both operations into a single
+        command submission for reduced overhead.
+      note:
+      - All memory ranges must be managed memory allocated via hipMallocManaged or system-allocated memory
+        (if device supports pageable memory access).
+      - This API is implemented on Linux and requires XNACK to be enabled.
+      - This API is marked as beta, meaning, while this is feature complete, it is still open to changes
+        and may have outstanding issues.
+      warning: Reading from a discarded range without first writing or prefetching to it will return an
+        indeterminate value.
+      see: hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync, hipMallocManaged
+  - function: hipDrvMemDiscardAndPrefetchBatchAsync
+    params:
+      dptrs:
+        type: hipDeviceptr_t*
+        dir: in
+        doc: pointers to the memory ranges
+      sizes:
+        type: size_t*
+        dir: in
+        doc: sizes in bytes of the memory ranges
+      count:
+        type: size_t
+        dir: in
+        doc: number of memory ranges
+      prefetchLocs:
+        type: hipMemLocation*
+        dir: in
+        doc: array of target locations for prefetching
+      prefetchLocIdxs:
+        type: size_t*
+        dir: in
+        doc: indices mapping each range to a prefetch location
+      numPrefetchLocs:
+        type: size_t
+        dir: in
+        doc: number of unique prefetch locations
+      flags:
+        type: unsigned long long
+        dir: in
+        doc: flags for future use, must be zero now.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: stream to enqueue the operation
+    doc: Discards and prefetches a batch of memory ranges asynchronously (driver API variant).
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      note: This is the driver API variant that uses hipDeviceptr_t instead of void*.
+      see: hipMemDiscardAndPrefetchBatchAsync, hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync
+  # Deprecated since 800. Introduced in 700.
+  - if: (HIP_TARGET_API_VERSION >= 700 && HIP_TARGET_API_VERSION < 800) || defined(HIP_ABI_IMPL)
+    then:
+    - function: hipMemAdvise_v2
+      params:
+        dev_ptr:
+          type: const void*
+          dir: in
+          doc: pointer to memory to set the advice for
+        count:
+          type: size_t
+          dir: in
+          doc: size in bytes of the memory range, it should be CPU page size alligned.
+        advice:
+          type: hipMemoryAdvise
+          dir: in
+          doc: advice to be applied for the specified memory range
+        location:
+          type: hipMemLocation
+          dir: in
+          doc: location to apply the advice for
+      doc: Advise about the usage of a given memory range to HIP.
+      doxygen:
+        returns:
+        - hipSuccess
+        - hipErrorInvalidValue
+        details: |-
+          This HIP API advises about the usage to be applied on unified memory allocation in the
+          range starting from the pointer address devPtr, with the size of count bytes.
+          The memory range must refer to managed memory allocated via the API hipMallocManaged, and the
+          range will be handled with proper round down and round up respectively in the driver to
+          be aligned to CPU page size, the same way as corresponding CUDA API behaves in CUDA version 8.0
+          and afterwards.
+        note: This API is implemented on Linux and is under development on Microsoft Windows.
+  # Deprecated since 800.
+  - if: HIP_TARGET_API_VERSION < 800 || defined(HIP_ABI_IMPL)
+    then:
+    - function: hipMemAdvise
+      params:
+        dev_ptr:
+          type: const void*
+          dir: in
+          doc: pointer to memory to set the advice for
+        count:
+          type: size_t
+          dir: in
+          doc: size in bytes of the memory range, it should be CPU page size alligned.
+        advice:
+          type: hipMemoryAdvise
+          dir: in
+          doc: advice to be applied for the specified memory range
+        device:
+          type: int
+          dir: in
+          doc: device to apply the advice for
+      doc: Advise about the usage of a given memory range to HIP.
+      doxygen:
+        returns:
+        - hipSuccess
+        - hipErrorInvalidValue
+        details: |-
+          This HIP API advises about the usage to be applied on unified memory allocation in the
+          range starting from the pointer address devPtr, with the size of count bytes.
+          The memory range must refer to managed memory allocated via the API hipMallocManaged, and the
+          range will be handled with proper round down and round up respectively in the driver to
+          be aligned to CPU page size, the same way as corresponding CUDA API behaves in CUDA version 8.0
+          and afterwards.
+        note: This API is implemented on Linux and is under development on Microsoft Windows.
+  # Latest
+  - if: HIP_TARGET_API_VERSION >= 800 && !defined(HIP_ABI_IMPL)
+    then:
+    - function: hipMemAdvise_v2
+      params:
+        dev_ptr:
+          type: const void*
+        count:
+          type: size_t
+        advice:
+          type: hipMemoryAdvise
+        location:
+          type: hipMemLocation
+    - function: hipMemAdvise
+      specifiers:
+      - static
+      - inline
+      params:
+        dev_ptr:
+          type: const void*
+          dir: in
+          doc: pointer to memory to set the advice for
+        count:
+          type: size_t
+          dir: in
+          doc: size in bytes of the memory range, it should be CPU page size alligned.
+        advice:
+          type: hipMemoryAdvise
+          dir: in
+          doc: advice to be applied for the specified memory range
+        location:
+          type: hipMemLocation
+          dir: in
+          doc: location to apply the advice for
+      doc: Advise about the usage of a given memory range to HIP.
+      doxygen:
+        returns:
+        - hipSuccess
+        - hipErrorInvalidValue
+        details: |-
+          This HIP API advises about the usage to be applied on unified memory allocation in the
+          range starting from the pointer address devPtr, with the size of count bytes.
+          The memory range must refer to managed memory allocated via the API hipMallocManaged, and the
+          range will be handled with proper round down and round up respectively in the driver to
+          be aligned to CPU page size, the same way as corresponding CUDA API behaves in CUDA version 8.0
+          and afterwards.
+        note:
+        - This API is implemented on Linux and is under development on Microsoft Windows.
+        - Since 7.16, this API is an alias to the old hipMemAdvise_v2 API.
+      body: return hipMemAdvise_v2(dev_ptr, count, advice, location);
+  - function: hipMemRangeGetAttribute
+    params:
+      data:
+        type: void*
+        dir: inout
+        doc: a pointer to a memory location where the result of each attribute query will be written to
+      data_size:
+        type: size_t
+        dir: in
+        doc: the size of data
+      attribute:
+        type: hipMemRangeAttribute
+        dir: in
+        doc: the attribute to query
+      dev_ptr:
+        type: const void*
+        dir: in
+        doc: start of the range to query
+      count:
+        type: size_t
+        dir: in
+        doc: size of the range to query
+    doc: Query an attribute of a given memory range in HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      note: This API is implemented on Linux and is under development on Microsoft Windows.
+  - function: hipMemRangeGetAttributes
+    params:
+      data:
+        type: void**
+        dir: inout
+        doc: a two-dimensional array containing pointers to memory locations where the result of each
+          attribute query will be written to
+      data_sizes:
+        type: size_t*
+        dir: in
+        doc: an array, containing the sizes of each result
+      attributes:
+        type: hipMemRangeAttribute*
+        dir: in
+        doc: the attribute to query
+      num_attributes:
+        type: size_t
+        dir: in
+        doc: an array of attributes to query (numAttributes and the number of attributes in this array
+          should match)
+      dev_ptr:
+        type: const void*
+        dir: in
+        doc: start of the range to query
+      count:
+        type: size_t
+        dir: in
+        doc: size of the range to query
+    doc: Query attributes of a given memory range in HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      note: This API is implemented on Linux and is under development on Microsoft Windows.
+  - function: hipStreamAttachMemAsync
+    params:
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: '- stream in which to enqueue the attach operation'
+      dev_ptr:
+        type: void*
+        dir: in
+        doc: '- pointer to memory (must be a pointer to managed memory or to a valid host-accessible region
+          of system-allocated memory)'
+      length:
+        type: size_t
+        default: 0
+        dir: in
+        doc: '- length of memory (defaults to zero)'
+      flags:
+        type: unsigned int
+        default: hipMemAttachSingle
+        dir: in
+        doc: '- must be one of hipMemAttachGlobal, hipMemAttachHost or hipMemAttachSingle (defaults to
+          hipMemAttachSingle)'
+    doc: Attach memory to a stream asynchronously in HIP.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: 'This API is under development. Currently it is a no-operation (NOP) function on AMD GPUs
+        and returns #hipSuccess.'
+- group: StreamO
+  title: Stream Ordered Memory Allocator
+  doc: This section describes Stream Ordered Memory Allocator functions of HIP runtime API.
+  doxygen:
+    details: |-
+      The asynchronous allocator allows the user to allocate and free in stream order.
+      All asynchronous accesses of the allocation must happen between the stream executions of
+      the allocation and the free. If the memory is accessed outside of the promised stream order,
+      a use before allocation / use after free error  will cause undefined behavior.
+
+      The allocator is free to reallocate the memory as long as it can guarantee that compliant memory
+      accesses will not overlap temporally. The allocator may refer to internal stream ordering as well
+      as inter-stream dependencies (such as HIP events and null stream dependencies) when establishing
+      the temporal guarantee. The allocator may also insert inter-stream dependencies to establish
+      the temporal guarantee.  Whether or not a device supports the integrated stream ordered memory
+      allocator may be queried by calling @p hipDeviceGetAttribute with the device attribute
+      @p hipDeviceAttributeMemoryPoolsSupported
+    note: APIs in this section are implemented on Linux, under development on Windows.
+    ingroup: Memory
+  items:
+  - function: hipMallocAsync
+    params:
+      dev_ptr:
+        type: void**
+        dir: out
+        doc: Returned device pointer of memory allocation
+      size:
+        type: size_t
+        dir: in
+        doc: Number of bytes to allocate
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: The stream establishing the stream ordering contract and the memory pool to allocate from
+    doc: Allocates memory with stream ordered semantics
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      - hipErrorOutOfMemory
+      details: |-
+        Inserts a memory allocation operation into @p stream.
+        A pointer to the allocated memory is returned immediately in *dptr.
+        The allocation must not be accessed until the allocation operation completes.
+        The allocation comes from the memory pool associated with the stream's device.
+      note:
+      - The default memory pool of a device contains device memory from that device.
+      - Basic stream ordering allows future work submitted into the same stream to use the allocation.
+        Stream query, stream synchronize, and HIP events can be used to guarantee that the allocation
+        operation completes before work submitted in a separate stream runs.
+      - During stream capture, this function results in the creation of an allocation node. In this case,
+        the allocation is owned by the graph instead of the memory pool. The memory pool's properties
+        are used to set the node's creation parameters.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipFreeAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+        hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipFreeAsync
+    params:
+      dev_ptr:
+        type: void*
+        dir: in
+        doc: Pointer to device memory to free
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: The stream, where the destruciton will occur according to the execution order
+    doc: Frees memory with stream ordered semantics
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      details: |-
+        Inserts a free operation into @p stream.
+        The allocation must not be used after stream execution reaches the free.
+        After this API returns, accessing the memory from any subsequent work launched on the GPU
+        or querying its pointer attributes results in undefined behavior.
+      note: During stream capture, this function results in the creation of a free node and must therefore
+        be passed the address of a graph allocation.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+        hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMemPoolTrimTo
+    params:
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: The memory pool to trim allocations
+      min_bytes_to_hold:
+        type: size_t
+        dir: in
+        doc: If the pool has less than min_bytes_to_hold reserved, then the TrimTo operation is a no-op.
+          Otherwise the memory pool will contain at least min_bytes_to_hold bytes reserved after the operation.
+    doc: Releases freed memory back to the OS
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      details: |-
+        Releases memory back to the OS until the pool contains fewer than @p min_bytes_to_keep
+        reserved bytes, or there is no more memory that the allocator can safely release.
+        The allocator cannot release OS allocations that back outstanding asynchronous allocations.
+        The OS allocations may happen at different granularity from the user allocations.
+      note:
+      - Allocations that have not been freed count as outstanding.
+      - Allocations that have been asynchronously freed but whose completion has not been observed on
+        the host (eg. by a synchronize) can count as outstanding.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+        hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMemPoolSetAttribute
+    params:
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: The memory pool to modify
+      attr:
+        type: hipMemPoolAttr
+        dir: in
+        doc: The attribute to modify
+      value:
+        type: void*
+        dir: in
+        doc: Pointer to the value to assign
+    doc: Sets attributes of a memory pool
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      details: |-
+        Supported attributes are:
+        - @p hipMemPoolAttrReleaseThreshold: (value type = cuuint64_t)
+                                         Amount of reserved memory in bytes to hold onto before trying
+                                         to release memory back to the OS. When more than the release
+                                         threshold bytes of memory are held by the memory pool, the
+                                         allocator will try to release memory back to the OS on the
+                                         next call to stream, event or context synchronize. (default 0)
+        - @p hipMemPoolReuseFollowEventDependencies: (value type = int)
+                                         Allow @p hipMallocAsync to use memory asynchronously freed
+                                         in another stream as long as a stream ordering dependency
+                                         of the allocating stream on the free action exists.
+                                         HIP events and null stream interactions can create the required
+                                         stream ordered dependencies. (default enabled)
+        - @p hipMemPoolReuseAllowOpportunistic: (value type = int)
+                                         Allow reuse of already completed frees when there is no
+        dependency between the free and allocation. (default enabled)
+        - @p hipMemPoolReuseAllowInternalDependencies: (value type = int)
+                                         Allow @p hipMallocAsync to insert new stream dependencies
+                                         in order to establish the stream ordering required to reuse
+                                         a piece of memory released by @p hipFreeAsync (default enabled).
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
+        hipDeviceSetMemPool, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMemPoolGetAttribute
+    params:
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: The memory pool to get attributes of
+      attr:
+        type: hipMemPoolAttr
+        dir: in
+        doc: The attribute to get
+      value:
+        type: void*
+        dir: in
+        doc: Retrieved value
+    doc: Gets attributes of a memory pool
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      details: |-
+        Supported attributes are:
+        - @p hipMemPoolAttrReleaseThreshold: (value type = cuuint64_t)
+                                         Amount of reserved memory in bytes to hold onto before trying
+                                         to release memory back to the OS. When more than the release
+                                         threshold bytes of memory are held by the memory pool, the
+                                         allocator will try to release memory back to the OS on the
+                                         next call to stream, event or context synchronize. (default 0)
+        - @p hipMemPoolReuseFollowEventDependencies: (value type = int)
+                                         Allow @p hipMallocAsync to use memory asynchronously freed
+                                         in another stream as long as a stream ordering dependency
+                                         of the allocating stream on the free action exists.
+                                         HIP events and null stream interactions can create the required
+                                         stream ordered dependencies. (default enabled)
+        - @p hipMemPoolReuseAllowOpportunistic: (value type = int)
+                                         Allow reuse of already completed frees when there is no
+        dependency between the free and allocation. (default enabled)
+        - @p hipMemPoolReuseAllowInternalDependencies: (value type = int)
+                                         Allow @p hipMallocAsync to insert new stream dependencies
+                                         in order to establish the stream ordering required to reuse
+                                         a piece of memory released by @p hipFreeAsync (default enabled).
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolTrimTo, hipDeviceSetMemPool,
+        hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMemPoolSetAccess
+    params:
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: Memory pool for acccess change
+      desc_list:
+        type: const hipMemAccessDesc*
+        dir: in
+        doc: Array of access descriptors. Each descriptor instructs the access to enable for a single
+          gpu
+      count:
+        type: size_t
+        dir: in
+        doc: Number of descriptors in the map array.
+    doc: Controls visibility of the specified pool between devices
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
+        hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolGetAccess
+  - function: hipMemPoolGetAccess
+    params:
+      flags:
+        type: hipMemAccessFlags*
+        dir: out
+        doc: Accessibility of the memory pool from the specified location/device
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: Memory pool being queried
+      location:
+        type: hipMemLocation*
+        dir: in
+        doc: Location/device for memory pool access
+    doc: Returns the accessibility of a pool from a device
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      details: Returns the accessibility of the pool's memory from the specified location.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
+        hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess
+  - function: hipMemPoolCreate
+    params:
+      mem_pool:
+        type: hipMemPool_t*
+        dir: out
+        doc: Contains createed memory pool
+      pool_props:
+        type: const hipMemPoolProps*
+        dir: in
+        doc: Memory pool properties
+    doc: Creates a memory pool
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      details: |-
+        Creates a HIP memory pool and returns the handle in @p mem_pool. The @p pool_props determines
+        the properties of the pool such as the backing device and IPC capabilities.
+
+        By default, the memory pool will be accessible from the device it is allocated on.
+      note: Specifying hipMemHandleTypeNone creates a memory pool that will not support IPC.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolDestroy,
+        hipMemPoolTrimTo, hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMemPoolDestroy
+    params:
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: Memory pool for destruction
+    doc: Destroys the specified memory pool
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      details: |-
+        If any pointers obtained from this pool haven't been freed or
+        the pool has free operations that haven't completed
+        when @p hipMemPoolDestroy is invoked, the function will return immediately and the
+        resources associated with the pool will be released automatically
+        once there are no more outstanding allocations.
+
+        Destroying the current mempool of a device sets the default mempool of
+        that device as the current mempool for that device.
+      note: A device's default memory pool cannot be destroyed.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolCreate
+        hipMemPoolTrimTo, hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+  - function: hipMallocFromPoolAsync
+    params:
+      dev_ptr:
+        type: void**
+        dir: out
+        doc: Returned device pointer
+      size:
+        type: size_t
+        dir: in
+        doc: Number of bytes to allocate
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: The pool to allocate from
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: The stream establishing the stream ordering semantic
+    doc: Allocates memory from a specified pool with stream ordered semantics.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      - hipErrorOutOfMemory
+      details: |-
+        Inserts an allocation operation into @p stream.
+        A pointer to the allocated memory is returned immediately in @p dev_ptr.
+        The allocation must not be accessed until the allocation operation completes.
+        The allocation comes from the specified memory pool.
+
+        Basic stream ordering allows future work submitted into the same stream to use the allocation.
+        Stream query, stream synchronize, and HIP events can be used to guarantee that the allocation
+        operation completes before work submitted in a separate stream runs.
+      note:
+      - The specified memory pool may be from a device different than that of the specified @p stream.
+      - During stream capture, this function results in the creation of an allocation node. In this case,
+        the allocation is owned by the graph instead of the memory pool. The memory pool's properties
+        are used to set the node's creation parameters.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolCreate hipMemPoolTrimTo, hipDeviceSetMemPool,
+        hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess,
+  - function: hipMemPoolExportToShareableHandle
+    params:
+      shared_handle:
+        type: void*
+        dir: out
+        doc: Pointer to the location in which to store the requested handle
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: Pool to export
+      handle_type:
+        type: hipMemAllocationHandleType
+        dir: in
+        doc: The type of handle to create
+      flags:
+        type: unsigned int
+        dir: in
+        doc: Must be 0
+    doc: Exports a memory pool to the requested handle type.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorOutOfMemory
+      details: |-
+        Given an IPC capable mempool, create an OS handle to share the pool with another process.
+        A recipient process can convert the shareable handle into a mempool with @p
+        hipMemPoolImportFromShareableHandle. Individual pointers can then be shared with the @p
+        hipMemPoolExportPointer and @p hipMemPoolImportPointer APIs. The implementation of what the
+        shareable handle is and how it can be transferred is defined by the requested handle type.
+      note: To create an IPC capable mempool, create a mempool with a @p hipMemAllocationHandleType other
+        than @p hipMemHandleTypeNone.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMemPoolImportFromShareableHandle
+  - function: hipMemPoolImportFromShareableHandle
+    params:
+      mem_pool:
+        type: hipMemPool_t*
+        dir: out
+        doc: Returned memory pool
+      shared_handle:
+        type: void*
+        dir: in
+        doc: OS handle of the pool to open
+      handle_type:
+        type: hipMemAllocationHandleType
+        dir: in
+        doc: The type of handle being imported
+      flags:
+        type: unsigned int
+        dir: in
+        doc: Must be 0
+    doc: Imports a memory pool from a shared handle.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorOutOfMemory
+      details: Specific allocations can be imported from the imported pool with @p hipMemPoolImportPointer.
+      note: Imported memory pools do not support creating new allocations. As such imported memory pools
+        may not be used in @p hipDeviceSetMemPool or @p hipMallocFromPoolAsync calls.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMemPoolExportToShareableHandle
+  - function: hipMemPoolExportPointer
+    params:
+      export_data:
+        type: hipMemPoolPtrExportData*
+        dir: out
+        doc: Returned export data
+      dev_ptr:
+        type: void*
+        dir: in
+        doc: Pointer to memory being exported
+    doc: Export data to share a memory pool allocation between processes.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorOutOfMemory
+      details: |-
+        Constructs @p export_data for sharing a specific allocation from an already shared memory pool.
+        The recipient process can import the allocation with the @p hipMemPoolImportPointer api.
+        The data is not a handle and may be shared through any IPC mechanism.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMemPoolImportPointer
+  - function: hipMemPoolImportPointer
+    params:
+      dev_ptr:
+        type: void**
+        dir: out
+        doc: Pointer to imported memory
+      mem_pool:
+        type: hipMemPool_t
+        dir: in
+        doc: Memory pool from which to import a pointer
+      export_data:
+        type: hipMemPoolPtrExportData*
+        dir: in
+        doc: Data specifying the memory to import
+    doc: Import a memory pool allocation from another process.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotInitialized
+      - hipErrorOutOfMemory
+      details: |-
+        Returns in @p dev_ptr a pointer to the imported memory.
+        The imported memory must not be accessed before the allocation operation completes
+        in the exporting process. The imported memory must be freed from all importing processes before
+        being freed in the exporting process. The pointer may be freed with @p hipFree
+        or @p hipFreeAsync. If @p hipFreeAsync is used, the free must be completed
+        on the importing process before the free operation on the exporting process.
+      note: The @p hipFreeAsync api may be used in the exporting process before the @p hipFreeAsync operation
+        completes in its stream as long as the @p hipFreeAsync in the exporting process specifies a stream
+        with a stream dependency on the importing process's @p hipFreeAsync.
+      warning: This API is marked as Beta. While this feature is complete, it can change and might have
+        outstanding issues.
+      see: hipMemPoolExportPointer
+  - function: hipMemSetMemPool
+    params:
+      location:
+        type: hipMemLocation*
+        dir: in
+        doc: location type to set the memory pool, currently only hipMemLocationTypeDevice is supported
+      type:
+        type: hipMemAllocationType
+        dir: in
+        doc: allocation type for which to set the default memory pool, currently only hipMemAllocationTypePinned
+          & hipMemAllocationTypeManaged are supported
+      pool:
+        type: hipMemPool_t
+        dir: in
+        doc: memory pool to set
+    doc: Sets memory pool for memory location and allocation type.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+  - function: hipMemGetMemPool
+    params:
+      pool:
+        type: hipMemPool_t*
+        dir: out
+        doc: returns memory pool to retrieve.
+      location:
+        type: hipMemLocation*
+        dir: in
+        doc: location type to get the memory pool, currently only hipMemLocationTypeDevice is supported
+      type:
+        type: hipMemAllocationType
+        dir: in
+        doc: allocation type for which to get the default memory pool, currently only hipMemAllocationTypePinned
+          & hipMemAllocationTypeManaged are supported
+    doc: Retrieves memory pool for a given memory location and allocation type.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+  - function: hipMemGetDefaultMemPool
+    params:
+      memPool:
+        type: hipMemPool_t*
+        dir: out
+        doc: Returned memory pool
+      location:
+        type: hipMemLocation*
+        dir: in
+        doc: location type for which to get the default memory pool, currently only hipMemLocationTypeDevice
+          is supported
+      type:
+        type: hipMemAllocationType
+        dir: in
+        doc: allocation type for which to get the default memory pool, currently only hipMemAllocationTypePinned
+          & hipMemAllocationTypeManaged are supported
+    doc: Returns the default memory pool for a given location and allocation type
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+- function: hipHostAlloc
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: Pointer to the allocated host pinned memory
+    size:
+      type: size_t
+      dir: in
+      doc: Requested memory size in bytes
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Type of host memory allocation see below
+  doc: Allocate device accessible page locked host memory
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    - hipErrorInvalidValue
+    details: |-
+      If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+
+      Flags:
+      - #hipHostAllocDefault   Default pinned memory allocation on the host.
+      - #hipHostAllocPortable  Memory is considered allocated by all contexts.
+      - #hipHostAllocMapped    Map the allocation into the address space for the current device.
+      - #hipHostAllocWriteCombined  Allocates the memory as write-combined.
+      - #hipHostAllocUncached  Allocate the host memory on extended fine grained access system
+                               memory pool
+- function: hipHostGetDevicePointer
+  params:
+    devPtr:
+      type: void**
+      dir: out
+      doc: Device Pointer mapped to passed host pointer
+    hstPtr:
+      type: void*
+      dir: in
+      doc: Host Pointer allocated through hipHostMalloc
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Flags to be passed for extension
+  doc: Get Device pointer from Host Pointer allocated through hipHostMalloc
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorOutOfMemory
+    see: hipSetDeviceFlags, hipHostMalloc
+- function: hipHostGetFlags
+  params:
+    flagsPtr:
+      type: unsigned int*
+      dir: out
+      doc: Memory location to store flags
+    hostPtr:
+      type: void*
+      dir: in
+      doc: Host Pointer allocated through hipHostMalloc
+  doc: Return flags associated with host pointer
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    see: hipHostMalloc
+- function: hipHostRegister
+  params:
+    hostPtr:
+      type: void*
+      dir: in
+      doc: Pointer to host memory to be registered.
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Size of the host memory
+    flags:
+      type: unsigned int
+      dir: in
+      doc: See below.
+  doc: Register host memory so it can be accessed from the current device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    details: |2-
+       Flags:
+       - #hipHostRegisterDefault   Memory is Mapped and Portable
+       - #hipHostRegisterPortable  Memory is considered registered by all contexts.  HIP only supports
+      one context so this is always assumed true.
+       - #hipHostRegisterMapped    Map the allocation into the address space for the current device.
+      The device pointer can be obtained with #hipHostGetDevicePointer.
+       - #hipExtHostRegisterUncached  Map the host memory onto extended fine grained access system
+      memory pool.
+
+       After registering the memory, use #hipHostGetDevicePointer to obtain the mapped device pointer.
+       On many systems, the mapped device pointer will have a different value than the mapped host
+      pointer.  Applications must use the device pointer in device code, and the host pointer in host
+      code.
+
+       On some systems, registered memory is pinned.  On some systems, registered memory may not be
+      actually be pinned but uses OS or hardware facilities to all GPU access to the host memory.
+
+       Developers are strongly encouraged to register memory blocks which are aligned to the host
+      cache-line size. (typically 64-bytes but can be obtains from the CPUID instruction).
+
+       If registering non-aligned pointers, the application must take care when register pointers from
+      the same cache line on different devices.  HIP's coarse-grained synchronization model does not
+      guarantee correct results if different devices write to different parts of the same cache block -
+      typically one of the writes will "win" and overwrite data from the other registered memory
+      region.
+
+      Unregistering large pinned allocations through hipHostUnregister, or
+      during process termination, requires synchronous kernel-level page-table
+      cleanup and unmapping. This operation can incur significant delays and
+      may trigger kernel CPU soft-lockup warnings.
+
+      For large shared-memory workloads, use Shared Virtual Memory (SVM) via
+      hipMallocManaged or Heterogeneous Memory Management (HMM)-based memory
+      management instead.
+    warning: Avoid registering very large host memory allocations (for example, multi-gigabyte buffers
+      such as LLM KV caches) with hipHostRegister.
+    see: hipHostUnregister, hipHostGetFlags, hipHostGetDevicePointer
+- function: hipHostUnregister
+  params:
+    hostPtr:
+      type: void*
+      dir: in
+      doc: 'Host pointer previously registered with #hipHostRegister'
+  doc: Un-register host pointer
+  doxygen:
+    returns: Error code
+    see: hipHostRegister
+- function: hipMallocPitch
+  params:
+    ptr:
+      type: void**
+      dir: out
+      doc: Pointer to the allocated device memory
+    pitch:
+      type: size_t*
+      dir: out
+      doc: Pitch for allocation (in bytes)
+    width:
+      type: size_t
+      dir: in
+      doc: Requested pitched allocation width (in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Requested pitched allocation height
+  doc: Allocates at least width (in bytes) * height bytes of linear memory Padding may occur to ensure
+    alighnment requirements are met for the given row The change in width size due to padding will be
+    returned in *pitch. Currently the alignment is set to 128 bytes
+  doxygen:
+    returns: Error code
+    details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+    see: hipMalloc, hipFree, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
+      hipHostMalloc
+- function: hipMemAllocPitch
+  params:
+    dptr:
+      type: hipDeviceptr_t*
+      dir: out
+      doc: Pointer to the allocated device memory
+    pitch:
+      type: size_t*
+      dir: out
+      doc: Pitch for allocation (in bytes)
+    widthInBytes:
+      type: size_t
+      dir: in
+      doc: Requested pitched allocation width (in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Requested pitched allocation height
+    elementSizeBytes:
+      type: unsigned int
+      dir: in
+      doc: The size of element bytes, should be 4, 8 or 16
+  doc: |2-
+     Allocates at least width (in bytes) * height bytes of linear memory
+     Padding may occur to ensure alighnment requirements are met for the given row
+     The change in width size due to padding will be returned in *pitch.
+     Currently the alignment is set to 128 bytes
+  doxygen:
+    returns: Error code
+    details: |2-
+       If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
+       The intended usage of pitch is as a separate parameter of the allocation, used to compute
+      addresses within the 2D array. Given the row and column of an array element of type T, the
+      address is computed as: T* pElement = (T*)((char*)BaseAddress + Row * Pitch) + Column;
+    see: hipMalloc, hipFree, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
+      hipHostMalloc
+- function: hipFree
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: Pointer to memory to be freed
+  doc: Free memory allocated by the HIP-Clang hip memory allocation API. This API performs an implicit
+    hipDeviceSynchronize() call. If pointer is NULL, the hip runtime is initialized and hipSuccess is
+    returned.
+  doxygen:
+    returns:
+    - hipSuccess
+    - code: hipErrorInvalidDevicePointer
+      when: pointer is invalid, including host pointers allocated with hipHostMalloc
+    see: hipMalloc, hipMallocPitch, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
+      hipHostMalloc
+- function: hipFreeHost
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: Pointer to memory to be freed
+  doc: Frees page-locked memory This API performs an implicit hipDeviceSynchronize() call. If pointer
+    is NULL, the hip runtime is initialized and hipSuccess is returned.
+  doxygen:
+    returns:
+    - hipSuccess
+    - code: hipErrorInvalidValue
+      when: pointer is invalid, including device pointers allocated with hipMalloc
+- function: hipHostFree
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: Pointer to memory to be freed
+  doc: Free memory allocated by the HIP-Clang hip host memory allocation API This API performs an implicit
+    hipDeviceSynchronize() call. If pointer is NULL, the hip runtime is initialized and hipSuccess is
+    returned.
+  doxygen:
+    returns:
+    - hipSuccess
+    - code: hipErrorInvalidValue
+      when: pointer is invalid, including device pointers allocated with hipMalloc
+    see: hipMalloc, hipMallocPitch, hipFree, hipMallocArray, hipFreeArray, hipMalloc3D, hipMalloc3DArray,
+      hipHostMalloc
+    ingroup: MemoryD
+- function: hipMemcpy
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being copy to
+    src:
+      type: const void*
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Kind of transfer
+  doc: Copy data from src to dst.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    details: |2-
+       It supports memory from host to device,
+       device to host, device to device and host to host
+       The src and dst must not overlap.
+
+       For hipMemcpy, the copy is always performed by the current device (set by hipSetDevice).
+       For multi-gpu or peer-to-peer configurations, it is recommended to set the current device to the
+       device where the src data is physically located. For optimal peer-to-peer copies, the copy
+      device must be able to access the src and dst pointers (by calling hipDeviceEnablePeerAccess with
+      copy agent as the current device and src/dst as the peerDevice argument.  if this is not done,
+      the hipMemcpy will still work, but will perform the copy using a staging buffer on the host.
+       Calling hipMemcpy with dst and src pointers that do not match the hipMemcpyKind results in
+       undefined behavior.
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyWithStream
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being copy to
+    src:
+      type: const void*
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Kind of transfer
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Valid stream
+  doc: Memory copy on the stream. It allows single or multiple devices to do memory copy on single or
+    multiple streams. The operation is akin to hipMemcpyAsync + hipStreamSynchronize. Since it is a sync
+    API, it is not allowed during graph capture.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    - hipErrorContextIsDestroyed
+    see: hipMemcpy, hipStreamCreate, hipStreamSynchronize, hipStreamDestroy, hipSetDevice, hipLaunchKernelGGL
+- function: hipMemcpyHtoD
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data being copy to
+    src:
+      type: const void*
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+  doc: Copy data from Host to Device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyDtoH
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being copy to
+    src:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+  doc: Copy data from Device to Host
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyDtoD
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data being copy to
+    src:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+  doc: Copy data from Device to Device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyAtoD
+  params:
+    dstDevice:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Destination device pointer
+    srcArray:
+      type: hipArray_t
+      dir: in
+      doc: Source array
+    srcOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of source array
+    ByteCount:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+  doc: Copies from one 1D array to device memory.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyDtoA
+  params:
+    dstArray:
+      type: hipArray_t
+      dir: out
+      doc: Destination array
+    dstOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of destination array
+    srcDevice:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Source device pointer
+    ByteCount:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+  doc: Copies from device memory to a 1D array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyAtoA
+  params:
+    dstArray:
+      type: hipArray_t
+      dir: out
+      doc: Destination array
+    dstOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of destination array
+    srcArray:
+      type: hipArray_t
+      dir: in
+      doc: Source array
+    srcOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of source array
+    ByteCount:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+  doc: Copies from one 1D array to another.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyHtoDAsync
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data being copy to
+    src:
+      type: const void*
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Copy data from Host to Device asynchronously
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyDtoHAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being copy to
+    src:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Copy data from Device to Host asynchronously
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyDtoDAsync
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data being copy to
+    src:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Copy data from Device to Device asynchronously
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyAtoHAsync
+  params:
+    dstHost:
+      type: void*
+      dir: out
+      doc: Destination pointer
+    srcArray:
+      type: hipArray_t
+      dir: in
+      doc: Source array
+    srcOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of source array
+    ByteCount:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Copies from one 1D array to host memory.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipMemcpyHtoAAsync
+  params:
+    dstArray:
+      type: hipArray_t
+      dir: out
+      doc: Destination array
+    dstOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of destination array
+    srcHost:
+      type: const void*
+      dir: in
+      doc: Source host pointer
+    ByteCount:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Copies from host memory to a 1D array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost, hipMemAllocPitch,
+      hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH,
+      hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync, hipMemcpyDtoH, hipMemcpyDtoHAsync,
+      hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
+      hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
+- function: hipModuleGetGlobal
+  params:
+    dptr:
+      type: hipDeviceptr_t*
+      dir: out
+      doc: Returns global device pointer
+    bytes:
+      type: size_t*
+      dir: out
+      doc: Returns global size in bytes
+    hmod:
+      type: hipModule_t
+      dir: in
+      doc: Module to retrieve global from
+    name:
+      type: const char*
+      dir: in
+      doc: Name of global to retrieve
+  doc: Returns a global pointer from a module.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotFound
+    - hipErrorInvalidContext
+    details: |2-
+       Returns in *dptr and *bytes the pointer and size of the global of name name located in module
+      hmod. If no variable of that name exists, it returns hipErrorNotFound. A registered
+      `__device__` global that the compiler dropped from the loaded code object is also reported as
+      hipErrorNotFound (the runtime no longer aborts). Both parameters dptr and bytes are optional.
+      If one of them is NULL, it is ignored and hipSuccess is returned.
+    ingroup: Module
+- function: hipGetSymbolAddress
+  params:
+    devPtr:
+      type: void**
+      dir: out
+      doc: pointer to the device associated the symbole
+    symbol:
+      type: const void*
+      dir: in
+      doc: pointer to the symbole of the device
+  doc: Gets device pointer associated with symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidSymbol
+- function: hipGetSymbolSize
+  params:
+    size:
+      type: size_t*
+      dir: out
+      doc: pointer to the size
+    symbol:
+      type: const void*
+      dir: in
+      doc: pointer to the device symbole
+  doc: Gets the size of the given symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGetProcAddress
+  params:
+    symbol:
+      type: const char*
+      dir: in
+      doc: The Symbol name of the driver function to request.
+    pfn:
+      type: void**
+      dir: out
+      doc: Output pointer to the requested driver function.
+    hipVersion:
+      type: int
+      dir: in
+      doc: The HIP version for the requested driver function symbol. HIP version is defined as 100*version_major
+        + version_minor. For example, in HIP 6.1, the hipversion is 601, for the symbol function "hipGetDeviceProperties",
+        the specified hipVersion 601 is greater or equal to the version 600, the symbol function will
+        be handle properly as backend compatible function.
+    flags:
+      type: uint64_t
+      dir: in
+      doc: Currently only default flag is suppported.
+    symbolStatus:
+      type: hipDriverProcAddressQueryResult*
+      dir: out
+      doc: Optional enumeration for returned status of searching for symbol driver function based on the
+        input hipVersion.
+  doc: Gets the pointer of requested HIP driver function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: Returns hipSuccess if the returned pfn is addressed to the pointer of found driver function.
+- function: hipMemcpyToSymbol
+  params:
+    symbol:
+      type: const void*
+      dir: out
+      doc: pointer to the device symbole
+    src:
+      type: const void*
+      dir: in
+      doc: pointer to the source address
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: size in bytes to copy
+    offset:
+      type: size_t
+      default: 0
+      dir: in
+      doc: offset in bytes from start of symbole
+    kind:
+      type: hipMemcpyKind
+      default: hipMemcpyHostToDevice
+      dir: in
+      doc: type of memory transfer
+  doc: Copies data to the given symbol on the device. Symbol HIP APIs allow a kernel to define a device-side
+    data symbol which can be accessed on the host side. The symbol can be in __constant or device space.
+    Note that the symbol name needs to be encased in the HIP_SYMBOL macro. This also applies to hipMemcpyFromSymbol,
+    hipGetSymbolAddress, and hipGetSymbolSize. For detailed usage, see the <a href="https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_porting_guide.html#memcpytosymbol">memcpyToSymbol
+    example</a> in the HIP Porting Guide.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemcpyToSymbolAsync
+  params:
+    symbol:
+      type: const void*
+      dir: out
+      doc: pointer to the device symbole
+    src:
+      type: const void*
+      dir: in
+      doc: pointer to the source address
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: size in bytes to copy
+    offset:
+      type: size_t
+      dir: in
+      doc: offset in bytes from start of symbole
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: type of memory transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: stream identifier
+  doc: Copies data to the given symbol on the device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemcpyFromSymbol
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Returns pointer to destinition memory address
+    symbol:
+      type: const void*
+      dir: in
+      doc: Pointer to the symbole address on the device
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Size in bytes to copy
+    offset:
+      type: size_t
+      default: 0
+      dir: in
+      doc: Offset in bytes from the start of symbole
+    kind:
+      type: hipMemcpyKind
+      default: hipMemcpyDeviceToHost
+      dir: in
+      doc: Type of memory transfer
+  doc: Copies data from the given symbol on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemcpyFromSymbolAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Returns pointer to destinition memory address
+    symbol:
+      type: const void*
+      dir: in
+      doc: pointer to the symbole address on the device
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: size in bytes to copy
+    offset:
+      type: size_t
+      dir: in
+      doc: offset in bytes from the start of symbole
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: type of memory transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: stream identifier
+  doc: Copies data from the given symbol on the device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemcpyAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being copy to
+    src:
+      type: const void*
+      dir: in
+      doc: Data being copy from
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of memory transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Copies data from src to dst asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorUnknown
+    details: |2-
+       The copy is always performed by the device associated with the specified stream.
+
+       For multi-gpu or peer-to-peer configurations, it is recommended to use a stream which is
+      attached to the device where the src data is physically located.
+       For optimal peer-to-peer copies, the copy device must be able to access the src and dst
+      pointers (by calling hipDeviceEnablePeerAccess) with copy agent as the current device and
+      src/dest as the peerDevice argument. If enabling device peer access is not done, the memory copy
+      will still work, but will perform the copy using a staging buffer on the host.
+    note: For transfers between device memory and pageable (not pinned) host memory, the function might
+      be synchronous with respect to the host. If pageable memory must first be staged to pinned memory,
+      the runtime may synchronize with the stream and stage the copy into pinned memory. For asynchronous
+      transfers, use hipHostMalloc to allocate the host memory.
+    see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpy2DFromArray,
+      hipMemcpyArrayToArray, hipMemcpy2DArrayToArray, hipMemcpyToSymbol, hipMemcpyFromSymbol, hipMemcpy2DAsync,
+      hipMemcpyToArrayAsync, hipMemcpy2DToArrayAsync, hipMemcpyFromArrayAsync, hipMemcpy2DFromArrayAsync,
+      hipMemcpyToSymbolAsync, hipMemcpyFromSymbolAsync
+- function: hipMemset
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Data being filled
+    value:
+      type: int
+      dir: in
+      doc: Value to be set
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Data size in bytes
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dest with the constant byte value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+- function: hipMemsetD8
+  params:
+    dest:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data ptr to be filled
+    value:
+      type: unsigned char
+      dir: in
+      doc: Value to be set
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dest with the constant byte value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+- function: hipMemsetD8Async
+  params:
+    dest:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data ptr to be filled
+    value:
+      type: unsigned char
+      dir: in
+      doc: Constant value to be set
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dest with the constant byte value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    details: |-
+      hipMemsetD8Async() is asynchronous with respect to the host, so the call may return before the
+      memset is complete. The operation can optionally be associated to a stream by passing a non-zero
+      stream argument. If stream is non-zero, the operation may overlap with operations in other
+      streams.
+- function: hipMemsetD16
+  params:
+    dest:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data ptr to be filled
+    value:
+      type: unsigned short
+      dir: in
+      doc: Constant value to be set
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dest with the constant short value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+- function: hipMemsetD16Async
+  params:
+    dest:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data ptr to be filled
+    value:
+      type: unsigned short
+      dir: in
+      doc: Constant value to be set
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dest with the constant short value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    details: |-
+      hipMemsetD16Async() is asynchronous with respect to the host, so the call may return before the
+      memset is complete. The operation can optionally be associated to a stream by passing a non-zero
+      stream argument. If stream is non-zero, the operation may overlap with operations in other
+      streams.
+- function: hipMemsetD32
+  params:
+    dest:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Data being filled
+    value:
+      type: int
+      dir: in
+      doc: Constant value to be set
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+  doc: Fills the memory area pointed to by dest with the constant integer value for specified number of
+    times.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+- function: hipMemsetAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Pointer to device memory
+    value:
+      type: int
+      dir: in
+      doc: Value to set for each byte of specified memory
+    sizeBytes:
+      type: size_t
+      dir: in
+      doc: Size in bytes to set
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills the first sizeBytes bytes of the memory area pointed to by dev with the constant byte value
+    value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      hipMemsetAsync() is asynchronous with respect to the host, so the call may return before the
+      memset is complete. The operation can optionally be associated to a stream by passing a non-zero
+      stream argument. If stream is non-zero, the operation may overlap with operations in other
+      streams.
+- function: hipMemsetD32Async
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: out
+      doc: Pointer to device memory
+    value:
+      type: int
+      dir: in
+      doc: Value to set for each byte of specified memory
+    count:
+      type: size_t
+      dir: in
+      doc: Number of values to be set
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills the memory area pointed to by dev with the constant integer value for specified number of
+    times.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |2-
+       hipMemsetD32Async() is asynchronous with respect to the host, so the call may return before the
+      memset is complete. The operation can optionally be associated to a stream by passing a non-zero
+      stream argument. If stream is non-zero, the operation may overlap with operations in other
+      streams.
+- function: hipMemset2D
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Pointer to 2D device memory
+    pitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of 2D device memory, unused if height equals 1
+    value:
+      type: int
+      dir: in
+      doc: Constant value to set for each byte of specified memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width size in bytes in 2D memory
+    height:
+      type: size_t
+      dir: in
+      doc: Height size in bytes in 2D memory
+  doc: Fills the memory area pointed to by dst with the constant value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemset2DAsync
+  params:
+    dst:
+      type: void*
+      dir: in
+      doc: Pointer to 2D device memory
+    pitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of 2D device memory, unused if height equals 1
+    value:
+      type: int
+      dir: in
+      doc: Value to set for each byte of specified memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width size in bytes in 2D memory
+    height:
+      type: size_t
+      dir: in
+      doc: Height size in bytes in 2D memory
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills asynchronously the memory area pointed to by dst with the constant value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemset3D
+  params:
+    pitchedDevPtr:
+      type: hipPitchedPtr
+      dir: in
+      doc: Pointer to pitched device memory
+    value:
+      type: int
+      dir: in
+      doc: Value to set for each byte of specified memory
+    extent:
+      type: hipExtent
+      dir: in
+      doc: Size parameters for width field in bytes in device memory
+  doc: Fills synchronously the memory area pointed to by pitchedDevPtr with the constant value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemset3DAsync
+  params:
+    pitchedDevPtr:
+      type: hipPitchedPtr
+      dir: in
+      doc: Pointer to pitched device memory
+    value:
+      type: int
+      dir: in
+      doc: Value to set for each byte of specified memory
+    extent:
+      type: hipExtent
+      dir: in
+      doc: Size parameters for width field in bytes in device memory
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream identifier
+  doc: Fills asynchronously the memory area pointed to by pitchedDevPtr with the constant value.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D8
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch of dst device pointer
+    value:
+      type: unsigned char
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Width of row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+  doc: Fills 2D memory range of 'width' 8-bit values synchronously to the specified char value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D8Async
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch of dst device pointer
+    value:
+      type: unsigned char
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Width of row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream Identifier
+  doc: Fills 2D memory range of 'width' 8-bit values asynchronously to the specified char value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D16
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory, aligned to 2 bytes except for one row on AMD
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch in bytes, at least 2 * width for a nonempty fill. Must be a multiple of 2 except for
+        one row on AMD.
+    value:
+      type: unsigned short
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Number of 16-bit elements to set in each row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+  doc: Fills 2D memory range of 'width' 16-bit values synchronously to the specified short value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D16Async
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory, aligned to 2 bytes except for one row on AMD
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch in bytes, at least 2 * width for a nonempty fill. Must be a multiple of 2 except for
+        one row on AMD.
+    value:
+      type: unsigned short
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Number of 16-bit elements to set in each row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream Identifier
+  doc: Fills 2D memory range of 'width' 16-bit values asynchronously to the specified short value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D32
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory, aligned to 4 bytes except for one row on AMD
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch in bytes, at least 4 * width for a nonempty fill. Must be a multiple of 4 except for
+        one row on AMD.
+    value:
+      type: unsigned int
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Number of 32-bit elements to set in each row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+  doc: Fills 2D memory range of 'width' 32-bit values synchronously to the specified int value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemsetD2D32Async
+  params:
+    dst:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Pointer to device memory, aligned to 4 bytes except for one row on AMD
+    dstPitch:
+      type: size_t
+      dir: in
+      doc: Pitch in bytes, at least 4 * width for a nonempty fill. Must be a multiple of 4 except for
+        one row on AMD.
+    value:
+      type: unsigned int
+      dir: in
+      doc: value to set
+    width:
+      type: size_t
+      dir: in
+      doc: Number of 32-bit elements to set in each row
+    height:
+      type: size_t
+      dir: in
+      doc: Number of rows
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream Identifier
+  doc: Fills 2D memory range of 'width' 32-bit values asynchronously to the specified int value. Height
+    specifies numbers of rows to set and dstPitch speicifies the number of bytes between each row.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemGetInfo
+  params:
+    free:
+      type: size_t*
+      dir: out
+      doc: Returns free memory on the current device in bytes
+    total:
+      type: size_t*
+      dir: out
+      doc: Returns total allocatable memory on the current device in bytes
+  doc: Query memory info.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    details: |-
+      On ROCM, this function gets the actual free memory left on the current device, so supports
+      the cases while running multi-workload (such as multiple processes, multiple threads, and
+      multiple GPUs).
+    warning: On Windows, the free memory only accounts for memory allocated by this process and may be
+      optimistic.
+- function: hipMemPtrGetInfo
+  params:
+    ptr:
+      type: void*
+      dir: in
+      doc: Pointer to allocated memory
+    size:
+      type: size_t*
+      dir: out
+      doc: Returns the allocated memory size in bytes
+  doc: Get allocated memory size via memory pointer.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: This function gets the allocated shared virtual memory size from memory pointer.
+- function: hipMallocArray
+  params:
+    array:
+      type: hipArray_t*
+      dir: out
+      doc: Pointer to allocated array in device memory
+    desc:
+      type: const hipChannelFormatDesc*
+      dir: in
+      doc: Requested channel format
+    width:
+      type: size_t
+      dir: in
+      doc: Requested array allocation width
+    height:
+      type: size_t
+      default: 0
+      dir: in
+      doc: Requested array allocation height
+    flags:
+      type: unsigned int
+      default: hipArrayDefault
+      dir: in
+      doc: Requested properties of allocated array
+  doc: Allocate an array on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    see: hipMalloc, hipMallocPitch, hipFree, hipFreeArray, hipHostMalloc, hipHostFree
+- function: hipArrayCreate
+  params:
+    pHandle:
+      type: hipArray_t*
+      dir: out
+      doc: Pointer to the array memory
+    pAllocateArray:
+      type: const HIP_ARRAY_DESCRIPTOR*
+      dir: in
+      doc: Requested array desciptor
+  doc: Create an array memory pointer on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    see: hipMallocArray, hipArrayDestroy, hipFreeArray
+- function: hipArrayDestroy
+  params:
+    array:
+      type: hipArray_t
+      dir: in
+      doc: Pointer to the array memory
+  doc: Destroy an array memory pointer on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    see: hipArrayCreate, hipArrayDestroy, hipFreeArray
+- function: hipArray3DCreate
+  params:
+    array:
+      type: hipArray_t*
+      dir: out
+      doc: Pointer to the 3D array memory
+    pAllocateArray:
+      type: const HIP_ARRAY3D_DESCRIPTOR*
+      dir: in
+      doc: Requested array desciptor
+  doc: Create a 3D array memory pointer on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    see: hipMallocArray, hipArrayDestroy, hipFreeArray
+- function: hipMalloc3D
+  params:
+    pitchedDevPtr:
+      type: hipPitchedPtr*
+      dir: out
+      doc: Pointer to the 3D memory
+    extent:
+      type: hipExtent
+      dir: in
+      doc: Requested extent
+  doc: Create a 3D memory pointer on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    see: hipMallocPitch, hipMemGetInfo, hipFree
+- function: hipFreeArray
+  params:
+    array:
+      type: hipArray_t
+      dir: in
+      doc: Pointer to array to free
+  doc: Frees an array on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    see: hipMalloc, hipMallocPitch, hipFree, hipMallocArray, hipHostMalloc, hipHostFree
+- function: hipMalloc3DArray
+  params:
+    array:
+      type: hipArray_t*
+      dir: out
+      doc: Pointer to allocated array in device memory
+    desc:
+      type: const struct hipChannelFormatDesc*
+      dir: in
+      doc: Requested channel format
+    extent:
+      type: struct hipExtent
+      dir: in
+      doc: Requested array allocation width, height and depth
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Requested properties of allocated array
+  doc: Allocate an array on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorOutOfMemory
+    see: hipMalloc, hipMallocPitch, hipFree, hipFreeArray, hipHostMalloc, hipHostFree
+- function: hipArrayGetInfo
+  params:
+    desc:
+      type: hipChannelFormatDesc*
+      dir: out
+      doc: '- Returned array type'
+    extent:
+      type: hipExtent*
+      dir: out
+      doc: '- Returned array shape. 2D arrays will have depth of zero'
+    flags:
+      type: unsigned int*
+      dir: out
+      doc: '- Returned array flags'
+    array:
+      type: hipArray_t
+      dir: in
+      doc: '- The HIP array to get info for'
+  doc: Gets info about the specified array
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    see: hipArrayGetDescriptor, hipArray3DGetDescriptor
+- function: hipArrayGetDescriptor
+  params:
+    pArrayDescriptor:
+      type: HIP_ARRAY_DESCRIPTOR*
+      dir: out
+      doc: '- Returned array descriptor'
+    array:
+      type: hipArray_t
+      dir: in
+      doc: '- Array to get descriptor of'
+  doc: Gets a 1D or 2D array descriptor
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    see: hipArray3DCreate, hipArray3DGetDescriptor, hipArrayCreate, hipArrayDestroy, hipMemAlloc, hipMemAllocHost,
+      hipMemAllocPitch, hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpy3D, hipMemcpy3DAsync,
+      hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH, hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync,
+      hipMemcpyDtoH, hipMemcpyDtoHAsync, hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoD, hipMemcpyHtoDAsync,
+      hipMemFree, hipMemFreeHost, hipMemGetAddressRange, hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer,
+      hipMemsetD8, hipMemsetD16, hipMemsetD32, hipArrayGetInfo
+- function: hipArray3DGetDescriptor
+  params:
+    pArrayDescriptor:
+      type: HIP_ARRAY3D_DESCRIPTOR*
+      dir: out
+      doc: '- Returned 3D array descriptor'
+    array:
+      type: hipArray_t
+      dir: in
+      doc: '- 3D array to get descriptor of'
+  doc: Gets a 3D array descriptor
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorDeinitialized
+    - hipErrorNotInitialized
+    - hipErrorInvalidContext
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorContextIsDestroyed
+    see: hipArray3DCreate, hipArrayCreate, hipArrayDestroy, hipArrayGetDescriptor, hipMemAlloc, hipMemAllocHost,
+      hipMemAllocPitch, hipMemcpy2D, hipMemcpy2DAsync, hipMemcpy2DUnaligned, hipMemcpy3D, hipMemcpy3DAsync,
+      hipMemcpyAtoA, hipMemcpyAtoD, hipMemcpyAtoH, hipMemcpyAtoHAsync, hipMemcpyDtoA, hipMemcpyDtoD, hipMemcpyDtoDAsync,
+      hipMemcpyDtoH, hipMemcpyDtoHAsync, hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoD, hipMemcpyHtoDAsync,
+      hipMemFree, hipMemFreeHost, hipMemGetAddressRange, hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer,
+      hipMemsetD8, hipMemsetD16, hipMemsetD32, hipArrayGetInfo
+- function: hipArrayGetPlane
+  params:
+    pPlaneArray:
+      type: hipArray_t*
+      dir: out
+      doc: '- pointer to the returned HIP array that represents a single format plane of the input HIP
+        array hArray'
+    hArray:
+      type: hipArray_t
+      dir: in
+      doc: '- multiplanar HIP array'
+    planeIdx:
+      type: unsigned int
+      dir: in
+      doc: '- index of the array plane'
+  doc: Gets a HIP array plane from a multiplanar HIP array.
+  doxygen:
+    returns: '#hipErrorInvalidValue if @p pPlaneArray is nullptr, #hipErrorInvalidHandle if @p hArray
+      is not a valid array. Otherwise #hipErrorNotSupported on AMD devices, or on NVIDIA devices #hipSuccess
+      and the requested plane for a multiplanar array.'
+    note: 'HIP does not implement multiplanar arrays. On AMD devices no array a caller can create has
+      planes, so well-formed calls always report #hipErrorNotSupported. On NVIDIA devices the call forwards
+      to cuArrayGetPlane, which succeeds for an array created as multiplanar through the CUDA driver API.'
+    see: hipArrayCreate, hipArray3DCreate, hipArrayDestroy
+- function: hipMemcpy2D
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Destination memory address
+    dpitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of destination memory
+    src:
+      type: const void*
+      dir: in
+      doc: Source memory address
+    spitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of source memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width size in bytes of matrix transfer (columns)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    details: |-
+      hipMemcpy2D supports memory matrix copy from the pointed area src to the pointed area dst.
+      The copy direction is defined by kind which must be one of #hipMemcpyHostToDevice,
+      #hipMemcpyHostToDevice, #hipMemcpyDeviceToHost #hipMemcpyDeviceToDevice or #hipMemcpyDefault.
+      Device to Device copies don't need to wait for host synchronization.
+      The copy is executed on the default null tream. The src and dst must not overlap.
+      dpitch and spitch are the widths in bytes in memory matrix, width cannot exceed dpitch or
+      spitch.
+
+      For hipMemcpy2D, the copy is always performed by the current device (set by hipSetDevice).
+      For multi-gpu or peer-to-peer configurations, it is recommended to set the current device to the
+      device where the src data is physically located. For optimal peer-to-peer copies, the copy device
+      must be able to access the src and dst pointers (by calling hipDeviceEnablePeerAccess with copy
+      agent as the current device and src/dst as the peerDevice argument.  if this is not done, the
+      hipMemcpy2D will still work, but will perform the copy using a staging buffer on the host.
+    warning: Calling hipMemcpy2D with dst and src pointers that do not match the hipMemcpyKind results
+      in undefined behavior.
+    see: hipMemcpy, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpyParam2D
+  params:
+    pCopy:
+      type: const hip_Memcpy2D*
+      dir: in
+      doc: Parameters for the memory copy
+  doc: Copies memory for 2D arrays.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol,
+      hipMemcpyAsync
+- function: hipMemcpyParam2DAsync
+  params:
+    pCopy:
+      type: const hip_Memcpy2D*
+      dir: in
+      doc: Parameters for the memory copy
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream to use
+  doc: Copies memory for 2D arrays.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol,
+      hipMemcpyAsync
+- function: hipMemcpy2DAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Pointer to destination memory address
+    dpitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of destination memory
+    src:
+      type: const void*
+      dir: in
+      doc: Pointer to source memory address
+    spitch:
+      type: size_t
+      dir: in
+      doc: Pitch size in bytes of source memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream to use
+  doc: Copies data between host and device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    details: |2-
+       hipMemcpy2DAsync supports memory matrix copy from the pointed area src to the pointed area dst.
+      The copy direction is defined by kind which must be one of #hipMemcpyHostToDevice,
+      #hipMemcpyDeviceToHost, #hipMemcpyDeviceToDevice or #hipMemcpyDefault.
+      dpitch and spitch are the widths in bytes for memory matrix corresponds to dst and src.
+      width cannot exceed dpitch or spitch.
+
+      The copy is always performed by the device associated with the specified stream.
+      The API is asynchronous with respect to the host, so the call may return before the copy is
+      complete. The copy can optionally be excuted in a specific stream by passing a non-zero stream
+      argument, for HostToDevice or DeviceToHost copies, the copy can overlap with operations
+      in other streams.
+
+      For multi-gpu or peer-to-peer configurations, it is recommended to use a stream which is
+      attached to the device where the src data is physically located.
+
+      For optimal peer-to-peer copies, the copy device must be able to access the src and dst pointers
+      (by calling hipDeviceEnablePeerAccess) with copy agent as the current device and src/dst as the
+      peerDevice argument. If enabling device peer access is not done, the API will still work, but
+      will perform the copy using a staging buffer on the host.
+    note: If host or dst are not pinned, the memory copy will be performed synchronously. For best performance,
+      use hipHostMalloc to allocate host memory that is transferred asynchronously.
+    see: hipMemcpy, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy2DToArray
+  params:
+    dst:
+      type: hipArray_t
+      dir: out
+      doc: Destination memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting Y offset
+    src:
+      type: const void*
+      dir: in
+      doc: Source memory address
+    spitch:
+      type: size_t
+      dir: in
+      doc: Pitch of source memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy2DToArrayAsync
+  params:
+    dst:
+      type: hipArray_t
+      dir: out
+      doc: Destination memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting Y offset
+    src:
+      type: const void*
+      dir: in
+      doc: Source memory address
+    spitch:
+      type: size_t
+      dir: in
+      doc: Pitch of source memory
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Accelerator view which the copy is being enqueued
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy2DArrayToArray
+  params:
+    dst:
+      type: hipArray_t
+      dir: out
+      doc: Destination memory address
+    wOffsetDst:
+      type: size_t
+      dir: in
+      doc: Destination starting X offset
+    hOffsetDst:
+      type: size_t
+      dir: in
+      doc: Destination starting Y offset
+    src:
+      type: hipArray_const_t
+      dir: in
+      doc: Source memory address
+    wOffsetSrc:
+      type: size_t
+      dir: in
+      doc: Source starting X offset
+    hOffsetSrc:
+      type: size_t
+      dir: in
+      doc: Source starting Y offset (columns in bytes)
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpyToArray
+  deprecated: true
+  params:
+    dst:
+      type: hipArray_t
+      dir: out
+      doc: Destination memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Destination starting Y offset
+    src:
+      type: const void*
+      dir: in
+      doc: Source memory address
+    count:
+      type: size_t
+      dir: in
+      doc: size in bytes to copy
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    warning: This API is deprecated.
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+    ingroup: MemoryD
+- function: hipMemcpyFromArray
+  deprecated: true
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Destination memory address
+    srcArray:
+      type: hipArray_const_t
+      dir: in
+      doc: Source memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Source starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Source starting Y offset
+    count:
+      type: size_t
+      dir: in
+      doc: Size in bytes to copy
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    warning: This API is deprecated.
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+    ingroup: MemoryD
+- function: hipMemcpy2DFromArray
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Destination memory address
+    dpitch:
+      type: size_t
+      dir: in
+      doc: Pitch of destination memory
+    src:
+      type: hipArray_const_t
+      dir: in
+      doc: Source memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Source starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Source starting Y offset
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy2DFromArrayAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Destination memory address
+    dpitch:
+      type: size_t
+      dir: in
+      doc: Pitch of destination memory
+    src:
+      type: hipArray_const_t
+      dir: in
+      doc: Source memory address
+    wOffset:
+      type: size_t
+      dir: in
+      doc: Source starting X offset
+    hOffset:
+      type: size_t
+      dir: in
+      doc: Source starting Y offset
+    width:
+      type: size_t
+      dir: in
+      doc: Width of matrix transfer (columns in bytes)
+    height:
+      type: size_t
+      dir: in
+      doc: Height of matrix transfer (rows)
+    kind:
+      type: hipMemcpyKind
+      dir: in
+      doc: Type of transfer
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Accelerator view which the copy is being enqueued
+  doc: Copies data between host and device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpyAtoH
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: Destination memory address
+    srcArray:
+      type: hipArray_t
+      dir: in
+      doc: Source array
+    srcOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of source array
+    count:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpyHtoA
+  params:
+    dstArray:
+      type: hipArray_t
+      dir: out
+      doc: Destination memory address
+    dstOffset:
+      type: size_t
+      dir: in
+      doc: Offset in bytes of destination array
+    srcHost:
+      type: const void*
+      dir: in
+      doc: Source host pointer
+    count:
+      type: size_t
+      dir: in
+      doc: Size of memory copy in bytes
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy3D
+  params:
+    p:
+      type: const struct hipMemcpy3DParms*
+      dir: in
+      doc: 3D memory copy parameters
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemcpy3DAsync
+  params:
+    p:
+      type: const struct hipMemcpy3DParms*
+      dir: in
+      doc: 3D memory copy parameters
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: Stream to use
+  doc: Copies data between host and device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipDrvMemcpy3D
+  params:
+    pCopy:
+      type: const HIP_MEMCPY3D*
+      dir: in
+      doc: 3D memory copy parameters
+  doc: Copies data between host and device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipDrvMemcpy3DAsync
+  params:
+    pCopy:
+      type: const HIP_MEMCPY3D*
+      dir: in
+      doc: 3D memory copy parameters
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to use
+  doc: Copies data between host and device asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidPitchValue
+    - hipErrorInvalidDevicePointer
+    - hipErrorInvalidMemcpyDirection
+    see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
+- function: hipMemGetAddressRange
+  params:
+    pbase:
+      type: hipDeviceptr_t*
+      dir: out
+      doc: '- BAse pointer address'
+    psize:
+      type: size_t*
+      dir: out
+      doc: '- Size of allocation'
+    dptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: '- Device Pointer'
+  doc: Get information on memory allocations.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotFound
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipMemcpyBatchAsync
+  params:
+    dsts:
+      type: void**
+      dir: out
+      doc: '- Array of destination pointers'
+    srcs:
+      type: void**
+      dir: in
+      doc: '- Array of source pointers.'
+    sizes:
+      type: size_t*
+      dir: in
+      doc: '- Array of sizes for memcpy operations'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Size of dsts, srcs and sizes arrays'
+    attrs:
+      type: hipMemcpyAttributes*
+      dir: in
+      doc: '- Array of memcpy attributes (not supported)'
+    attrsIdxs:
+      type: size_t*
+      dir: in
+      doc: '- Array of indices to map attrs to copies (not supported)'
+    numAttrs:
+      type: size_t
+      dir: in
+      doc: '- Size of attrs and attrsIdxs arrays (not supported)'
+    failIdx:
+      type: size_t*
+      dir: in
+      doc: '- Pointer to a location to return failure index inside the batch'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- stream used to enqueue operations in.'
+  doc: Perform Batch of 1D copies
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      On a capturing stream the batch is recorded as a single #hipGraphNodeTypeMemcpyBatch node
+      instead of being performed; see #hipMemcpyBatchNodeParams.
+- function: hipExtMemcpyBatchAsync
+  params:
+    dsts:
+      type: void**
+      dir: in
+      doc: '- Array of destination pointers.'
+    srcs:
+      type: void**
+      dir: in
+      doc: '- Array of source pointers.'
+    sizes:
+      type: size_t*
+      dir: in
+      doc: '- Bytes copied from srcs[i] to dsts[i].'
+    sizesDst:
+      type: size_t*
+      dir: in
+      doc: '- Swap entries: bytes copied from dsts[i] to srcs[i], 0 < sizesDst[i] <= sizes[i]. Must be
+        0 for non-swap entries. NULL = symmetric.'
+    waits:
+      type: hipExtMemcpyWait*
+      dir: in
+      doc: '- Optional array of count waits; copy i starts once waits[i] is satisfied. NULL = no waits.'
+    signals:
+      type: hipExtMemcpySignal*
+      dir: in
+      doc: '- Optional array of count signals; signals[i] is applied after copy i completes. NULL = no
+        signals.'
+    count:
+      type: size_t
+      dir: in
+      doc: '- Number of copy operations.'
+    attrs:
+      type: hipExtMemcpyAttributes*
+      dir: in
+      doc: '- Array of hipExtMemcpyAttributes.'
+    attrsIdxs:
+      type: size_t*
+      dir: in
+      doc: '- Array mapping attributes to copy index ranges.'
+    numAttrs:
+      type: size_t
+      dir: in
+      doc: '- Number of entries in attrs/attrsIdxs.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream to execute on.'
+  doc: Perform Batch of 1D copies with extended operation support.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    - hipErrorInvalidResourceHandle
+    details: |-
+      Extended hipMemcpyBatchAsync. The operation and hints for each copy are selected
+      through attrs[i].flags (hipMemcpyFlags). On a capturing stream the batch is recorded as a
+      single #hipGraphNodeTypeExtMemcpyBatch node; see #hipExtMemcpyBatchNodeParams.
+
+      A wait or signal entry returns #hipErrorInvalidValue if it is malformed (unknown op,
+      nonzero reserved field, NULL or misaligned address, address outside a HIP allocation).
+      It returns #hipErrorNotSupported if the device has no copy-engine waits/signals, for a
+      signal without 64-bit PCIe atomics, for a masked compare spanning both 32-bit halves
+      (including mask 0) without 64-bit polls, for copies that don't run on a copy engine
+      (host-to-host, hipMemcpyFlagExtPreferComputeEngine), and for asymmetric swaps the device
+      splits into two copies.
+    note: A wait may only depend on work enqueued before it, including lower-index entries of the same
+      batch. Waiting on later work can deadlock, because streams and batch entries share copy-engine queues.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+- function: hipMemcpy3DBatchAsync
+  params:
+    numOps:
+      type: size_t
+      dir: in
+      doc: '- Total number of memcpy operations.'
+    opList:
+      type: struct hipMemcpy3DBatchOp*
+      dir: in
+      doc: '- Array of size numOps containing the actual memcpy operations.'
+    failIdx:
+      type: size_t*
+      dir: in
+      doc: |-
+        - Pointer to a location to return the index of the copy where a failure
+        - was encountered.
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- Flags for future use, must be zero now.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- The stream to enqueue the operations in.'
+  doc: Perform Batch of 3D copies
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipMemcpyWithAttributesAsync
+  params:
+    dst:
+      type: void*
+      dir: out
+      doc: '- Destination memory address. Must not be NULL.'
+    src:
+      type: const void*
+      dir: in
+      doc: '- Source memory address. Must not be NULL.'
+    size:
+      type: size_t
+      dir: in
+      doc: '- Number of bytes to copy. Must be nonzero.'
+    attr:
+      type: hipMemcpyAttributes*
+      dir: in
+      doc: '- Pointer to hipMemcpyAttributes structure. Must not be NULL.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream for the asynchronous operation'
+  doc: Performs asynchronous memory copy operation with the specified attributes.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotSupported
+    details: |-
+      Performs asynchronous memory copy operation where @p dst and @p src are the destination
+      and source pointers respectively. @p size specifies the number of bytes to copy. @p attr
+      specifies the attributes for the copy and @p stream specifies the stream to enqueue the
+      operation in.
+
+      The @p srcLocHint and @p dstLocHint members of @p attr are ignored when the pointers are not
+      managed memory or memory allocated outside HIP.
+    see: hipMemcpy, hipMemcpyAsync, hipMemcpyBatchAsync, hipMemcpy3DWithAttributesAsync
+- function: hipMemcpy3DWithAttributesAsync
+  params:
+    op:
+      type: struct hipMemcpy3DBatchOp*
+      dir: in
+      doc: '- Pointer to hipMemcpy3DBatchOp structure containing copy parameters. Must not be NULL. The
+        width, height and depth components of @p op->extent must not be 0.'
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: '- Operation flags. Reserved for future use, must be zero now.'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream for asynchronous execution'
+  doc: Performs 3D memory copy with attributes asynchronously.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotSupported
+    details: |-
+      Performs the copy operation specified in @p op. @p flags specifies the flags for the copy
+      and @p stream specifies the stream to enqueue the operation in.
+    see: hipMemcpy3DBatchAsync, hipMemcpyWithAttributesAsync
+- function: hipMemcpy3DPeer
+  params:
+    p:
+      type: hipMemcpy3DPeerParms*
+      dir: in
+      doc: '- Parameters for memory copy'
+  doc: Performs 3D memory copies between devices This API is asynchronous with respect to host
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+- function: hipMemcpy3DPeerAsync
+  params:
+    p:
+      type: hipMemcpy3DPeerParms*
+      dir: in
+      doc: '- Parameters for memory copy'
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: '- Stream to enqueue operation in.'
+  doc: Performs 3D memory copies between devices asynchronously
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+- function: hipMipmappedArrayGetMemoryRequirements
+  params:
+    memoryRequirements:
+      type: hipArrayMemoryRequirements*
+      dir: out
+      doc: Pointer to hipArrayMemoryRequirements
+    mipmap:
+      type: hipMipmappedArray_t
+      dir: in
+      doc: HIP mipmapped array to get the memory requirements of
+    device:
+      type: hipDevice_t
+      dir: in
+      doc: Device to get the memory requirements for
+  doc: Returns the memory requirements of a HIP mipmapped array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Returns the memory requirements of a HIP mipmapped array in memoryRequirements.
+
+      The returned value in hipArrayMemoryRequirements::size represents the total size of the HIP
+      mipmapped array. The returned value in hipArrayMemoryRequirements::alignment represents the
+      alignment necessary for mapping the HIP mipmapped array.
+- function: hipArrayGetSparseProperties
+  params:
+    sparseProperties:
+      type: hipArraySparseProperties*
+      dir: out
+      doc: '- Pointer to hipArraySparseProperties'
+    array:
+      type: hipArray_t
+      dir: in
+      doc: '- HIP array to get the sparse properties of'
+  doc: Returns the layout properties of a sparse HIP array.
+  doxygen:
+    returns:
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorNotSupported
+    note: 'Sparse HIP arrays are not currently supported on AMD devices; This function always reports
+      #hipErrorNotSupported for well-formed arguments.'
+- function: hipArrayGetMemoryRequirements
+  params:
+    memoryRequirements:
+      type: hipArrayMemoryRequirements*
+      dir: out
+      doc: Pointer to hipArrayMemoryRequirements
+    array:
+      type: hipArray_t
+      dir: in
+      doc: HIP array to get the memory requirements of
+    device:
+      type: hipDevice_t
+      dir: in
+      doc: Device to get the memory requirements for
+  doc: Returns the memory requirements of a HIP array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorInvalidDevice
+    - hipErrorNotSupported
+    details: |-
+      Returns the memory requirements of a HIP array in memoryRequirements.
+
+      The returned value in hipArrayMemoryRequirements::size represents the total size of the HIP
+      array. The returned value in hipArrayMemoryRequirements::alignment represents the alignment
+      necessary for mapping the HIP array.
+
+      A mipmap level array obtained with hipMipmappedArrayGetLevel or hipGetMipmappedArrayLevel owns
+      no memory of its own, so #hipErrorInvalidValue is returned for it. Use
+      hipMipmappedArrayGetMemoryRequirements on the mipmapped array it belongs to instead.
+    note: Unlike CUDA, HIP has no deferred-mapping array flag, so this query is accepted for any other
+      HIP array. The values describe the memory backing the array on the device it was created on.

@@ -1,0 +1,217 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime compilation API (hiprtc). After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: GlobalDefs
+items:
+- enum: hiprtcResult
+  doc: hiprtc error code
+  enumerators:
+    HIPRTC_SUCCESS:
+      value: 0
+      doc: Success
+    HIPRTC_ERROR_OUT_OF_MEMORY:
+      value: 1
+      doc: Out of memory
+    HIPRTC_ERROR_PROGRAM_CREATION_FAILURE:
+      value: 2
+      doc: Failed to create program
+    HIPRTC_ERROR_INVALID_INPUT:
+      value: 3
+      doc: Invalid input
+    HIPRTC_ERROR_INVALID_PROGRAM:
+      value: 4
+      doc: Invalid program
+    HIPRTC_ERROR_INVALID_OPTION:
+      value: 5
+      doc: Invalid option
+    HIPRTC_ERROR_COMPILATION:
+      value: 6
+      doc: Compilation error
+    HIPRTC_ERROR_BUILTIN_OPERATION_FAILURE:
+      value: 7
+      doc: Failed in builtin operation
+    HIPRTC_ERROR_NO_NAME_EXPRESSIONS_AFTER_COMPILATION:
+      value: 8
+      doc: No name expression after compilation
+    HIPRTC_ERROR_NO_LOWERED_NAMES_BEFORE_COMPILATION:
+      value: 9
+      doc: No lowered names before compilation
+    HIPRTC_ERROR_NAME_EXPRESSION_NOT_VALID:
+      value: 10
+      doc: Invalid name expression
+    HIPRTC_ERROR_INTERNAL_ERROR:
+      value: 11
+      doc: Internal error
+    HIPRTC_ERROR_LINKING:
+      value: 100
+      doc: Error in linking
+- define: hiprtcJIT_option
+  value: hipJitOption
+  doc: hiprtc JIT option
+- define: HIPRTC_JIT_MAX_REGISTERS
+  value: hipJitOptionMaxRegisters
+  doc: CUDA Only Maximum registers may be used in a
+# /< thread, passed to compiler
+- define: HIPRTC_JIT_THREADS_PER_BLOCK
+  value: hipJitOptionThreadsPerBlock
+  doc: CUDA Only Number of thread per block
+- define: HIPRTC_JIT_WALL_TIME
+  value: hipJitOptionWallTime
+  doc: CUDA Only Value for total wall clock time
+- define: HIPRTC_JIT_INFO_LOG_BUFFER
+  value: hipJitOptionInfoLogBuffer
+  doc: CUDA Only Pointer to the buffer with
+# /< logged information
+- define: HIPRTC_JIT_INFO_LOG_BUFFER_SIZE_BYTES
+  value: hipJitOptionInfoLogBufferSizeBytes
+  doc: CUDA Only Size of the buffer
+# /< in bytes for logged info
+- define: HIPRTC_JIT_ERROR_LOG_BUFFER
+  value: hipJitOptionErrorLogBuffer
+  doc: CUDA Only Pointer to the buffer
+# /< with logged error(s)
+- define: HIPRTC_JIT_ERROR_LOG_BUFFER_SIZE_BYTES
+  value: hipJitOptionErrorLogBufferSizeBytes
+  doc: CUDA Only Size of the buffer in
+# /< bytes for logged error(s)
+- define: HIPRTC_JIT_OPTIMIZATION_LEVEL
+  value: hipJitOptionOptimizationLevel
+  doc: Value of optimization level for
+# /< generated codes, acceptable
+# /< options -O0, -O1, -O2, -O3
+- define: HIPRTC_JIT_TARGET_FROM_HIPCONTEXT
+  value: hipJitOptionTargetFromContext
+  doc: CUDA Only The target context,
+# /< which is the default
+- define: HIPRTC_JIT_TARGET
+  value: hipJitOptionTarget
+  doc: CUDA Only JIT target
+- define: HIPRTC_JIT_FALLBACK_STRATEGY
+  value: hipJitOptionFallbackStrategy
+  doc: CUDA Only Fallback strategy
+- define: HIPRTC_JIT_GENERATE_DEBUG_INFO
+  value: hipJitOptionGenerateDebugInfo
+  doc: CUDA Only Generate debug information
+- define: HIPRTC_JIT_LOG_VERBOSE
+  value: hipJitOptionLogVerbose
+  doc: CUDA Only Generate log verbose
+- define: HIPRTC_JIT_GENERATE_LINE_INFO
+  value: hipJitOptionGenerateLineInfo
+  doc: CUDA Only Generate line number information
+- define: HIPRTC_JIT_CACHE_MODE
+  value: hipJitOptionCacheMode
+  doc: CUDA Only Set cache mode
+- define: HIPRTC_JIT_NEW_SM3X_OPT
+  value: hipJitOptionSm3xOpt
+  doc: '@deprecated CUDA Only New SM3X option.'
+- define: HIPRTC_JIT_FAST_COMPILE
+  value: hipJitOptionFastCompile
+  doc: CUDA Only Set fast compile
+- define: HIPRTC_JIT_GLOBAL_SYMBOL_NAMES
+  value: hipJitOptionGlobalSymbolNames
+  doc: CUDA Only Array of device symbol names to be
+# /< relocated to the host
+- define: HIPRTC_JIT_GLOBAL_SYMBOL_ADDRESS
+  value: hipJitOptionGlobalSymbolAddresses
+  doc: CUDA Only Array of host addresses to be
+# /< relocated to the device
+- define: HIPRTC_JIT_GLOBAL_SYMBOL_COUNT
+  value: hipJitOptionGlobalSymbolCount
+  doc: CUDA Only Number of symbol count.
+- define: HIPRTC_JIT_LTO
+  value: hipJitOptionLto
+  doc: '@deprecated CUDA Only Enable link-time'
+# /< optimization for device code
+- define: HIPRTC_JIT_FTZ
+  value: hipJitOptionFtz
+  doc: '@deprecated CUDA Only Set'
+# /< single-precision denormals.
+- define: HIPRTC_JIT_PREC_DIV
+  value: hipJitOptionPrecDiv
+  doc: '@deprecated CUDA Only Set'
+# /< single-precision floating-point division
+# /< and reciprocals
+- define: HIPRTC_JIT_PREC_SQRT
+  value: hipJitOptionPrecSqrt
+  doc: '@deprecated CUDA Only Set'
+# /< single-precision floating-point
+# /< square root
+- define: HIPRTC_JIT_FMA
+  value: hipJitOptionFma
+  doc: '@deprecated CUDA Only Enable'
+# /< floating-point multiplies and
+# /< adds/subtracts operations
+- define: HIPRTC_JIT_POSITION_INDEPENDENT_CODE
+  value: hipJitOptionPositionIndependentCode
+  doc: CUDA Only Generates
+# /< Position Independent code
+- define: HIPRTC_JIT_MIN_CTA_PER_SM
+  value: hipJitOptionMinCTAPerSM
+  doc: CUDA Only Hints to JIT compiler
+# /< the minimum number of CTAs frin
+# /< kernel's grid to be mapped to SM
+- define: HIPRTC_JIT_MAX_THREADS_PER_BLOCK
+  value: hipJitOptionMaxThreadsPerBlock
+  doc: CUDA only Maximum number of
+# /< threads in a thread block
+- define: HIPRTC_JIT_OVERRIDE_DIRECT_VALUES
+  value: hipJitOptionOverrideDirectiveValues
+  doc: CUDA only Override Directive
+# /< Values
+- define: HIPRTC_JIT_NUM_OPTIONS
+  value: hipJitOptionNumOptions
+  doc: Number of options
+- define: HIPRTC_JIT_IR_TO_ISA_OPT_EXT
+  value: hipJitOptionIRtoISAOptExt
+  doc: HIP Only Linker options to be
+# /< passed on to compiler
+- define: HIPRTC_JIT_IR_TO_ISA_OPT_COUNT_EXT
+  value: hipJitOptionIRtoISAOptCountExt
+  doc: HIP Only Count of linker options
+# /< to be passed on to
+- define: hiprtcJITInputType
+  value: hipJitInputType
+  doc: hiprtc JIT input type
+- define: HIPRTC_JIT_INPUT_CUBIN
+  value: hipJitInputCubin
+  doc: Cuda only Input Cubin
+- define: HIPRTC_JIT_INPUT_PTX
+  value: hipJitInputPtx
+  doc: Cuda only Input PTX
+- define: HIPRTC_JIT_INPUT_FATBINARY
+  value: hipJitInputFatBinary
+  doc: Cuda Only Input FAT Binary
+- define: HIPRTC_JIT_INPUT_OBJECT
+  value: hipJitInputObject
+  doc: Cuda Only Host Object with embedded device code
+- define: HIPRTC_JIT_INPUT_LIBRARY
+  value: hipJitInputLibrary
+  doc: Cuda Only Archive of Host Objects with embedded device code
+- define: HIPRTC_JIT_INPUT_NVVM
+  value: hipJitInputNvvm
+  doc: '@deprecated CUDA only High Level intermediate code for LTO'
+- define: HIPRTC_JIT_NUM_LEGACY_INPUT_TYPES
+  value: hipJitNumLegacyInputTypes
+  doc: Count of Legacy Input Types
+- define: HIPRTC_JIT_INPUT_LLVM_BITCODE
+  value: hipJitInputLLVMBitcode
+  doc: HIP Only LLVM Bitcode or IR assembly
+- define: HIPRTC_JIT_INPUT_LLVM_BUNDLED_BITCODE
+  value: hipJitInputLLVMBundledBitcode
+  doc: HIP Only LLVM Clang Bundled Code
+- define: HIPRTC_JIT_INPUT_LLVM_ARCHIVES_OF_BUNDLED_BITCODE
+  value: hipJitInputLLVMArchivesOfBundledBitcode
+  doc: HIP Only LLVM
+# /< Archives of
+# /< Bundled Bitcode
+- define: HIPRTC_JIT_INPUT_SPIRV
+  value: hipJitInputSpirv
+  doc: HIP Only SPIRV Code Object
+- define: HIPRTC_JIT_NUM_INPUT_TYPES
+  value: hipJitNumInputTypes
+  doc: Count of Input Types

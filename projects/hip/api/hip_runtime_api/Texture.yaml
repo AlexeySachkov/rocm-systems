@@ -1,0 +1,961 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Texture
+title: Texture Management
+doc: This section describes the texture management functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipCreateTextureObject
+  params:
+    pTexObject:
+      type: hipTextureObject_t*
+      dir: out
+      doc: pointer to the texture object to create
+    pResDesc:
+      type: const hipResourceDesc*
+      dir: in
+      doc: pointer to resource descriptor
+    pTexDesc:
+      type: const hipTextureDesc*
+      dir: in
+      doc: pointer to texture descriptor
+    pResViewDesc:
+      type: const struct hipResourceViewDesc*
+      dir: in
+      doc: pointer to resource view descriptor
+  doc: Creates a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    - hipErrorOutOfMemory
+    note: 3D linear filter isn't supported on GFX90A boards, on which the API @p hipCreateTextureObject
+      will return hipErrorNotSupported.
+- function: hipDestroyTextureObject
+  params:
+    textureObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object to destroy
+  doc: Destroys a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGetChannelDesc
+  params:
+    desc:
+      type: hipChannelFormatDesc*
+      dir: in
+      doc: pointer to channel format descriptor
+    array:
+      type: hipArray_const_t
+      dir: out
+      doc: memory array on the device
+  doc: Gets the channel descriptor in an array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGetTextureObjectResourceDesc
+  params:
+    pResDesc:
+      type: hipResourceDesc*
+      dir: out
+      doc: pointer to resource descriptor
+    textureObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets resource descriptor for the texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGetTextureObjectResourceViewDesc
+  params:
+    pResViewDesc:
+      type: struct hipResourceViewDesc*
+      dir: out
+      doc: pointer to resource view descriptor
+    textureObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets resource view descriptor for the texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipGetTextureObjectTextureDesc
+  params:
+    pTexDesc:
+      type: hipTextureDesc*
+      dir: out
+      doc: pointer to texture descriptor
+    textureObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets texture descriptor for the texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipTexObjectCreate
+  params:
+    pTexObject:
+      type: hipTextureObject_t*
+      dir: out
+      doc: pointer to texture object to create
+    pResDesc:
+      type: const HIP_RESOURCE_DESC*
+      dir: in
+      doc: pointer to resource descriptor
+    pTexDesc:
+      type: const HIP_TEXTURE_DESC*
+      dir: in
+      doc: pointer to texture descriptor
+    pResViewDesc:
+      type: const HIP_RESOURCE_VIEW_DESC*
+      dir: in
+      doc: pointer to resource view descriptor
+  doc: Creates a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipTexObjectDestroy
+  params:
+    texObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object to destroy
+  doc: Destroys a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipTexObjectGetResourceDesc
+  params:
+    pResDesc:
+      type: HIP_RESOURCE_DESC*
+      dir: out
+      doc: pointer to resource descriptor
+    texObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets resource descriptor of a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotSupported
+    - hipErrorInvalidValue
+- function: hipTexObjectGetResourceViewDesc
+  params:
+    pResViewDesc:
+      type: HIP_RESOURCE_VIEW_DESC*
+      dir: out
+      doc: pointer to resource view descriptor
+    texObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets resource view descriptor of a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotSupported
+    - hipErrorInvalidValue
+- function: hipTexObjectGetTextureDesc
+  params:
+    pTexDesc:
+      type: HIP_TEXTURE_DESC*
+      dir: out
+      doc: pointer to texture descriptor
+    texObject:
+      type: hipTextureObject_t
+      dir: in
+      doc: texture object
+  doc: Gets texture descriptor of a texture object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotSupported
+    - hipErrorInvalidValue
+- function: hipMallocMipmappedArray
+  params:
+    mipmappedArray:
+      type: hipMipmappedArray_t*
+      dir: out
+      doc: '- Pointer to allocated mipmapped array in device memory'
+    desc:
+      type: const struct hipChannelFormatDesc*
+      dir: in
+      doc: '- Requested channel format'
+    extent:
+      type: struct hipExtent
+      dir: in
+      doc: '- Requested allocation size (width field in elements)'
+    numLevels:
+      type: unsigned int
+      dir: in
+      doc: '- Number of mipmap levels to allocate'
+    flags:
+      type: unsigned int
+      default: 0
+      dir: in
+      doc: '- Flags for extensions'
+  doc: Allocate a mipmapped array on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorMemoryAllocation
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipFreeMipmappedArray
+  params:
+    mipmappedArray:
+      type: hipMipmappedArray_t
+      dir: in
+      doc: '- Pointer to mipmapped array to free'
+  doc: Frees a mipmapped array on the device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipGetMipmappedArrayLevel
+  params:
+    levelArray:
+      type: hipArray_t*
+      dir: out
+      doc: '- Returned mipmap level HIP array'
+    mipmappedArray:
+      type: hipMipmappedArray_const_t
+      dir: in
+      doc: '- HIP mipmapped array'
+    level:
+      type: unsigned int
+      dir: in
+      doc: '- Mipmap level'
+  doc: Gets a mipmap level of a HIP mipmapped array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipMipmappedArrayCreate
+  params:
+    pHandle:
+      type: hipMipmappedArray_t*
+      dir: out
+      doc: pointer to mipmapped array
+    pMipmappedArrayDesc:
+      type: HIP_ARRAY3D_DESCRIPTOR*
+      dir: in
+      doc: mipmapped array descriptor
+    numMipmapLevels:
+      type: unsigned int
+      dir: in
+      doc: mipmap level
+  doc: Create a mipmapped array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotSupported
+    - hipErrorInvalidValue
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipMipmappedArrayDestroy
+  params:
+    hMipmappedArray:
+      type: hipMipmappedArray_t
+      dir: out
+      doc: pointer to mipmapped array to destroy
+  doc: Destroy a mipmapped array.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- function: hipMipmappedArrayGetLevel
+  params:
+    pLevelArray:
+      type: hipArray_t*
+      dir: in
+      doc: Pointer of array
+    hMipMappedArray:
+      type: hipMipmappedArray_t
+      dir: out
+      doc: Pointer of mipmapped array on the requested mipmap level
+    level:
+      type: unsigned int
+      dir: out
+      doc: Mipmap level
+  doc: Get a mipmapped array on a mipmapped level.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    note: This API is implemented on Linux and is under development on Microsoft Windows.
+- group: TextureD
+  title: Texture Management
+  deprecated: true
+  doc: This section describes the deprecated texture management functions of HIP runtime API.
+  doxygen:
+    ingroup: Texture
+  items:
+  - function: hipBindTextureToMipmappedArray
+    deprecated: true
+    params:
+      tex:
+        type: const textureReference*
+        dir: in
+        doc: pointer to the texture reference to bind
+      mipmappedArray:
+        type: hipMipmappedArray_const_t
+        dir: in
+        doc: memory mipmapped array on the device
+      desc:
+        type: const hipChannelFormatDesc*
+        dir: in
+        doc: opointer to the channel format
+    doc: Binds a mipmapped array to a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+  - function: hipGetTextureReference
+    deprecated: true
+    params:
+      texref:
+        type: const textureReference**
+        dir: out
+        doc: texture reference
+      symbol:
+        type: const void*
+        dir: in
+        doc: pointer to the symbol related with the texture for the reference
+    doc: Gets the texture reference related with the symbol
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefGetBorderColor
+    deprecated: true
+    params:
+      pBorderColor:
+        type: float*
+        dir: out
+        doc: Returned Type and Value of RGBA color.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Texture reference.
+    doc: Gets the border color used by a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefGetArray
+    deprecated: true
+    params:
+      pArray:
+        type: hipArray_t*
+        dir: in
+        doc: Returned array.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: texture reference.
+    doc: Gets the array bound to a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetAddressMode
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: texture reference.
+      dim:
+        type: int
+        dir: in
+        doc: Dimension of the texture.
+      am:
+        type: enum hipTextureAddressMode
+        dir: in
+        doc: Value of the texture address mode.
+    doc: Sets address mode for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetArray
+    deprecated: true
+    params:
+      tex:
+        type: textureReference*
+        dir: in
+        doc: Pointer texture reference.
+      array:
+        type: hipArray_const_t
+        dir: in
+        doc: Array to bind.
+      flags:
+        type: unsigned int
+        dir: in
+        doc: Flags should be set as HIP_TRSA_OVERRIDE_FORMAT, as a valid value.
+    doc: Binds an array as a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetFilterMode
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer texture reference.
+      fm:
+        type: enum hipTextureFilterMode
+        dir: in
+        doc: Value of texture filter mode.
+    doc: Set filter mode for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetFlags
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer texture reference.
+      Flags:
+        type: unsigned int
+        dir: in
+        doc: Value of flags.
+    doc: Set flags for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetFormat
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer texture reference.
+      fmt:
+        type: hipArray_Format
+        dir: in
+        doc: Value of format.
+      NumPackedComponents:
+        type: int
+        dir: in
+        doc: Number of components per array.
+    doc: Set format for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipBindTexture
+    deprecated: true
+    params:
+      offset:
+        type: size_t*
+        dir: in
+        doc: Offset in bytes.
+      tex:
+        type: const textureReference*
+        dir: in
+        doc: Texture to bind.
+      devPtr:
+        type: const void*
+        dir: in
+        doc: Pointer of memory on the device.
+      desc:
+        type: const hipChannelFormatDesc*
+        dir: in
+        doc: Pointer of channel format descriptor.
+      size:
+        type: size_t
+        default: UINT_MAX
+        dir: in
+        doc: Size of memory in bites.
+    doc: Binds a memory area to a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipBindTexture2D
+    deprecated: true
+    params:
+      offset:
+        type: size_t*
+        dir: in
+        doc: Offset in bytes.
+      tex:
+        type: const textureReference*
+        dir: in
+        doc: Texture to bind.
+      devPtr:
+        type: const void*
+        dir: in
+        doc: Pointer of 2D memory area on the device.
+      desc:
+        type: const hipChannelFormatDesc*
+        dir: in
+        doc: Pointer of channel format descriptor.
+      width:
+        type: size_t
+        dir: in
+        doc: Width in texel units.
+      height:
+        type: size_t
+        dir: in
+        doc: Height in texel units.
+      pitch:
+        type: size_t
+        dir: in
+        doc: Pitch in bytes.
+    doc: Binds a 2D memory area to a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipBindTextureToArray
+    deprecated: true
+    params:
+      tex:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      array:
+        type: hipArray_const_t
+        dir: in
+        doc: Array to bind.
+      desc:
+        type: const hipChannelFormatDesc*
+        dir: in
+        doc: Pointer of channel format descriptor.
+    doc: Binds a memory area to a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipGetTextureAlignmentOffset
+    deprecated: true
+    params:
+      offset:
+        type: size_t*
+        dir: in
+        doc: Offset in bytes.
+      texref:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Get the offset of the alignment in a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipUnbindTexture
+    deprecated: true
+    params:
+      tex:
+        type: const textureReference*
+        dir: in
+        doc: Texture to unbind.
+    doc: Unbinds a texture
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetAddress
+    deprecated: true
+    params:
+      dev_ptr:
+        type: hipDeviceptr_t*
+        dir: out
+        doc: Pointer of device address.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the address for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetAddressMode
+    deprecated: true
+    params:
+      pam:
+        type: enum hipTextureAddressMode*
+        dir: out
+        doc: Pointer of address mode.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      dim:
+        type: int
+        dir: in
+        doc: Dimension.
+    doc: Gets the address mode for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetFilterMode
+    deprecated: true
+    params:
+      pfm:
+        type: enum hipTextureFilterMode*
+        dir: out
+        doc: Pointer of filter mode.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets filter mode for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetFlags
+    deprecated: true
+    params:
+      pFlags:
+        type: unsigned int*
+        dir: out
+        doc: Pointer of flags.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets flags for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetFormat
+    deprecated: true
+    params:
+      pFormat:
+        type: hipArray_Format*
+        dir: out
+        doc: Pointer of the format.
+      pNumChannels:
+        type: int*
+        dir: out
+        doc: Pointer of number of channels.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets texture format for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetMaxAnisotropy
+    deprecated: true
+    params:
+      pmaxAnsio:
+        type: int*
+        dir: out
+        doc: Pointer of the maximum anisotropy.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the maximum anisotropy for a texture reference
+    doxygen:
+      returns:
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetMipmapFilterMode
+    deprecated: true
+    params:
+      pfm:
+        type: enum hipTextureFilterMode*
+        dir: out
+        doc: Pointer of the mipmap filter mode.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the mipmap filter mode for a texture reference
+    doxygen:
+      returns:
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetMipmapLevelBias
+    deprecated: true
+    params:
+      pbias:
+        type: float*
+        dir: out
+        doc: Pointer of the mipmap level bias.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the mipmap level bias for a texture reference
+    doxygen:
+      returns:
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetMipmapLevelClamp
+    deprecated: true
+    params:
+      pminMipmapLevelClamp:
+        type: float*
+        dir: out
+        doc: Pointer of the minimum mipmap level clamp.
+      pmaxMipmapLevelClamp:
+        type: float*
+        dir: out
+        doc: Pointer of the maximum mipmap level clamp.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the minimum and maximum mipmap level clamps for a texture reference
+    doxygen:
+      returns:
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefGetMipMappedArray
+    deprecated: true
+    params:
+      pArray:
+        type: hipMipmappedArray_t*
+        dir: out
+        doc: Pointer of the mipmapped array.
+      texRef:
+        type: const textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+    doc: Gets the mipmapped array bound to a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetAddress
+    deprecated: true
+    params:
+      ByteOffset:
+        type: size_t*
+        dir: out
+        doc: Pointer of the offset in bytes.
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      dptr:
+        type: hipDeviceptr_t
+        dir: in
+        doc: Pointer of device address to bind.
+      bytes:
+        type: size_t
+        dir: in
+        doc: Size in bytes.
+    doc: Sets an bound address for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.
+  - function: hipTexRefSetAddress2D
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      desc:
+        type: const HIP_ARRAY_DESCRIPTOR*
+        dir: in
+        doc: Pointer of array descriptor.
+      dptr:
+        type: hipDeviceptr_t
+        dir: in
+        doc: Pointer of device address to bind.
+      Pitch:
+        type: size_t
+        dir: in
+        doc: Pitch in bytes.
+    doc: Set a bind an address as a 2D texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetMaxAnisotropy
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      maxAniso:
+        type: unsigned int
+        dir: out
+        doc: Value of the maximum anisotropy.
+    doc: Sets the maximum anisotropy for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetBorderColor
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      pBorderColor:
+        type: float*
+        dir: in
+        doc: Pointer of border color.
+    doc: Sets border color for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetMipmapFilterMode
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      fm:
+        type: enum hipTextureFilterMode
+        dir: in
+        doc: Value of filter mode.
+    doc: Sets mipmap filter mode for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetMipmapLevelBias
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      bias:
+        type: float
+        dir: in
+        doc: Value of mipmap bias.
+    doc: Sets mipmap level bias for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetMipmapLevelClamp
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference.
+      minMipMapLevelClamp:
+        type: float
+        dir: in
+        doc: Value of minimum mipmap level clamp.
+      maxMipMapLevelClamp:
+        type: float
+        dir: in
+        doc: Value of maximum mipmap level clamp.
+    doc: Sets mipmap level clamp for a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+      warning: This API is deprecated.
+  - function: hipTexRefSetMipmappedArray
+    deprecated: true
+    params:
+      texRef:
+        type: textureReference*
+        dir: in
+        doc: Pointer of texture reference to bind.
+      mipmappedArray:
+        type: struct hipMipmappedArray*
+        dir: in
+        doc: Pointer of mipmapped array to bind.
+      Flags:
+        type: unsigned int
+        dir: in
+        doc: Flags should be set as HIP_TRSA_OVERRIDE_FORMAT, as a valid value.
+    doc: Binds mipmapped array to a texture reference
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      warning: This API is deprecated.

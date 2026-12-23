@@ -1,0 +1,109 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+section: OpenGL interoperability
+doc: 'OpenGL interoperability: the GL types the API uses and the GL functions.'
+items:
+- group: GlobalDefs
+  items:
+  - enum: hipGLDeviceList
+    doc: HIP Devices used by current OpenGL Context.
+    enumerators:
+      hipGLDeviceListAll:
+        value: 1
+        doc: All hip devices used by current OpenGL context.
+      hipGLDeviceListCurrentFrame:
+        value: 2
+        doc: Hip devices used by current OpenGL context in current frame
+      hipGLDeviceListNextFrame:
+        value: 3
+        doc: Hip devices used by current OpenGL context in next frame.
+  - typedef: GLuint
+    type: unsigned int
+    doc: GLuint as uint.
+  - typedef: GLenum
+    type: unsigned int
+    doc: GLenum as uint.
+- group: GL
+  title: OpenGL Interoperability
+  doc: This section describes OpenGL interoperability functions of HIP runtime API.
+  doxygen:
+    ingroup: API
+  items:
+  - function: hipGLGetDevices
+    params:
+      pHipDeviceCount:
+        type: unsigned int*
+        dir: out
+        doc: '- Pointer of number of devices on the current GL context.'
+      pHipDevices:
+        type: int*
+        dir: out
+        doc: '- Pointer of devices on the current OpenGL context.'
+      hipDeviceCount:
+        type: unsigned int
+        dir: in
+        doc: '- Size of device.'
+      deviceList:
+        type: hipGLDeviceList
+        dir: in
+        doc: '- The setting of devices. It could be either hipGLDeviceListCurrentFrame for the devices
+          used to render the current frame, or hipGLDeviceListAll for all devices. The default setting
+          is Invalid deviceList value.'
+    doc: Queries devices associated with the current OpenGL context.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorNotSupported
+  - function: hipGraphicsGLRegisterBuffer
+    params:
+      resource:
+        type: hipGraphicsResource**
+        dir: out
+        doc: '- Returns pointer of graphics resource.'
+      buffer:
+        type: GLuint
+        dir: in
+        doc: '- Buffer to be registered.'
+      flags:
+        type: unsigned int
+        dir: in
+        doc: '- Register OpenGL flags.'
+    doc: Registers a GL Buffer for interop and returns corresponding graphics resource.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorUnknown
+      - hipErrorInvalidResourceHandle
+  - function: hipGraphicsGLRegisterImage
+    params:
+      resource:
+        type: hipGraphicsResource**
+        dir: out
+        doc: '- Returns pointer of graphics resource.'
+      image:
+        type: GLuint
+        dir: in
+        doc: '- Image to be registered.'
+      target:
+        type: GLenum
+        dir: in
+        doc: '- Valid target value Id.'
+      flags:
+        type: unsigned int
+        dir: in
+        doc: '- Register OpenGL flags.'
+    doc: Register a GL Image for interop and returns the corresponding graphic resource.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+      - hipErrorUnknown
+      - hipErrorInvalidResourceHandle

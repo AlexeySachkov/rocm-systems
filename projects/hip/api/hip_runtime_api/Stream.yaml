@@ -1,0 +1,442 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Stream
+title: Stream Management
+doxygen:
+  details: |-
+    This section describes the stream management functions of HIP runtime API.
+    The following Stream APIs are not (yet) supported in HIP:
+    - hipStreamAttachMemAsync is a nop
+    - hipDeviceGetStreamPriorityRange returns #hipSuccess
+  ingroup: API
+items:
+- function: hipStreamCreate
+  params:
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: Valid pointer to hipStream_t. This function writes the memory with the newly created stream.
+  doc: Creates an asynchronous stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Creates a new asynchronous stream with its associated current device. The @p stream returns an
+      opaque handle that can be used to reference the newly created stream in subsequent hipStream*
+      commands. The stream is allocated on the heap and will remain allocated even if the handle goes
+      out-of-scope. To release the memory used by the stream, the application must call
+      hipStreamDestroy.
+    see: hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamSynchronize, hipStreamWaitEvent,
+      hipStreamDestroy
+- function: hipStreamCreateWithFlags
+  params:
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: Pointer to new stream
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Parameters to control stream creation
+  doc: Creates an asynchronous stream with flag.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Creates a new asynchronous stream with its associated current device. @p stream returns an
+      opaque handle that can be used to reference the newly created stream in subsequent hipStream*
+      commands. The stream is allocated on the heap and will remain allocated even if the handle
+      goes out-of-scope. To release the memory used by the stream, application must call
+      hipStreamDestroy.
+
+      The @p flags parameter controls behavior of the stream. The valid values are #hipStreamDefault
+      and #hipStreamNonBlocking.
+    see: hipStreamCreate, hipStreamCreateWithPriority, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy.
+- function: hipStreamCreateWithPriority
+  params:
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: Pointer to new stream
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Parameters to control stream creation
+    priority:
+      type: int
+      dir: in
+      doc: Priority of the stream. Lower numbers represent higher priorities. Stream priority is disabled
+        at this time.
+  doc: Creates an asynchronous stream with the specified priority.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Creates a new asynchronous stream with the specified priority, with its associated current
+      device.
+      @p stream returns an opaque handle that can be used to reference the newly created stream in
+      subsequent hipStream* commands. The stream is allocated on the heap and will remain allocated
+      even if the handle goes out-of-scope. To release the memory used by the stream, application must
+      call hipStreamDestroy.
+
+      The @p flags parameter controls behavior of the stream. The valid values are #hipStreamDefault
+      and #hipStreamNonBlocking.
+    warning: Stream priority is currently disabled to avoid queue-priority-related issues in KFD.
+    see: hipStreamCreate, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy
+- function: hipDeviceGetStreamPriorityRange
+  params:
+    leastPriority:
+      type: int*
+      dir: inout
+      doc: Pointer in which a value corresponding to least priority is returned.
+    greatestPriority:
+      type: int*
+      dir: inout
+      doc: Pointer in which a value corresponding to greatest priority. Stream priority is disabled at
+        this time.
+  doc: Returns numerical values that correspond to the least and greatest stream priority.
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      Returns in *leastPriority and *greatestPriority the numerical values that correspond to the
+      least and greatest stream priority respectively. Stream priorities follow a convention where
+      lower numbers imply greater priorities. The range of meaningful stream priorities is given by
+      [*leastPriority,*greatestPriority]. If the user attempts to create a stream with a priority
+      value that is outside the meaningful range as specified by this API, the priority is
+      automatically clamped to within the valid range.
+    warning: Stream priority is currently disabled to avoid queue-priority-related issues in KFD.
+- function: hipStreamDestroy
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier
+  doc: Destroys the specified stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    details: |-
+      Destroys the specified stream.
+
+      If commands are still executing on the specified stream, some may complete execution before the
+      queue is deleted.
+
+      The queue may be destroyed while some commands are still inflight, or may wait for all commands
+      queued to the stream before destroying it.
+    see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamQuery, hipStreamWaitEvent,
+      hipStreamSynchronize
+- function: hipStreamQuery
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to query
+  doc: 'Returns #hipSuccess if all of the operations in the specified @p stream have completed, or #hipErrorNotReady
+    if not.'
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotReady
+    - hipErrorInvalidHandle
+    details: |-
+      This is thread-safe and returns a snapshot of the current state of the queue.  However, if other
+      host threads are sending work to the stream, the status may change immediately after the function
+      is called.  It is typically used for debug.
+    see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamSynchronize,
+      hipStreamDestroy
+- function: hipStreamSynchronize
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream identifier.
+  doc: Waits for all commands in the stream to complete.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    details: |-
+      This command is host-synchronous : the host will block until all operations on the specified
+      stream with its associated device are completed. On multiple device systems, the @p stream is
+      associated with its device, no need to call hipSetDevice before this API.
+
+      This command follows standard null-stream semantics. Specifying the null stream will cause the
+      command to wait for other streams on the same device to complete all pending operations.
+
+      This command honors the #hipDeviceScheduleBlockingSync flag, which controls whether the wait is
+      active or blocking.
+    see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamDestroy
+- function: hipStreamWaitEvent
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to make wait
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: Event to wait on
+    flags:
+      type: unsigned int
+      default: 0
+      dir: in
+      doc: Parameters to control the operation
+  doc: Makes the specified compute stream wait for the specified event
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    - hipErrorInvalidValue
+    - hipErrorStreamCaptureInvalidated
+    - hipErrorStreamCaptureMerge
+    - hipErrorStreamCaptureIsolation
+    details: |-
+      This function inserts a wait operation into the specified stream.
+      All future work submitted to @p stream will wait until @p event reports completion before
+      beginning execution.
+
+      The wait captures the state of @p event at the time of this call. A subsequent
+      hipEventRecord() on the same event does not modify or extend a wait already enqueued:
+      the pending wait still completes when the work of the earlier record completes.
+
+      @p event may have been recorded on a different device than @p stream. The synchronization
+      is enforced on the GPU without blocking the host.
+
+      This function uses standard default stream semantics. When @p stream is the legacy default
+      stream (@p hipStreamLegacy, or NULL when the per-thread default stream is not enabled), the
+      wait is inserted after all prior work on every blocking stream of the same device has been
+      observed, and all subsequent work on those blocking streams waits for the wait to complete.
+      When @p stream is the per-thread default stream (@p hipStreamPerThread, or NULL or
+      @p hipStreamLegacy when the per-thread default stream is enabled), the wait applies only
+      to that per-thread stream. It still synchronizes bidirectionally with the legacy default
+      stream, but does not synchronize with other user-created blocking streams on the device.
+
+      Flags include:
+        hipEventWaitDefault: Default event creation flag.
+        hipEventWaitExternal: Wait is captured in the graph as an external event node when
+                                performing stream capture
+    see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamSynchronize,
+      hipStreamDestroy
+- function: hipStreamGetFlags
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to be queried
+    flags:
+      type: unsigned int*
+      dir: inout
+      doc: Pointer to an unsigned integer in which the stream's flags are returned
+  doc: Returns flags associated with this stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    see: hipStreamCreateWithFlags
+- function: hipStreamGetId
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to be queried
+    streamId:
+      type: unsigned long long*
+      dir: inout
+      doc: Pointer to an unsigned long long in which the stream's id is returned
+  doc: Queries the Id of a stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    see: hipStreamCreateWithFlags, hipStreamGetFlags, hipStreamCreateWithPriority, hipStreamGetPriority
+- function: hipStreamGetPriority
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to be queried
+    priority:
+      type: int*
+      dir: inout
+      doc: Pointer to an unsigned integer in which the stream's priority is returned
+  doc: Queries the priority of a stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    warning: Stream priority is currently disabled by default to avoid queue-priority-related issues in
+      KFD.
+    see: hipStreamCreateWithPriority
+- function: hipStreamGetDevice
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to be queried
+    device:
+      type: hipDevice_t*
+      dir: out
+      doc: Device associated with the stream
+  doc: Gets the device associated with the stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorContextIsDestroyed
+    - hipErrorInvalidHandle
+    - hipErrorNotInitialized
+    - hipErrorDeinitialized
+    - hipErrorInvalidContext
+    see: hipStreamCreate, hipStreamDestroy, hipDeviceGetStreamPriorityRange
+- function: hipExtStreamCreateWithCUMask
+  params:
+    stream:
+      type: hipStream_t*
+      dir: out
+      doc: Pointer to new stream
+    cuMaskSize:
+      type: uint32_t
+      dir: in
+      doc: Size of CU mask bit array passed in.
+    cuMask:
+      type: const uint32_t*
+      dir: in
+      doc: Bit-vector representing the CU mask. Each active bit represents using one CU. The first 32
+        bits represent the first 32 CUs, and so on. If its size is greater than physical CU number (i.e.,
+        multiProcessorCount member of hipDeviceProp_t), the extra elements are ignored. It is user's responsibility
+        to make sure the input is meaningful.
+  doc: Creates an asynchronous stream with the specified CU mask.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    - hipErrorInvalidValue
+    details: |-
+      Creates  a new asynchronous stream with the specified CU mask.  @p stream returns an opaque
+      handle that can be used to reference the newly created stream in subsequent hipStream* commands.
+      The stream is allocated on the heap and will remain allocated even if the handle goes
+      out-of-scope. To release the memory used by the stream, application must call hipStreamDestroy.
+    see: hipStreamCreate, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy
+- function: hipExtStreamGetCUMask
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream to be queried
+    cuMaskSize:
+      type: uint32_t
+      dir: in
+      doc: Number of the block of memories (uint32_t *) allocated by user
+    cuMask:
+      type: uint32_t*
+      dir: out
+      doc: Pointer to a pre-allocated block of memories (uint32_t *) in which the stream's CU mask is
+        returned. The CU mask is returned in a chunck of 32 bits where each active bit represents one
+        active CU.
+  doc: Gets CU mask associated with an asynchronous stream
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    - hipErrorInvalidValue
+    see: hipStreamCreate, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy
+- typedef: hipStreamCallback_t
+  type: void (*)(hipStream_t stream, hipError_t status, void* userData)
+  doc: Stream CallBack struct
+- function: hipStreamAddCallback
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to add callback to'
+    callback:
+      type: hipStreamCallback_t
+      dir: in
+      doc: '- The function to call once preceding stream operations are complete'
+    userData:
+      type: void*
+      dir: in
+      doc: '- User specified data to be passed to the callback function'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Reserved for future use, must be 0'
+  doc: Adds a callback to be called on the host after all currently enqueued items in the stream have
+    completed. For each hipStreamAddCallback call, a callback will be executed exactly once. The callback
+    will block later work in the stream until it is finished.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    - hipErrorNotSupported
+    see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamQuery, hipStreamSynchronize, hipStreamWaitEvent,
+      hipStreamDestroy, hipStreamCreateWithPriority
+- function: hipStreamSetAttribute
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to set attributes to'
+    attr:
+      type: hipStreamAttrID
+      dir: in
+      doc: '- Attribute ID for the attribute to set'
+    value:
+      type: const hipStreamAttrValue*
+      dir: in
+      doc: '- Attribute value for the attribute to set'
+  doc: Sets stream attribute. Updated attribute is applied to work submitted to the stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+- function: hipStreamGetAttribute
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream to get attributes from'
+    attr:
+      type: hipStreamAttrID
+      dir: in
+      doc: '- Attribute ID for the attribute to query'
+    value_out:
+      type: hipStreamAttrValue*
+      dir: out
+      doc: '- Attribute value output'
+  doc: queries stream attribute.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+- function: hipStreamCopyAttributes
+  params:
+    dst:
+      type: hipStream_t
+      dir: in
+      doc: '- Destination stream'
+    src:
+      type: hipStream_t
+      dir: in
+      doc: '- Source stream'
+  doc: Copies attributes from source stream to destination stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue

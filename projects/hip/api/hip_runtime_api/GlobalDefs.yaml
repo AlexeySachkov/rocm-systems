@@ -1,0 +1,1115 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+# hack to get these to show up in Doxygen:
+group: GlobalDefs
+title: Global enum and defines
+shared: true
+items:
+- struct: hipDeviceArch_t
+  fields:
+    # 32-bit Atomics
+    hasGlobalInt32Atomics:
+      type: unsigned
+      bits: 1
+      doc: 32-bit integer atomics for global memory.
+    hasGlobalFloatAtomicExch:
+      type: unsigned
+      bits: 1
+      doc: 32-bit float atomic exch for global memory.
+    hasSharedInt32Atomics:
+      type: unsigned
+      bits: 1
+      doc: 32-bit integer atomics for shared memory.
+    hasSharedFloatAtomicExch:
+      type: unsigned
+      bits: 1
+      doc: 32-bit float atomic exch for shared memory.
+    hasFloatAtomicAdd:
+      type: unsigned
+      bits: 1
+      doc: 32-bit float atomic add in global and shared memory.
+    # 64-bit Atomics
+    hasGlobalInt64Atomics:
+      type: unsigned
+      bits: 1
+      doc: 64-bit integer atomics for global memory.
+    hasSharedInt64Atomics:
+      type: unsigned
+      bits: 1
+      doc: 64-bit integer atomics for shared memory.
+    # Doubles
+    hasDoubles:
+      type: unsigned
+      bits: 1
+      doc: Double-precision floating point.
+    # Warp cross-lane operations
+    hasWarpVote:
+      type: unsigned
+      bits: 1
+      doc: Warp vote instructions (__any, __all).
+    hasWarpBallot:
+      type: unsigned
+      bits: 1
+      doc: Warp ballot instructions (__ballot).
+    hasWarpShuffle:
+      type: unsigned
+      bits: 1
+      doc: Warp shuffle operations. (__shfl_*).
+    hasFunnelShift:
+      type: unsigned
+      bits: 1
+      doc: Funnel two words into one with shift&mask caps.
+    # Sync
+    hasThreadFenceSystem:
+      type: unsigned
+      bits: 1
+      doc: __threadfence_system.
+    hasSyncThreadsExt:
+      type: unsigned
+      bits: 1
+      doc: __syncthreads_count, syncthreads_and, syncthreads_or.
+    # Misc
+    hasSurfaceFuncs:
+      type: unsigned
+      bits: 1
+      doc: Surface functions.
+    has3dGrid:
+      type: unsigned
+      bits: 1
+      doc: Grid and group dims are 3D (rather than 2D).
+    hasDynamicParallelism:
+      type: unsigned
+      bits: 1
+      doc: Dynamic parallelism.
+- struct: hipUUID_t
+  public_name: hipUUID
+  fields:
+    bytes:
+      type: char[16]
+# Common headers for both NVCC and HIP-Clang paths:
+# Ignoring error-code return values from hip APIs is discouraged. On C++17,
+# we can make that yield a warning
+- if: defined(_MSC_VER) && (_MSC_VER >= 1800)
+  then:
+  - define: UINT32_BASE
+    value: :uint32_t
+  else:
+  - define: UINT32_BASE
+# Developer note - when updating these, update the hipErrorName and hipErrorString functions in
+# NVCC and HIP-Clang paths Also update the hipCUDAErrorTohipError function in NVCC path.
+- enum: hipError_t
+  nodiscard: true
+  base: UINT32_BASE
+  doc: HIP error type
+  enumerators:
+    hipSuccess:
+      value: 0
+      doc: Successful completion.
+    hipErrorInvalidValue:
+      value: 1
+      doc: One or more of the parameters passed to the API call is NULL or not in an acceptable range.
+    hipErrorOutOfMemory:
+      value: 2
+      doc: out of memory range.
+    hipErrorMemoryAllocation:
+      value: 2
+      doc: Memory allocation error.
+      deprecated: true
+    hipErrorNotInitialized:
+      value: 3
+      doc: Invalid not initialized
+    hipErrorInitializationError:
+      value: 3
+      deprecated: true
+    hipErrorDeinitialized:
+      value: 4
+      doc: Deinitialized
+    hipErrorProfilerDisabled:
+      value: 5
+    hipErrorProfilerNotInitialized:
+      value: 6
+    hipErrorProfilerAlreadyStarted:
+      value: 7
+    hipErrorProfilerAlreadyStopped:
+      value: 8
+    hipErrorInvalidConfiguration:
+      value: 9
+      doc: Invalide configuration
+    hipErrorInvalidPitchValue:
+      value: 12
+      doc: Invalid pitch value
+    hipErrorInvalidSymbol:
+      value: 13
+      doc: Invalid symbol
+    hipErrorInvalidDevicePointer:
+      value: 17
+      doc: Invalid Device Pointer
+    hipErrorInvalidMemcpyDirection:
+      value: 21
+      doc: Invalid memory copy direction
+    hipErrorInsufficientDriver:
+      value: 35
+    hipErrorMissingConfiguration:
+      value: 52
+      doc: Produced when a kernel launch configuration is missing.
+    hipErrorPriorLaunchFailure:
+      value: 53
+    hipErrorInvalidDeviceFunction:
+      value: 98
+      doc: Invalid device function
+    hipErrorNoDevice:
+      value: 100
+      doc: Call to hipGetDeviceCount returned 0 devices
+    hipErrorInvalidDevice:
+      value: 101
+      doc: DeviceID must be in range from 0 to compute-devices.
+    hipErrorInvalidImage:
+      value: 200
+      doc: Invalid image
+    hipErrorInvalidContext:
+      value: 201
+      doc: Produced when input context is invalid.
+    hipErrorContextAlreadyCurrent:
+      value: 202
+    hipErrorMapFailed:
+      value: 205
+      doc: Produced when a memory mapping operation failed.
+    hipErrorMapBufferObjectFailed:
+      value: 205
+      doc: Produced when the IPC memory attach failed from ROCr.
+      deprecated: true
+    hipErrorUnmapFailed:
+      value: 206
+    hipErrorArrayIsMapped:
+      value: 207
+    hipErrorAlreadyMapped:
+      value: 208
+    hipErrorNoBinaryForGpu:
+      value: 209
+    hipErrorAlreadyAcquired:
+      value: 210
+    hipErrorNotMapped:
+      value: 211
+    hipErrorNotMappedAsArray:
+      value: 212
+    hipErrorNotMappedAsPointer:
+      value: 213
+    hipErrorECCNotCorrectable:
+      value: 214
+    hipErrorUnsupportedLimit:
+      value: 215
+      doc: Unsupported limit
+    hipErrorContextAlreadyInUse:
+      value: 216
+      doc: The context is already in use
+    hipErrorPeerAccessUnsupported:
+      value: 217
+    hipErrorInvalidKernelFile:
+      value: 218
+      doc: In CUDA DRV, it is CUDA_ERROR_INVALID_PTX
+    hipErrorInvalidGraphicsContext:
+      value: 219
+    hipErrorInvalidSource:
+      value: 300
+      doc: Invalid source.
+    hipErrorFileNotFound:
+      value: 301
+      doc: the file is not found.
+    hipErrorSharedObjectSymbolNotFound:
+      value: 302
+    hipErrorSharedObjectInitFailed:
+      value: 303
+      doc: Failed to initialize shared object.
+    hipErrorOperatingSystem:
+      value: 304
+      doc: Not the correct operating system
+    hipErrorInvalidHandle:
+      value: 400
+      doc: Invalide handle
+    hipErrorInvalidResourceHandle:
+      value: 400
+      doc: Resource handle (hipEvent_t or hipStream_t) invalid.
+      deprecated: true
+    hipErrorIllegalState:
+      value: 401
+      doc: Resource required is not in a valid state to perform operation.
+    hipErrorNotFound:
+      value: 500
+      doc: Not found
+    hipErrorNotReady:
+      value: 600
+      doc: Indicates that asynchronous operations enqueued earlier are not ready. This is not actually
+        an error, but is used to distinguish from hipSuccess (which indicates completion). APIs that return
+        this error include hipEventQuery and hipStreamQuery.
+    hipErrorIllegalAddress:
+      value: 700
+    hipErrorLaunchOutOfResources:
+      value: 701
+      doc: Out of resources error.
+    hipErrorLaunchTimeOut:
+      value: 702
+      doc: Timeout for the launch.
+    hipErrorPeerAccessAlreadyEnabled:
+      value: 704
+      doc: Peer access was already enabled from the current device.
+    hipErrorPeerAccessNotEnabled:
+      value: 705
+      doc: Peer access was never enabled from the current device.
+    hipErrorSetOnActiveProcess:
+      value: 708
+      doc: The process is active.
+    hipErrorContextIsDestroyed:
+      value: 709
+      doc: The context is already destroyed
+    hipErrorAssert:
+      value: 710
+      doc: Produced when the kernel calls assert.
+    hipErrorHostMemoryAlreadyRegistered:
+      value: 712
+      doc: Produced when trying to lock a page-locked memory.
+    hipErrorHostMemoryNotRegistered:
+      value: 713
+      doc: Produced when trying to unlock a non-page-locked memory.
+    hipErrorLaunchFailure:
+      value: 719
+      doc: An exception occurred on the device while executing a kernel.
+    hipErrorCooperativeLaunchTooLarge:
+      value: 720
+      doc: This error indicates that the number of blocks launched per grid for a kernel that was launched
+        via cooperative launch APIs exceeds the maximum number of allowed blocks for the current device.
+    hipErrorNotPermitted:
+      value: 800
+      doc: The attempted operation is not permitted, typically because the resource is owned by another
+        object that is responsible for releasing it.
+    hipErrorNotSupported:
+      value: 801
+      doc: Produced when the hip API is not supported/implemented
+    hipErrorStreamCaptureUnsupported:
+      value: 900
+      doc: The operation is not permitted when the stream is capturing.
+    hipErrorStreamCaptureInvalidated:
+      value: 901
+      doc: The current capture sequence on the stream has been invalidated due to a previous error.
+    hipErrorStreamCaptureMerge:
+      value: 902
+      doc: The operation would have resulted in a merge of two independent capture sequences.
+    hipErrorStreamCaptureUnmatched:
+      value: 903
+      doc: The capture was not initiated in this stream.
+    hipErrorStreamCaptureUnjoined:
+      value: 904
+      doc: The capture sequence contains a fork that was not joined to the primary stream.
+    hipErrorStreamCaptureIsolation:
+      value: 905
+      doc: A dependency would have been created which crosses the capture sequence boundary. Only implicit
+        in-stream ordering dependencies are allowed to cross the boundary
+    hipErrorStreamCaptureImplicit:
+      value: 906
+      doc: The operation would have resulted in a disallowed implicit dependency on a current capture
+        sequence from hipStreamLegacy.
+    hipErrorCapturedEvent:
+      value: 907
+      doc: The operation is not permitted on an event which was last recorded in a capturing stream.
+    hipErrorStreamCaptureWrongThread:
+      value: 908
+      doc: A stream capture sequence not initiated with the hipStreamCaptureModeRelaxed argument to hipStreamBeginCapture
+        was passed to hipStreamEndCapture in a different thread.
+    hipErrorGraphExecUpdateFailure:
+      value: 910
+      doc: This error indicates that the graph update not performed because it included changes which
+        violated constraintsspecific to instantiated graph update.
+    hipErrorInvalidChannelDescriptor:
+      value: 911
+      doc: Invalid channel descriptor.
+    hipErrorInvalidTexture:
+      value: 912
+      doc: Invalid texture.
+    hipErrorInvalidResourceType:
+      value: 914
+      doc: Resource type is not valid for the operation.
+    hipErrorInvalidResourceConfiguration:
+      value: 915
+      doc: Resource configuration is not valid for the operation.
+    hipErrorStreamDetached:
+      value: 916
+      doc: The stream is detached.
+    hipErrorUnknown:
+      value: 999
+      doc: Unknown error.
+    # HSA Runtime Error Codes start here.
+    hipErrorRuntimeMemory:
+      value: 1052
+      doc: HSA runtime memory call returned error. Typically not seen in production systems.
+    hipErrorRuntimeOther:
+      value: 1053
+      doc: HSA runtime call other than memory returned error. Typically not seen in production systems.
+    hipErrorInvalidClusterSize:
+      value: 1054
+      doc: The specified cluster size is invalid, for instance when passing launch configurations to occupancy
+        calculations
+    hipErrorTbd:
+      doc: Marker that more error codes are needed.
+- undef: UINT32_BASE
+# Versioning struct. Because each public API must use the versioned struct to
+# ensure ABI compatibility, we must typedef the actual struct name here.
+- if: HIP_TARGET_API_VERSION < 600
+  then:
+  # Legacy version, HIP_ABI_IMPL is on the latest version, so it must not see this.
+  - typedef: hipDeviceProp_t
+    type: struct hipDeviceProp_tR0000
+  # Dummy struct for hip_prof_str.h
+  - struct: hipDeviceProp_tR0600
+    fields: {}
+- if: HIP_TARGET_API_VERSION >= 600
+  then:
+  # Latest version.
+  - struct: hipDeviceProp_t
+    fields:
+      name:
+        type: char[256]
+        doc: Device name.
+      uuid:
+        type: hipUUID
+        doc: UUID of a device
+      luid:
+        type: char[8]
+        doc: 8-byte unique identifier. Only valid on windows
+      luidDeviceNodeMask:
+        type: unsigned int
+        doc: LUID node mask
+      totalGlobalMem:
+        type: size_t
+        doc: Size of global memory region (in bytes).
+      sharedMemPerBlock:
+        type: size_t
+        doc: Size of shared memory per block (in bytes).
+      regsPerBlock:
+        type: int
+        doc: Registers per block.
+      warpSize:
+        type: int
+        doc: Warp size.
+      memPitch:
+        type: size_t
+        doc: Maximum pitch in bytes allowed by memory copies pitched memory
+      maxThreadsPerBlock:
+        type: int
+        doc: Max work items per work group or workgroup max size.
+      maxThreadsDim:
+        type: int[3]
+        doc: Max number of threads in each dimension (XYZ) of a block.
+      maxGridSize:
+        type: int[3]
+        doc: Max grid dimensions (XYZ).
+      clockRate:
+        type: int
+        doc: Max clock frequency of the multiProcessors in khz.
+      totalConstMem:
+        type: size_t
+        doc: Size of shared constant memory region on the device (in bytes).
+      major:
+        type: int
+        doc: Major compute capability version. This indicates the core instruction set of the GPU architecture.
+          For example, a value of 11 would correspond to Navi III (RDNA3). See the arch feature flags
+          for portable ways to query feature caps.
+      minor:
+        type: int
+        doc: Minor compute capability version. This indicates a particular configuration, feature set,
+          or variation within the group represented by the major compute capability version. For example,
+          different models within the same major version might have varying levels of support for certain
+          features or optimizations. See the arch feature flags for portable ways to query feature caps.
+      textureAlignment:
+        type: size_t
+        doc: Alignment requirement for textures
+      texturePitchAlignment:
+        type: size_t
+        doc: Pitch alignment requirement for texture references bound to
+      deviceOverlap:
+        type: int
+        deprecated: Use asyncEngineCount instead
+      multiProcessorCount:
+        type: int
+        doc: Number of multi-processors. When the GPU works in Compute Unit (CU) mode, this value equals
+          the number of CUs; when in Workgroup Processor (WGP) mode, this value equels half of CUs, because
+          a single WGP contains two CUs.
+      kernelExecTimeoutEnabled:
+        type: int
+        doc: Run time limit for kernels executed on the device
+      integrated:
+        type: int
+        doc: APU vs dGPU
+      canMapHostMemory:
+        type: int
+        doc: Check whether HIP can map host memory
+      computeMode:
+        type: int
+        doc: Compute mode.
+      maxTexture1D:
+        type: int
+        doc: Maximum number of elements in 1D images
+      maxTexture1DMipmap:
+        type: int
+        doc: Maximum 1D mipmap texture size
+      maxTexture1DLinear:
+        type: int
+        doc: Maximum size for 1D textures bound to linear memory
+      maxTexture2D:
+        type: int[2]
+        doc: Maximum dimensions (width, height) of 2D images, in image elements
+      maxTexture2DMipmap:
+        type: int[2]
+        doc: Maximum number of elements in 2D array mipmap of images
+      maxTexture2DLinear:
+        type: int[3]
+        doc: Maximum 2D tex dimensions if tex are bound to pitched memory
+      maxTexture2DGather:
+        type: int[2]
+        doc: Maximum 2D tex dimensions if gather has to be performed
+      maxTexture3D:
+        type: int[3]
+        doc: Maximum dimensions (width, height, depth) of 3D images, in image elements
+      maxTexture3DAlt:
+        type: int[3]
+        doc: Maximum alternate 3D texture dims
+      maxTextureCubemap:
+        type: int
+        doc: Maximum cubemap texture dims
+      maxTexture1DLayered:
+        type: int[2]
+        doc: Maximum number of elements in 1D array images
+      maxTexture2DLayered:
+        type: int[3]
+        doc: Maximum number of elements in 2D array images
+      maxTextureCubemapLayered:
+        type: int[2]
+        doc: Maximum cubemaps layered texture dims
+      maxSurface1D:
+        type: int
+        doc: Maximum 1D surface size
+      maxSurface2D:
+        type: int[2]
+        doc: Maximum 2D surface size
+      maxSurface3D:
+        type: int[3]
+        doc: Maximum 3D surface size
+      maxSurface1DLayered:
+        type: int[2]
+        doc: Maximum 1D layered surface size
+      maxSurface2DLayered:
+        type: int[3]
+        doc: Maximum 2D layared surface size
+      maxSurfaceCubemap:
+        type: int
+        doc: Maximum cubemap surface size
+      maxSurfaceCubemapLayered:
+        type: int[2]
+        doc: Maximum cubemap layered surface size
+      surfaceAlignment:
+        type: size_t
+        doc: Alignment requirement for surface
+      concurrentKernels:
+        type: int
+        doc: Device can possibly execute multiple kernels concurrently.
+      ECCEnabled:
+        type: int
+        doc: Device has ECC support enabled
+      pciBusID:
+        type: int
+        doc: PCI Bus ID.
+      pciDeviceID:
+        type: int
+        doc: PCI Device ID
+      pciDomainID:
+        type: int
+        doc: PCI Domain ID
+      tccDriver:
+        type: int
+        doc: 1:If device is Tesla device using TCC driver, else 0
+      asyncEngineCount:
+        type: int
+        doc: Number of async engines
+      unifiedAddressing:
+        type: int
+        doc: Does device and host share unified address space
+      memoryClockRate:
+        type: int
+        doc: Max global memory clock frequency in khz.
+      memoryBusWidth:
+        type: int
+        doc: Global memory bus width in bits.
+      l2CacheSize:
+        type: int
+        doc: L2 cache size.
+      persistingL2CacheMaxSize:
+        type: int
+        doc: Maximum L2 cache size in bytes available for persisting accesses. 0 when the device does
+          not support L2 persistence. Applications should check this value before calling hipDeviceSetLimit
+          with hipLimitPersistingL2CacheSize.
+      maxThreadsPerMultiProcessor:
+        type: int
+        doc: Maximum resident threads per multi-processor.
+      streamPrioritiesSupported:
+        type: int
+        doc: Device supports stream priority
+      globalL1CacheSupported:
+        type: int
+        doc: Indicates globals are cached in L1
+      localL1CacheSupported:
+        type: int
+        doc: Locals are cahced in L1
+      sharedMemPerMultiprocessor:
+        type: size_t
+        doc: Amount of shared memory available per multiprocessor.
+      regsPerMultiprocessor:
+        type: int
+        doc: registers available per multiprocessor
+      managedMemory:
+        type: int
+        doc: Device supports allocating managed memory on this system
+      isMultiGpuBoard:
+        type: int
+        doc: 1 if device is on a multi-GPU board, 0 if not.
+      multiGpuBoardGroupID:
+        type: int
+        doc: Unique identifier for a group of devices on same multiboard GPU
+      hostNativeAtomicSupported:
+        type: int
+        doc: Link between host and device supports native atomics
+      singleToDoublePrecisionPerfRatio:
+        type: int
+        deprecated: CUDA only.
+      pageableMemoryAccess:
+        type: int
+        doc: Device supports coherently accessing pageable memory without calling hipHostRegister on it
+      concurrentManagedAccess:
+        type: int
+        doc: Device can coherently access managed memory concurrently with the CPU
+      computePreemptionSupported:
+        type: int
+        doc: Is compute preemption supported on the device
+      canUseHostPointerForRegisteredMem:
+        type: int
+        doc: Device can access host registered memory with same address as the host
+      cooperativeLaunch:
+        type: int
+        doc: HIP device supports cooperative launch
+      cooperativeMultiDeviceLaunch:
+        type: int
+        doc: HIP device supports cooperative launch on multiple devices
+      sharedMemPerBlockOptin:
+        type: size_t
+        doc: Per device m ax shared mem per block usable by special opt in
+      pageableMemoryAccessUsesHostPageTables:
+        type: int
+        doc: Device accesses pageable memory via the host's page tables
+      directManagedMemAccessFromHost:
+        type: int
+        doc: Host can directly access managed memory on the device without migration
+      maxBlocksPerMultiProcessor:
+        type: int
+        doc: Max number of blocks on CU
+      accessPolicyMaxWindowSize:
+        type: int
+        doc: Max value of access policy window
+      reservedSharedMemPerBlock:
+        type: size_t
+        doc: Shared memory reserved by driver per block
+      hostRegisterSupported:
+        type: int
+        doc: Device supports hipHostRegister
+      sparseHipArraySupported:
+        type: int
+        doc: Indicates if device supports sparse hip arrays
+      hostRegisterReadOnlySupported:
+        type: int
+        doc: Device supports using the hipHostRegisterReadOnly flag with hipHostRegistger
+      timelineSemaphoreInteropSupported:
+        type: int
+        doc: Indicates external timeline semaphore support
+      memoryPoolsSupported:
+        type: int
+        doc: Indicates if device supports hipMallocAsync and hipMemPool APIs
+      gpuDirectRDMASupported:
+        type: int
+        doc: Indicates device support of RDMA APIs
+      gpuDirectRDMAFlushWritesOptions:
+        type: unsigned int
+        doc: Bitmask to be interpreted according to hipFlushGPUDirectRDMAWritesOptions
+      gpuDirectRDMAWritesOrdering:
+        type: int
+        doc: value of hipGPUDirectRDMAWritesOrdering
+      memoryPoolSupportedHandleTypes:
+        type: unsigned int
+        doc: Bitmask of handle types support with mempool based IPC
+      deferredMappingHipArraySupported:
+        type: int
+        doc: Device supports deferred mapping HIP arrays and HIP mipmapped arrays
+      ipcEventSupported:
+        type: int
+        doc: Device supports IPC events
+      clusterLaunch:
+        type: int
+        doc: Device supports cluster launch
+      unifiedFunctionPointers:
+        type: int
+        doc: Indicates device supports unified function pointers
+      reserved:
+        type: int[63]
+        doc: CUDA Reserved.
+      hipReserved:
+        type: int[32]
+        doc: Reserved for adding new entries for HIP/CUDA.
+      # HIP Only struct members
+      gcnArchName:
+        type: char[256]
+        doc: AMD GCN Arch Name. HIP Only.
+      maxSharedMemoryPerMultiProcessor:
+        type: size_t
+        doc: Maximum Shared Memory Per CU. HIP Only.
+      clockInstructionRate:
+        type: int
+        doc: Frequency in khz of the timer used by the device-side "clock*" instructions. New for HIP.
+      arch:
+        type: hipDeviceArch_t
+        doc: Architectural feature flags. New for HIP.
+      hdpMemFlushCntl:
+        type: unsigned int*
+        doc: Addres of HDP_MEM_COHERENCY_FLUSH_CNTL register
+      hdpRegFlushCntl:
+        type: unsigned int*
+        doc: Addres of HDP_REG_COHERENCY_FLUSH_CNTL register
+      cooperativeMultiDeviceUnmatchedFunc:
+        type: int
+        doc: HIP device supports cooperative launch on multiple
+      cooperativeMultiDeviceUnmatchedGridDim:
+        type: int
+        doc: devices with unmatched functions HIP device supports cooperative launch on multiple
+      cooperativeMultiDeviceUnmatchedBlockDim:
+        type: int
+        doc: devices with unmatched grid dimensions HIP device supports cooperative launch on multiple
+      cooperativeMultiDeviceUnmatchedSharedMem:
+        type: int
+        doc: devices with unmatched block dimensions HIP device supports cooperative launch on multiple
+      isLargeBar:
+        type: int
+        doc: 'devices with unmatched shared memories 1: if it is a large PCI bar device, else 0'
+      asicRevision:
+        type: int
+        doc: Revision of the GPU in this device
+  # Latest version, HIP_ABI_IMPL should see this.
+  - typedef: hipDeviceProp_tR0600
+    type: hipDeviceProp_t
+- enum: hipMemoryType
+  doc: hipMemoryType (for pointer attributes)
+  doxygen:
+    note: hipMemoryType enum values are combination of cudaMemoryType and cuMemoryType and AMD specific
+      enum values.
+  enumerators:
+    hipMemoryTypeUnregistered:
+      value: 0
+      doc: Unregistered memory
+    hipMemoryTypeHost:
+      value: 1
+      doc: Memory is physically located on host
+    hipMemoryTypeDevice:
+      value: 2
+      doc: Memory is physically located on device. (see deviceId for specific device)
+    hipMemoryTypeManaged:
+      value: 3
+      doc: Managed memory, automaticallly managed by the unified memory system place holder for new values.
+    hipMemoryTypeArray:
+      value: 10
+      doc: Array memory, physically located on device. (see deviceId for specific device)
+    hipMemoryTypeUnified:
+      value: 11
+      doc: unified address space
+- struct: hipPointerAttribute_t
+  doc: Pointer attributes
+  fields:
+    type:
+      type: enum hipMemoryType
+    device:
+      type: int
+    devicePointer:
+      type: void*
+    hostPointer:
+      type: void*
+    isManaged:
+      type: int
+    # flags specified when memory was allocated
+    # peers?
+    allocationFlags:
+      type: unsigned
+- enum: hipDeviceAttribute_t
+  doc: 'hipDeviceAttributeUnused number: 5'
+  enumerators:
+    hipDeviceAttributeCudaCompatibleBegin:
+      value: 0
+    hipDeviceAttributeEccEnabled:
+      value: hipDeviceAttributeCudaCompatibleBegin
+      doc: Whether ECC support is enabled.
+    hipDeviceAttributeAccessPolicyMaxWindowSize:
+      doc: Cuda only. The maximum size of the window policy in bytes.
+    hipDeviceAttributeAsyncEngineCount:
+      doc: Asynchronous engines number.
+    hipDeviceAttributeCanMapHostMemory:
+      doc: Whether host memory can be mapped into device address space
+    hipDeviceAttributeCanUseHostPointerForRegisteredMem:
+      doc: Device can access host registered memory at the same virtual address as the CPU
+    hipDeviceAttributeClockRate:
+      doc: Peak clock frequency in kilohertz.
+    hipDeviceAttributeComputeMode:
+      doc: Compute mode that device is currently in.
+    hipDeviceAttributeComputePreemptionSupported:
+      doc: Device supports Compute Preemption.
+    hipDeviceAttributeConcurrentKernels:
+      doc: Device can possibly execute multiple kernels concurrently.
+    hipDeviceAttributeConcurrentManagedAccess:
+      doc: Device can coherently access managed memory concurrently with the CPU
+    hipDeviceAttributeCooperativeLaunch:
+      doc: Support cooperative launch
+    hipDeviceAttributeCooperativeMultiDeviceLaunch:
+      doc: Support cooperative launch on multiple devices
+    hipDeviceAttributeDeviceOverlap:
+      doc: Device can concurrently copy memory and execute a kernel.
+      deprecated: Use instead asyncEngineCount.
+    hipDeviceAttributeDirectManagedMemAccessFromHost:
+      doc: Host can directly access managed memory on the device without migration
+    hipDeviceAttributeGlobalL1CacheSupported:
+      doc: Device supports caching globals in L1
+    hipDeviceAttributeHostNativeAtomicSupported:
+      doc: Link between the device and the host supports native atomic operations
+    hipDeviceAttributeIntegrated:
+      doc: Device is integrated GPU
+    hipDeviceAttributeIsMultiGpuBoard:
+      doc: Multiple GPU devices.
+    hipDeviceAttributeKernelExecTimeout:
+      doc: Run time limit for kernels executed on the device
+    hipDeviceAttributeL2CacheSize:
+      doc: Size of L2 cache in bytes. 0 if the device doesn't have L2 cache.
+    hipDeviceAttributeLocalL1CacheSupported:
+      doc: caching locals in L1 is supported
+    hipDeviceAttributeLuid:
+      doc: 8-byte locally unique identifier in 8 bytes. Undefined on TCC and non-Windows platforms
+    hipDeviceAttributeLuidDeviceNodeMask:
+      doc: Luid device node mask. Undefined on TCC and non-Windows platforms
+    hipDeviceAttributeComputeCapabilityMajor:
+      doc: Major compute capability version number.
+    hipDeviceAttributeManagedMemory:
+      doc: Device supports allocating managed memory on this system
+    hipDeviceAttributeMaxBlocksPerMultiProcessor:
+      doc: Max block size per multiprocessor
+    hipDeviceAttributeMaxBlockDimX:
+      doc: Max block size in width.
+    hipDeviceAttributeMaxBlockDimY:
+      doc: Max block size in height.
+    hipDeviceAttributeMaxBlockDimZ:
+      doc: Max block size in depth.
+    hipDeviceAttributeMaxGridDimX:
+      doc: Max grid size in width.
+    hipDeviceAttributeMaxGridDimY:
+      doc: Max grid size in height.
+    hipDeviceAttributeMaxGridDimZ:
+      doc: Max grid size in depth.
+    hipDeviceAttributeMaxSurface1D:
+      doc: Maximum size of 1D surface.
+    hipDeviceAttributeMaxSurface1DLayered:
+      doc: Cuda only. Maximum dimensions of 1D layered surface.
+    hipDeviceAttributeMaxSurface2D:
+      doc: Maximum dimension (width, height) of 2D surface.
+    hipDeviceAttributeMaxSurface2DLayered:
+      doc: Cuda only. Maximum dimensions of 2D layered surface.
+    hipDeviceAttributeMaxSurface3D:
+      doc: Maximum dimension (width, height, depth) of 3D surface.
+    hipDeviceAttributeMaxSurfaceCubemap:
+      doc: Cuda only. Maximum dimensions of Cubemap surface.
+    hipDeviceAttributeMaxSurfaceCubemapLayered:
+      doc: Cuda only. Maximum dimension of Cubemap layered surface.
+    hipDeviceAttributeMaxTexture1DWidth:
+      doc: Maximum size of 1D texture.
+    hipDeviceAttributeMaxTexture1DLayered:
+      doc: Maximum dimensions of 1D layered texture.
+    hipDeviceAttributeMaxTexture1DLinear:
+      doc: Maximum number of elements allocatable in a 1D linear texture. Use cudaDeviceGetTexture1DLinearMaxWidth()
+        instead on Cuda.
+    hipDeviceAttributeMaxTexture1DMipmap:
+      doc: Maximum size of 1D mipmapped texture.
+    hipDeviceAttributeMaxTexture2DWidth:
+      doc: Maximum dimension width of 2D texture.
+    hipDeviceAttributeMaxTexture2DHeight:
+      doc: Maximum dimension hight of 2D texture.
+    hipDeviceAttributeMaxTexture2DGather:
+      doc: Maximum dimensions of 2D texture if gather operations performed.
+    hipDeviceAttributeMaxTexture2DLayered:
+      doc: Maximum dimensions of 2D layered texture.
+    hipDeviceAttributeMaxTexture2DLinear:
+      doc: Maximum dimensions (width, height, pitch) of 2D textures bound to pitched memory.
+    hipDeviceAttributeMaxTexture2DMipmap:
+      doc: Maximum dimensions of 2D mipmapped texture.
+    hipDeviceAttributeMaxTexture3DWidth:
+      doc: Maximum dimension width of 3D texture.
+    hipDeviceAttributeMaxTexture3DHeight:
+      doc: Maximum dimension height of 3D texture.
+    hipDeviceAttributeMaxTexture3DDepth:
+      doc: Maximum dimension depth of 3D texture.
+    hipDeviceAttributeMaxTexture3DAlt:
+      doc: Maximum dimensions of alternate 3D texture.
+    hipDeviceAttributeMaxTextureCubemap:
+      doc: Maximum dimensions of Cubemap texture
+    hipDeviceAttributeMaxTextureCubemapLayered:
+      doc: Maximum dimensions of Cubemap layered texture.
+    hipDeviceAttributeMaxThreadsDim:
+      doc: Maximum dimension of a block
+    hipDeviceAttributeMaxThreadsPerBlock:
+      doc: Maximum number of threads per block.
+    hipDeviceAttributeMaxThreadsPerMultiProcessor:
+      doc: Maximum resident threads per multiprocessor.
+    hipDeviceAttributeMaxPitch:
+      doc: Maximum pitch in bytes allowed by memory copies
+    hipDeviceAttributeMemoryBusWidth:
+      doc: Global memory bus width in bits.
+    hipDeviceAttributeMemoryClockRate:
+      doc: Peak memory clock frequency in kilohertz.
+    hipDeviceAttributeComputeCapabilityMinor:
+      doc: Minor compute capability version number.
+    hipDeviceAttributeMultiGpuBoardGroupID:
+      doc: Unique ID of device group on the same multi-GPU board
+    hipDeviceAttributeMultiprocessorCount:
+      doc: Number of multi-processors. When the GPU works in Compute Unit (CU) mode, this value equals
+        the number of CUs; when in Workgroup Processor (WGP) mode, this value equels half of CUs, because
+        a single WGP contains two CUs.
+    hipDeviceAttributeUnused1:
+      doc: Previously hipDeviceAttributeName
+    hipDeviceAttributePageableMemoryAccess:
+      doc: Device supports coherently accessing pageable memory without calling hipHostRegister on it
+    hipDeviceAttributePageableMemoryAccessUsesHostPageTables:
+      doc: Device accesses pageable memory via the host's page tables
+    hipDeviceAttributePciBusId:
+      doc: PCI Bus ID.
+    hipDeviceAttributePciDeviceId:
+      doc: PCI Device ID. Returns pcie slot id
+    hipDeviceAttributePciDomainId:
+      doc: PCI Domain Id.
+    hipDeviceAttributePciDomainID:
+      value: hipDeviceAttributePciDomainId
+      doc: PCI Domain ID, for backward compatibility.
+    hipDeviceAttributePersistingL2CacheMaxSize:
+      doc: Maximum l2 persisting lines capacity in bytes
+    hipDeviceAttributeMaxRegistersPerBlock:
+      doc: 32-bit registers available to a thread block. This number is shared by all thread blocks simultaneously
+        resident on a multiprocessor.
+    hipDeviceAttributeMaxRegistersPerMultiprocessor:
+      doc: 32-bit registers available per block.
+    hipDeviceAttributeReservedSharedMemPerBlock:
+      doc: Shared memory reserved by CUDA driver per block.
+    hipDeviceAttributeMaxSharedMemoryPerBlock:
+      doc: Maximum shared memory available per block in bytes.
+    hipDeviceAttributeSharedMemPerBlockOptin:
+      doc: Maximum shared memory per block usable by special opt in.
+    hipDeviceAttributeSharedMemPerMultiprocessor:
+      doc: Shared memory available per multiprocessor.
+    hipDeviceAttributeSingleToDoublePrecisionPerfRatio:
+      doc: Cuda only. Performance ratio of single precision to double precision.
+    hipDeviceAttributeStreamPrioritiesSupported:
+      doc: Whether to support stream priorities.
+    hipDeviceAttributeSurfaceAlignment:
+      doc: Alignment requirement for surfaces
+    hipDeviceAttributeTccDriver:
+      doc: Cuda only. Whether device is a Tesla device using TCC driver
+    hipDeviceAttributeTextureAlignment:
+      doc: Alignment requirement for textures
+    hipDeviceAttributeTexturePitchAlignment:
+      doc: Pitch alignment requirement for 2D texture references bound to pitched memory;
+    hipDeviceAttributeTotalConstantMemory:
+      doc: Constant memory size in bytes.
+    hipDeviceAttributeTotalGlobalMem:
+      doc: Global memory available on devicice.
+    hipDeviceAttributeUnifiedAddressing:
+      doc: Cuda only. An unified address space shared with the host.
+    hipDeviceAttributeUnused2:
+      doc: Previously hipDeviceAttributeUuid
+    hipDeviceAttributeWarpSize:
+      doc: Warp size in threads.
+    hipDeviceAttributeMemoryPoolsSupported:
+      doc: Device supports HIP Stream Ordered Memory Allocator
+    hipDeviceAttributeVirtualMemoryManagementSupported:
+      doc: Device supports HIP virtual memory management
+    hipDeviceAttributeHostRegisterSupported:
+      doc: Can device support host memory registration via hipHostRegister
+    hipDeviceAttributeMemoryPoolSupportedHandleTypes:
+      doc: Supported handle mask for HIP Stream Ordered Memory Allocator
+    hipDeviceAttributeHostNumaId:
+      doc: NUMA ID of the cpu node closest to the device, or -1 when NUMA isn't supported
+    hipDeviceAttributeDmaBufSupported:
+      doc: Device supports DMABuf buffer sharing
+    hipDeviceAttributeGPUDirectRDMAWithHipVMMSupported:
+      doc: GPU Direct RDMA with HIP VMM is supported (requires DMA-Buf, HIP virtual memory management
+        and GPUDirect RDMA support)
+    hipDeviceAttributeHandleTypeFabricSupported:
+      doc: Device supports exporting memory to a fabric handle
+    hipDeviceAttributeHostAllocDmaBufSupported:
+      doc: Device supports host-allocated DMABuf buffer sharing
+    hipDeviceAttributeGPUDirectRDMASupported:
+      doc: Device supports GPUDirect RDMA APIs. When set, the device also reports native write ordering
+        or at least one flush option
+    hipDeviceAttributeGPUDirectRDMAFlushWritesOptions:
+      doc: Bitmask of hipFlushGPUDirectRDMAWritesOptions describing the flush paths the device supports
+    hipDeviceAttributeGPUDirectRDMAWritesOrdering:
+      doc: A hipGPUDirectRDMAWritesOrdering value giving the scope at which GPUDirect RDMA writes are
+        naturally ordered, i.e. visible without an explicit flush
+    hipDeviceAttributeCudaCompatibleEnd:
+      value: 9999
+    hipDeviceAttributeAmdSpecificBegin:
+      value: 10000
+    hipDeviceAttributeClockInstructionRate:
+      value: hipDeviceAttributeAmdSpecificBegin
+      doc: Frequency in khz of the timer used by the device-side "clock*"
+    hipDeviceAttributeUnused3:
+      doc: Previously hipDeviceAttributeArch
+    hipDeviceAttributeMaxSharedMemoryPerMultiprocessor:
+      doc: Maximum Shared Memory PerMultiprocessor.
+    hipDeviceAttributeUnused4:
+      doc: Previously hipDeviceAttributeGcnArch
+    hipDeviceAttributeUnused5:
+      doc: Previously hipDeviceAttributeGcnArchName
+    hipDeviceAttributeHdpMemFlushCntl:
+      doc: Address of the HDP_MEM_COHERENCY_FLUSH_CNTL register
+    hipDeviceAttributeHdpRegFlushCntl:
+      doc: Address of the HDP_REG_COHERENCY_FLUSH_CNTL register
+    hipDeviceAttributeCooperativeMultiDeviceUnmatchedFunc:
+      doc: Supports cooperative launch on multiple devices with unmatched functions
+    hipDeviceAttributeCooperativeMultiDeviceUnmatchedGridDim:
+      doc: Supports cooperative launch on multiple devices with unmatched grid dimensions
+    hipDeviceAttributeCooperativeMultiDeviceUnmatchedBlockDim:
+      doc: Supports cooperative launch on multiple devices with unmatched block dimensions
+    hipDeviceAttributeCooperativeMultiDeviceUnmatchedSharedMem:
+      doc: Supports cooperative launch on multiple devices with unmatched shared memories
+    hipDeviceAttributeIsLargeBar:
+      doc: Whether it is LargeBar
+    hipDeviceAttributeAsicRevision:
+      doc: Revision of the GPU in this device
+    hipDeviceAttributeCanUseStreamWaitValue:
+      doc: '''1'' if Device supports hipStreamWaitValue32() and hipStreamWaitValue64(), ''0'' otherwise.'
+    hipDeviceAttributeImageSupport:
+      doc: '''1'' if Device supports image, ''0'' otherwise.'
+    hipDeviceAttributePhysicalMultiProcessorCount:
+      doc: All available physical compute units for the device
+    hipDeviceAttributeFineGrainSupport:
+      doc: '''1'' if Device supports fine grain, ''0'' otherwise'
+    hipDeviceAttributeWallClockRate:
+      doc: Constant frequency of wall clock in kilohertz.
+    hipDeviceAttributeNumberOfXccs:
+      doc: Number of XCC(s) in the device’s current compute partition(XCP). An XCC is AMD’s fundamental
+        GPU compute tile. Devices like MI300X include multiple XCCs per package. Value varies by boot‑time
+        partition mode(compute or memory). Partition modes can be set using amd‑smi.
+    hipDeviceAttributeMaxAvailableVgprsPerThread:
+      doc: Max number of available (directly or indirectly addressable) VGPRs per thread in DWORDs.
+    hipDeviceAttributePciChipId:
+      doc: GPU Manufacturer device id
+    hipDeviceAttributeExpertSchedMode:
+      doc: '''1'' if Device supports expert scheduling mode, ''0'' otherwise.'
+    hipDeviceAttributeMaxDynDataPrefetchRegions:
+      doc: Maximum number of dynamic data prefetch regions per kernel launch (0 if unsupported).
+    hipDeviceAttributeAmdSpecificEnd:
+      value: 19999
+    # Extended attributes for vendors
+    hipDeviceAttributeVendorSpecificBegin:
+      value: 20000
+- enum: hipExecAffinityType
+  doc: Execution affinity types, mirroring CUDA's CUexecAffinityType.
+  enumerators:
+    hipExecAffinityTypeCUCount:
+      value: 0
+      doc: Compute-unit count affinity (== CU_EXEC_AFFINITY_TYPE_SM_COUNT); always supported
+    hipExecAffinityTypeMax:
+      doc: Sentinel (== CU_EXEC_AFFINITY_TYPE_MAX)
+    hipExtExecAffinityTypeGranularityCU:
+      value: 0x1000
+      doc: Per-CU CU-mask granularity. Valid only on Rocm device.
+    hipExtExecAffinityTypeGranularityWGP:
+      value: 0x1001
+      doc: Per-WGP CU-mask granularity. Valid only on Rocm device.
+# Flags that can be used with hipGetProcAddress.
+- define: HIP_GET_PROC_ADDRESS_DEFAULT
+  value: 0x0
+  doc: |-
+    Default flag. Equivalent to HIP_GET_PROC_ADDRESS_PER_THREAD_DEFAULT_STREAM if compiled with
+     -fgpu-default-stream=per-thread flag or HIP_API_PER_THREAD_DEFAULT_STREAM macro is
+    defined.
+- define: HIP_GET_PROC_ADDRESS_LEGACY_STREAM
+  value: 0x1
+  doc: Search for all symbols except the corresponding per-thread versions.
+- define: HIP_GET_PROC_ADDRESS_PER_THREAD_DEFAULT_STREAM
+  value: 0x2
+  doc: Search for all symbols including the per-thread versions. If a per-thread version cannot be found,
+    returns the legacy version.
+- enum: hipDriverProcAddressQueryResult
+  enumerators:
+    HIP_GET_PROC_ADDRESS_SUCCESS:
+      value: 0
+    HIP_GET_PROC_ADDRESS_SYMBOL_NOT_FOUND:
+      value: 1
+    HIP_GET_PROC_ADDRESS_VERSION_NOT_SUFFICIENT:
+      value: 2
+- enum: hipComputeMode
+  c_typedef: false
+  enumerators:
+    hipComputeModeDefault:
+      value: 0
+    hipComputeModeExclusive:
+      value: 1
+    hipComputeModeProhibited:
+      value: 2
+    hipComputeModeExclusiveProcess:
+      value: 3
+- enum: hipFlushGPUDirectRDMAWritesOptions
+  c_typedef: false
+  doc: The ways a device supports flushing of outstanding GPUDirect RDMA writes.
+  doxygen:
+    details: |-
+      The supported options are reported as a bitmask by
+      hipDeviceAttributeGPUDirectRDMAFlushWritesOptions.
+  enumerators:
+    hipFlushGPUDirectRDMAWritesOptionHost:
+      value: 1 << 0
+      doc: hipDeviceFlushGPUDirectRDMAWrites() is supported
+    hipFlushGPUDirectRDMAWritesOptionMemOps:
+      value: 1 << 1
+      doc: The memory operations API supports remote write ordering
+- enum: hipGPUDirectRDMAWritesOrdering
+  c_typedef: false
+  enumerators:
+    hipGPUDirectRDMAWritesOrderingNone:
+      value: 0
+    hipGPUDirectRDMAWritesOrderingOwner:
+      value: 100
+    hipGPUDirectRDMAWritesOrderingAllDevices:
+      value: 200
+- enum: hipFlushGPUDirectRDMAWritesTarget
+  c_typedef: false
+  doc: The target of a hipDeviceFlushGPUDirectRDMAWrites operation.
+  enumerators:
+    hipFlushGPUDirectRDMAWritesTargetCurrentDevice:
+      value: 0
+      doc: Memory of the current HIP device
+- enum: hipFlushGPUDirectRDMAWritesScope
+  c_typedef: false
+  doc: The scope at which hipDeviceFlushGPUDirectRDMAWrites makes pending remote writes visible.
+  doxygen:
+    details: |-
+      The enumerator values match hipGPUDirectRDMAWritesOrdering, so a device whose
+      hipDeviceAttributeGPUDirectRDMAWritesOrdering is greater than or equal to the requested
+      scope already orders those writes and needs no explicit flush.
+  enumerators:
+    hipFlushGPUDirectRDMAWritesToOwner:
+      value: 100
+      doc: Visible to the device owning the memory
+    hipFlushGPUDirectRDMAWritesToAllDevices:
+      value: 200
+      doc: Visible to all HIP devices

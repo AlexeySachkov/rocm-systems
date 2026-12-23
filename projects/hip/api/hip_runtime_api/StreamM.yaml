@@ -1,0 +1,295 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: StreamM
+title: Stream Memory Operations
+doc: This section describes Stream Memory Wait and Write functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipStreamWaitValue32
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream identifier'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory object allocated using #hipMallocSignalMemory flag'
+    value:
+      type: uint32_t
+      dir: in
+      doc: '- Value to be used in compare operation'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Defines the compare operation, supported values are #hipStreamWaitValueGte #hipStreamWaitValueEq,
+        #hipStreamWaitValueAnd and #hipStreamWaitValueNor'
+    mask:
+      type: uint32_t
+      default: 0xFFFFFFFF
+      dir: in
+      doc: '- Mask to be applied on value at memory before it is compared with value, default value is
+        set to enable every bit'
+  doc: Enqueues a wait command to the stream.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Enqueues a wait command to the stream, all operations enqueued  on this stream after this, will
+      not execute until the defined wait condition is true.
+
+      #hipStreamWaitValueGte: waits until *ptr&mask >= value
+
+      #hipStreamWaitValueEq : waits until *ptr&mask == value
+
+      #hipStreamWaitValueAnd: waits until ((*ptr&mask) & value) != 0
+
+      #hipStreamWaitValueNor: waits until ~((*ptr&mask) | (value&mask)) != 0
+    note:
+    - 'when using #hipStreamWaitValueNor, mask is applied on both ''value'' and ''*ptr''.'
+    - 'Support for #hipStreamWaitValue32 can be queried using ''hipDeviceGetAttribute()'' and ''hipDeviceAttributeCanUseStreamWaitValue''
+      flag.'
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipExtMallocWithFlags, hipFree, hipStreamWaitValue64, hipStreamWriteValue64, hipStreamWriteValue32,
+      hipDeviceGetAttribute
+- function: hipStreamWaitValue64
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream identifier'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- Pointer to memory object allocated using ''hipMallocSignalMemory'' flag'
+    value:
+      type: uint64_t
+      dir: in
+      doc: '- Value to be used in compare operation'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Defines the compare operation, supported values are #hipStreamWaitValueGte #hipStreamWaitValueEq,
+        #hipStreamWaitValueAnd and #hipStreamWaitValueNor.'
+    mask:
+      type: uint64_t
+      default: 0xFFFFFFFFFFFFFFFF
+      dir: in
+      doc: '- Mask to be applied on value at memory before it is compared with value default value is
+        set to enable every bit'
+  doc: Enqueues a wait command to the stream.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Enqueues a wait command to the stream, all operations enqueued  on this stream after this, will
+      not execute until the defined wait condition is true.
+
+      #hipStreamWaitValueGte: waits until *ptr&mask >= value
+
+      #hipStreamWaitValueEq : waits until *ptr&mask == value
+
+      #hipStreamWaitValueAnd: waits until ((*ptr&mask) & value) != 0
+
+      #hipStreamWaitValueNor: waits until ~((*ptr&mask) | (value&mask)) != 0
+    note:
+    - 'when using #hipStreamWaitValueNor, mask is applied on both ''value'' and ''*ptr''.'
+    - Support for hipStreamWaitValue64 can be queried using 'hipDeviceGetAttribute()' and 'hipDeviceAttributeCanUseStreamWaitValue'
+      flag.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipExtMallocWithFlags, hipFree, hipStreamWaitValue32, hipStreamWriteValue64, hipStreamWriteValue32,
+      hipDeviceGetAttribute
+- function: hipStreamWriteValue32
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream identifier'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- Pointer to a GPU accessible memory object'
+    value:
+      type: uint32_t
+      dir: in
+      doc: '- Value to be written'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- reserved, ignored for now, will be used in future releases'
+  doc: Enqueues a write command to the stream.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Enqueues a write command to the stream, write operation is performed after all earlier commands
+      on this stream have completed the execution.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipExtMallocWithFlags, hipFree, hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64
+- function: hipStreamWriteValue64
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream identifier'
+    ptr:
+      type: void*
+      dir: in
+      doc: '- Pointer to a GPU accessible memory object'
+    value:
+      type: uint64_t
+      dir: in
+      doc: '- Value to be written'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- reserved, ignored for now, will be used in future releases'
+  doc: Enqueues a write command to the stream.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Enqueues a write command to the stream, write operation is performed after all earlier commands
+      on this stream have completed the execution.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipExtMallocWithFlags, hipFree, hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64
+- function: hipStreamBatchMemOp
+  params:
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: '- Stream identifier'
+    count:
+      type: unsigned int
+      dir: in
+      doc: '- The number of operations in the array. Must be less than 256'
+    paramArray:
+      type: hipStreamBatchMemOpParams*
+      dir: in
+      doc: '- The types and parameters of the individual operations.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: '- Reserved for future expansion; must be 0.'
+  doc: Enqueues an array of stream memory operations in the stream.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: Batch operations to synchronize the stream via memory operations.
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+    see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64
+- function: hipGraphAddBatchMemOpNode
+  params:
+    phGraphNode:
+      type: hipGraphNode_t*
+      dir: out
+      doc: '- Returns the newly created node'
+    hGraph:
+      type: hipGraph_t
+      dir: in
+      doc: '- Graph to which to add the node'
+    dependencies:
+      type: const hipGraphNode_t*
+      dir: in
+      doc: '- Dependencies of the node'
+    numDependencies:
+      type: size_t
+      dir: in
+      doc: '- Number of dependencies'
+    nodeParams:
+      type: const hipBatchMemOpNodeParams*
+      dir: in
+      doc: '- Parameters for the node'
+  doc: Creates a batch memory operation node and adds it to a graph.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+    see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64, hipStreamBatchMemOp
+- function: hipGraphBatchMemOpNodeGetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node to get the parameters for'
+    nodeParams_out:
+      type: hipBatchMemOpNodeParams*
+      dir: in
+      doc: '- Pointer to return the parameters'
+  doc: Returns a batch mem op node's parameters.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Returns the parameters of batch mem op node hNode in nodeParams_out.
+      The paramArray returned in nodeParams_out is owned by the node.
+      This memory remains valid until the node is destroyed or its parameters are modified,
+      and should not be modified directly.
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+    see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64. hipGraphBatchMemOpNodeSetParams
+- function: hipGraphBatchMemOpNodeSetParams
+  params:
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Node to set the parameters for'
+    nodeParams:
+      type: hipBatchMemOpNodeParams*
+      dir: in
+      doc: '- Parameters to copy'
+  doc: Sets the batch mem op node's parameters.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: Sets the parameters of batch mem op node hNode to nodeParams.
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+    see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64, hipGraphBatchMemOpNodeGetParams
+- function: hipGraphExecBatchMemOpNodeSetParams
+  params:
+    hGraphExec:
+      type: hipGraphExec_t
+      dir: in
+      doc: '- The executable graph in which to set the specified node'
+    hNode:
+      type: hipGraphNode_t
+      dir: in
+      doc: '- Batch mem op node from the graph from which graphExec was instantiated'
+    nodeParams:
+      type: const hipBatchMemOpNodeParams*
+      dir: in
+      doc: '- Updated Parameters to set'
+  doc: Sets the parameters for a batch mem op node in the given graphExec.[BETA]
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      Sets the parameters of a batch mem op node in an executable graph hGraphExec.
+      The node is identified by the corresponding node hNode in the non-executable graph,
+      from which the executable graph was instantiated.
+    warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
+      changes and may have outstanding issues.
+    see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64, hipStreamBatchMemOp

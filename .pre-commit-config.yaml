@@ -53,13 +53,14 @@ repos:
         name: clang-format (C/C++/ObjC)
         entry: clang-format -i -style=file
         files: '\.(c|cpp|cc|h|hpp|m|mm)$'
-        # Preserve the pinned, verbatim Linux KFD sysfs mirror, and the HIP
-        # runtime API mirror (laid out like the header generated from the HIP
-        # API spec, docs/rfcs/hip-api-spec.md).
+        # Preserve the pinned, verbatim Linux KFD sysfs mirror. The HIP runtime
+        # API headers are generated from the HIP API spec (see the hipapigen
+        # hook below).
         exclude: |
           (?x)
             ^runtimes/api-headers/include/uapi/linux/kfd_sysfs\.h$
-            | ^runtimes/api-headers/include/hip/
+            | ^runtimes/api-headers/include/hip/\w+_(types|decls)\.h$
+            | ^projects/clr/hipamd/include/hip/amd_detail/\w+_decls\.h$
 
   # gersemi: CMake formatter (replaces cmake-format and cmake-lint)
   - repo: https://github.com/BlankSpruce/gersemi
@@ -85,3 +86,22 @@ repos:
         additional_dependencies: ["cmake-format==0.6.13", "pyyaml"]
         entry: cmake-format -i
         files: ^projects/rocprofiler-sdk/.*(CMakeLists\.txt|\.cmake)$
+
+  # The HIP runtime API header mirrors are generated from the HIP API spec.
+  # Regenerating fails the hook (by modifying a mirror) when it is stale.
+  - repo: local
+    hooks:
+      - id: hipapigen
+        name: hipapigen (generate the HIP API headers from projects/hip/api)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hip/tools/hipapigen/hipapigen.py header projects/hip/api/hip_runtime_api.yaml --shared-output runtimes/api-headers/include/hip/hip_runtime_api_types.h -o runtimes/api-headers/include/hip/hip_runtime_api_decls.h --part=LinkerTypes=runtimes/api-headers/include/hip/linker_types_decls.h --part=Deprecated=runtimes/api-headers/include/hip/hip_deprecated_decls.h --part=DriverTypes=runtimes/api-headers/include/hip/driver_types_decls.h --part=TextureTypes=runtimes/api-headers/include/hip/texture_types_decls.h --part=SurfaceTypes=runtimes/api-headers/include/hip/surface_types_decls.h --part=LibraryTypes=runtimes/api-headers/include/hip/library_types_decls.h --part=Ext=runtimes/api-headers/include/hip/hip_ext_decls.h --part=ChannelDescriptor=projects/clr/hipamd/include/hip/amd_detail/amd_channel_descriptor_decls.h --part=GLInterop=projects/clr/hipamd/include/hip/amd_detail/amd_hip_gl_interop_decls.h --part=ProfilerExt=projects/clr/hipamd/include/hip/amd_detail/hip_profiler_ext_decls.h --part=RuntimeProf=projects/clr/hipamd/include/hip/amd_detail/hip_runtime_prof_decls.h --part=Debugger=projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_decls.h
+        files: ^(projects/hip/(api/|tools/hipapigen/)|runtimes/api-headers/include/hip/|projects/clr/hipamd/include/hip/amd_detail/\w+_decls\.h$)
+        pass_filenames: false
+      - id: hipapigen-hiprtc
+        name: hipapigen (generate the hiprtc header from projects/hip/api/hiprtc.yaml)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hip/tools/hipapigen/hipapigen.py header projects/hip/api/hiprtc.yaml -o runtimes/api-headers/include/hip/hiprtc_decls.h
+        files: ^(projects/hip/(api/|tools/hipapigen/)|runtimes/api-headers/include/hip/hiprtc_decls\.h$)
+        pass_filenames: false
