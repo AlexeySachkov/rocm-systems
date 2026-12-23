@@ -1,0 +1,82 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Surface
+title: Surface Object
+doc: This section describes surface object functions of HIP runtime API.
+doxygen:
+  note: APIs in this section are under development.
+  ingroup: API
+items:
+- function: hipCreateSurfaceObject
+  params:
+    pSurfObject:
+      type: hipSurfaceObject_t*
+      dir: out
+      doc: Pointer of surface object to be created.
+    pResDesc:
+      type: const hipResourceDesc*
+      dir: in
+      doc: Pointer of suface object descriptor.
+  doc: Create a surface object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipDestroySurfaceObject
+  params:
+    surfaceObject:
+      type: hipSurfaceObject_t
+      dir: in
+      doc: Surface object to be destroyed.
+  doc: Destroy a surface object.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipExtEnableLogging
+  doc: Enable HIP runtime logging.
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      This function enables the HIP runtime logging mechanism, allowing diagnostic
+      and trace information to be captured during HIP API execution.
+    see: hipExtDisableLogging, hipExtSetLoggingParams
+- function: hipExtDisableLogging
+  doc: Disable HIP runtime logging.
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      This function disables the HIP runtime logging mechanism, stopping the capture
+      of diagnostic and trace information during HIP API execution.
+    see: hipExtEnableLogging, hipExtSetLoggingParams
+- function: hipExtSetLoggingParams
+  params:
+    log_level:
+      type: size_t
+      dir: in
+      doc: The logging verbosity level. Higher values produce more detailed output.
+    log_size:
+      type: size_t
+      dir: in
+      doc: Reserved for future use. Currently not implemented.
+    log_mask:
+      type: size_t
+      dir: in
+      doc: A bitmask specifying which HIP runtime components to log.
+  doc: Set HIP runtime logging parameters.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: |-
+      This function configures the logging behavior of the HIP runtime, including
+      the verbosity level, buffer size, and which components to log.
+    see: hipExtEnableLogging, hipExtDisableLogging

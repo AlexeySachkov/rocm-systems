@@ -31,14 +31,17 @@ The row pitch alignment remains `size_t` and image support remains `bool`.
 | KFD ioctl and UDMABUF | `projects/rocr-runtime/libhsakmt/include/hsakmt/linux` in this repository |
 | KFD sysfs | [Linux `include/uapi/linux/kfd_sysfs.h`](https://github.com/torvalds/linux/blob/e83f63da2ac776fbc30861e4ce8b798df6ee8a7a/include/uapi/linux/kfd_sysfs.h) at `e83f63da2ac776fbc30861e4ce8b798df6ee8a7a` |
 | ABCE | `include/abce/` in this directory |
-| HIP | `projects/hip/include/hip/hip_runtime_api.h` in this repository |
+| HIP | the HIP API spec, `projects/hip/api` in this repository |
 
-`hip/hip_runtime_api.h` is a copy of the HIP runtime API header that is being
-prepared to become generated from the HIP API specification
-(`docs/rfcs/hip-api-spec.md`). Its code is laid out like the generated header;
-it is equivalent to the source: the same declarations in the same order, the
-same comments, identical preprocessed code and macros. Builds do not use it
-yet.
+`hip/hip_runtime_api_types.h` and `hip/hip_runtime_api_decls.h` are generated
+from the HIP API spec by `projects/hip/tools/hipapigen/hipapigen.py`; do not
+edit them by hand. clr builds regenerate them when the spec changes (the hip
+CMake code), and a pre-commit hook regenerates them. `hip/hip_runtime_api.h`
+is hand-written: it includes them together with the headers they depend on
+and with `hip/hip_runtime_api_cxx.h`, the hand-written C++ wrappers (templates
+and overloads, not part of the ABI). It is equivalent to
+`projects/hip/include/hip/hip_runtime_api.h`, which builds still use until
+consumers switch to the mirror (`docs/rfcs/hip-api-spec.md`).
 
 When mirroring AMDF, replace only the leading copyright and license notice
 with the AMD/MIT notice. Preserve every other byte, including comments.

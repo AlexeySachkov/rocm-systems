@@ -1,0 +1,702 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Device
+title: Device Management
+doc: This section describes the device management functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipDeviceSynchronize
+  doc: Waits on all active streams on current device
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      When this command is invoked, the host thread gets blocked until all the commands associated
+      with streams associated with the device. HIP does not support multiple blocking modes (yet!).
+    see: hipSetDevice, hipDeviceReset
+- function: hipDeviceReset
+  doc: The state of current device is discarded and updated to a fresh state.
+  doxygen:
+    returns:
+    - hipSuccess
+    details: |-
+      Calling this function deletes all streams created, memory allocated, kernels running, events
+      created. Make sure that no other thread is using the device or streams, memory, kernels, events
+      associated with the current device.
+    see: hipDeviceSynchronize
+- function: hipSetDevice
+  params:
+    deviceId:
+      type: int
+      dir: in
+      doc: Valid device in range 0...hipGetDeviceCount().
+  doc: Set default device to be used for subsequent hip API calls from this thread.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorNoDevice
+    details: |-
+      Sets @p device as the default device for the calling host thread.  Valid device id's are 0...
+      (hipGetDeviceCount()-1).
+
+      Many HIP APIs implicitly use the "default device" :
+
+      - Any device memory subsequently allocated from this host thread (using hipMalloc) will be
+      allocated on device.
+      - Any streams or events created from this host thread will be associated with device.
+      - Any kernels launched from this host thread (using hipLaunchKernel) will be executed on device
+      (unless a specific stream is specified, in which case the device associated with that stream will
+      be used).
+
+      This function may be called from any host thread.  Multiple host threads may use the same device.
+      This function does no synchronization with the previous or new device, and has very little
+      runtime overhead. Applications can use hipSetDevice to quickly switch the default device before
+      making a HIP runtime call which uses the default device.
+
+      The default device is stored in thread-local-storage for each thread.
+      Thread-pool implementations may inherit the default device of the previous thread.  A good
+      practice is to always call hipSetDevice at the start of HIP coding sequency to establish a known
+      standard device.
+    see: '#hipGetDevice, #hipGetDeviceCount'
+- function: hipSetValidDevices
+  params:
+    device_arr:
+      type: int*
+      dir: in
+      doc: List of devices to try
+    len:
+      type: int
+      dir: in
+      doc: Number of devices in specified list
+  doc: Set a list of devices that can be used.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    see: '#hipGetDevice, #hipGetDeviceCount, #hipSetDevice, hipGetDeviceProperties, #hipSetDeviceFlags,
+      hipChooseDevice'
+- function: hipGetDevice
+  params:
+    deviceId:
+      type: int*
+      dir: out
+      doc: '*device is written with the default device'
+  doc: Return the default device id for the calling host thread.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    details: |-
+      HIP maintains an default device for each thread using thread-local-storage.
+      This device is used implicitly for HIP runtime APIs called by this thread.
+      hipGetDevice returns in * @p device the default device for the calling host thread.
+    see: hipSetDevice, hipGetDevicesizeBytes
+- function: hipGetDeviceCount
+  params:
+    count:
+      type: int*
+      dir: out
+      doc: Returns number of compute-capable devices.
+  doc: Return number of compute-capable devices.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNoDevice
+    details: |-
+      Returns in @p *count the number of devices that have ability to run compute commands.  If there
+      are no such devices, then @ref hipGetDeviceCount will return #hipErrorNoDevice. If 1 or more
+      devices can be found, then hipGetDeviceCount returns #hipSuccess.
+- function: hipDeviceGetAttribute
+  params:
+    pi:
+      type: int*
+      dir: out
+      doc: pointer to value to return
+    attr:
+      type: hipDeviceAttribute_t
+      dir: in
+      doc: attribute to query
+    deviceId:
+      type: int
+      dir: in
+      doc: which device to query for information
+  doc: Query for a specific device attribute.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+- function: hipDeviceFlushGPUDirectRDMAWrites
+  params:
+    target:
+      type: enum hipFlushGPUDirectRDMAWritesTarget
+      dir: in
+      doc: 'The target of the operation, see #hipFlushGPUDirectRDMAWritesTarget'
+    scope:
+      type: enum hipFlushGPUDirectRDMAWritesScope
+      dir: in
+      doc: 'The scope of the operation, see #hipFlushGPUDirectRDMAWritesScope'
+  doc: Blocks until remote writes are visible to the specified scope
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      Blocks until GPUDirect RDMA writes to the target device, issued by a third-party device
+      such as an RDMA-capable NIC, are visible to the specified scope. This is a host-ordered
+      visibility barrier on inbound remote writes; it does not synchronize with any stream or
+      kernel.
+
+      If @p scope is at or within the scope reported by
+      #hipDeviceAttributeGPUDirectRDMAWritesOrdering, the writes are already ordered by the
+      hardware and the call is a no-op.
+
+      Support is reported by #hipDeviceAttributeGPUDirectRDMAFlushWritesOptions. The call
+      returns #hipErrorNotSupported when that bitmask does not contain
+      #hipFlushGPUDirectRDMAWritesOptionHost.
+- function: hipDeviceGetExecAffinitySupport
+  params:
+    pi:
+      type: int*
+      dir: out
+      doc: Set to 1 if @p type is supported, 0 otherwise.
+    type:
+      type: hipExecAffinityType
+      dir: in
+      doc: The ::hipExecAffinityType to query.
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: The device ordinal to query.
+  doc: Returns whether the device supports an execution affinity type, and the device's CU-masking granularity.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+    details: |-
+      For #hipExecAffinityTypeCUCount, @p pi is always set to 1.
+
+      For #hipExtExecAffinityTypeGranularityCU and #hipExtExecAffinityTypeGranularityWGP,
+      @p pi reports the granularity the runtime will actually apply to a CU mask on this
+      device, so exactly one of the two is reported as supported and the other as
+      unsupported. This is an effective runtime property rather than a fixed hardware one:
+      WGP granularity is used on gfx10 through gfx12.4 and is controlled by the
+      GPU_ENABLE_WGP_MODE environment variable, which defaults to 1. Setting
+      GPU_ENABLE_WGP_MODE=0 makes those devices report CU granularity instead. gfx9 and
+      gfx12.5 and later always report CU granularity, regardless of that variable.
+- function: hipDeviceGetDefaultMemPool
+  params:
+    mem_pool:
+      type: hipMemPool_t*
+      dir: out
+      doc: Default memory pool to return
+    device:
+      type: int
+      dir: in
+      doc: Device index for query the default memory pool
+  doc: Returns the default memory pool of the specified device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipDeviceGetDefaultMemPool, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+      hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+- function: hipDeviceSetMemPool
+  params:
+    device:
+      type: int
+      dir: in
+      doc: Device index for the update
+    mem_pool:
+      type: hipMemPool_t
+      dir: in
+      doc: Memory pool for update as the current on the specified device
+  doc: Sets the current memory pool of a device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+    - hipErrorNotSupported
+    details: |-
+      The memory pool must be local to the specified device.
+      @p hipMallocAsync allocates from the current mempool of the provided stream's device.
+      By default, a device's current memory pool is its default memory pool.
+    note: Use @p hipMallocFromPoolAsync for asynchronous memory allocations from a device different than
+      the one the stream runs on.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipDeviceGetDefaultMemPool, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+      hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+- function: hipDeviceGetMemPool
+  params:
+    mem_pool:
+      type: hipMemPool_t*
+      dir: out
+      doc: Current memory pool on the specified device
+    device:
+      type: int
+      dir: in
+      doc: Device index to query the current memory pool
+  doc: Gets the current memory pool for the specified device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotSupported
+    details: |-
+      Returns the last pool provided to @p hipDeviceSetMemPool for this device
+      or the device's default memory pool if @p hipDeviceSetMemPool has never been called.
+      By default the current mempool is the default mempool for a device,
+      otherwise the returned pool must have been set with @p hipDeviceSetMemPool.
+    warning: This API is marked as Beta. While this feature is complete, it can change and might have
+      outstanding issues.
+    see: hipDeviceGetDefaultMemPool, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
+      hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
+# hipDeviceProp_t and hipGetDeviceProperties/hipChooseDevice are versioned.
+# See HIP_TARGET_API_VERSION in hip_common.h.
+- if: HIP_TARGET_API_VERSION >= 600
+  then:
+  - function: hipGetDevicePropertiesR0600
+    params:
+      prop:
+        type: hipDeviceProp_tR0600*
+      deviceId:
+        type: int
+  - function: hipGetDeviceProperties
+    specifiers:
+    - static
+    - inline
+    params:
+      prop:
+        type: hipDeviceProp_t*
+        dir: out
+        doc: written with device properties
+      deviceId:
+        type: int
+        dir: in
+        doc: which device to query for information
+    doc: Returns device properties.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidDevice
+      details: Populates hipGetDeviceProperties with information for the specified device.
+      bug:
+      - HIP-Clang always returns 0 for maxThreadsPerMultiProcessor
+      - HIP-Clang always returns 0 for regsPerBlock
+      - HIP-Clang always returns 0 for l2CacheSize
+    body: return hipGetDevicePropertiesR0600(prop, deviceId);
+- function: hipDeviceGetTexture1DLinearMaxWidth
+  params:
+    max_width:
+      type: size_t*
+      dir: out
+      doc: Maximum width, in elements, of 1D linear textures that the device can support
+    desc:
+      type: const hipChannelFormatDesc*
+      dir: in
+      doc: Requested channel format
+    device:
+      type: int
+      dir: in
+      doc: Device index to query for maximum 1D texture width
+  doc: Gets the maximum width for 1D linear textures on the specified device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDevice
+    details: |-
+      This function queries the maximum width, in elements, of 1D linear textures that can be allocated
+      on the specified device. The maximum width depends on the texture element size and the hardware
+      limitations of the device.
+    see: hipDeviceGetAttribute, hipMalloc, hipTexRefSetAddressMode
+- function: hipDeviceSetCacheConfig
+  params:
+    cacheConfig:
+      type: hipFuncCache_t
+      dir: in
+      doc: Cache configuration
+  doc: Set L1/Shared cache partition.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    details: |-
+      Note: On AMD devices with a configurable LDS carveout, this is a hint used for kernels without a
+      per-function preference. It is ignored on devices whose carveout is fixed.
+- function: hipDeviceGetCacheConfig
+  params:
+    cacheConfig:
+      type: hipFuncCache_t*
+      dir: out
+      doc: Pointer of cache configuration
+  doc: Get Cache configuration for a specific Device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    note: Returns the value set by hipDeviceSetCacheConfig() on AMD devices with a configurable LDS carveout,
+      and hipFuncCachePreferNone on devices whose carveout is fixed.
+- function: hipDeviceGetLimit
+  params:
+    pValue:
+      type: size_t*
+      dir: out
+      doc: Returns the size of the limit in bytes
+    limit:
+      type: enum hipLimit_t
+      dir: in
+      doc: The limit to query
+  doc: Gets resource limits of current device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorUnsupportedLimit
+    - hipErrorInvalidValue
+    details: |-
+      The function queries the size of limit value, as required by the input enum value hipLimit_t,
+      which can be either #hipLimitStackSize, #hipLimitMallocHeapSize, or
+      #hipLimitPersistingL2CacheSize. Any other input as default, the function will return
+      #hipErrorUnsupportedLimit.
+- function: hipDeviceSetLimit
+  params:
+    limit:
+      type: enum hipLimit_t
+      dir: in
+      doc: Enum of hipLimit_t to set
+    value:
+      type: size_t
+      dir: in
+      doc: The size of limit value in bytes
+  doc: Sets resource limits of current device.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorUnsupportedLimit
+    - hipErrorInvalidValue
+    details: |-
+      As the input enum limit,
+      #hipLimitStackSize sets the limit value of the stack size on the current GPU device, per thread.
+      The limit size can get via hipDeviceGetLimit. The size is in units of 256 dwords, up to the limit
+      (128K - 16).
+
+      #hipLimitMallocHeapSize sets the limit value of the heap used by the malloc()/free()
+      calls. For limit size, use the #hipDeviceGetLimit API.
+
+      #hipLimitPersistingL2CacheSize sets the persisting L2 cache size in bytes for the current device.
+      The value must not exceed hipDeviceProp_t::persistingL2CacheMaxSize. Applications should verify
+      that persistingL2CacheMaxSize is greater than 0 before using this limit.
+
+      Any other input as default, the funtion will return hipErrorUnsupportedLimit.
+- function: hipDeviceGetSharedMemConfig
+  params:
+    pConfig:
+      type: hipSharedMemConfig*
+      dir: out
+      doc: The pointer of the bank width for shared memory
+  doc: Returns bank width of shared memory for current device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    details: |-
+      Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
+      ignored on those architectures.
+- function: hipGetDeviceFlags
+  params:
+    flags:
+      type: unsigned int*
+      dir: out
+      doc: Pointer of the flags
+  doc: Gets the flags set for current device
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+- function: hipDeviceSetSharedMemConfig
+  params:
+    config:
+      type: hipSharedMemConfig
+      dir: in
+      doc: Configuration for the bank width of shared memory
+  doc: The bank width of shared memory on current device is set
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    details: |-
+      Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
+      ignored on those architectures.
+- function: hipSetDeviceFlags
+  params:
+    flags:
+      type: unsigned
+      dir: in
+      doc: Flag to set on the current device
+  doc: The current device behavior is changed according to the flags passed.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNoDevice
+    - hipErrorInvalidDevice
+    - hipErrorSetOnActiveProcess
+    details: |-
+      The schedule flags impact how HIP waits for the completion of a command running on a device.
+
+      #hipDeviceScheduleSpin         : HIP runtime will actively spin in the thread which submitted
+      the work until the command completes.  This offers the lowest latency, but will consume a CPU
+      core and may increase power.
+
+      #hipDeviceScheduleYield        : The HIP runtime will yield the CPU to system so that other
+      tasks can use it. This may increase latency to detect the completion but will consume less
+      power and is friendlier to other tasks in the system.
+
+      #hipDeviceScheduleBlockingSync : On ROCm platform, this is a synonym for hipDeviceScheduleYield.
+
+      #hipDeviceScheduleAuto         : This is the default value if the input 'flags' is zero.
+      Uses a heuristic to select between Spin and Yield modes. If the number of HIP contexts is
+      greater than the number of logical processors in the system, uses Spin scheduling, otherwise
+      uses Yield scheduling.
+
+      #hipDeviceMapHost              : Allows mapping host memory. On ROCm, this is always allowed and
+      the flag is ignored.
+
+      #hipDeviceLmemResizeToMax      : This flag is silently ignored on ROCm.
+- if: HIP_TARGET_API_VERSION >= 600
+  then:
+  - function: hipChooseDeviceR0600
+    params:
+      device:
+        type: int*
+      prop:
+        type: const hipDeviceProp_tR0600*
+  - function: hipChooseDevice
+    specifiers:
+    - static
+    - inline
+    params:
+      device:
+        type: int*
+        dir: out
+        doc: Pointer of the device
+      prop:
+        type: const hipDeviceProp_t*
+        dir: in
+        doc: Pointer of the properties
+    doc: Device which matches hipDeviceProp_t is returned
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorInvalidValue
+    body: return hipChooseDeviceR0600(device, prop);
+- function: hipInitDevice
+  params:
+    device:
+      type: int
+      dir: in
+      doc: Ordinal of the device to initialize.
+    deviceFlags:
+      type: unsigned int
+      dir: in
+      doc: 'Scheduling/context flags to apply to the device. Uses the same values as hipSetDeviceFlags
+        (e.g. #hipDeviceScheduleSpin, #hipDeviceScheduleYield, #hipDeviceScheduleBlockingSync, #hipDeviceScheduleAuto).
+        Only honored when @p flags is #hipInitDeviceFlagsAreValid.'
+    flags:
+      type: unsigned int
+      dir: in
+      doc: 'Must be either 0 or #hipInitDeviceFlagsAreValid. When #hipInitDeviceFlagsAreValid, @p deviceFlags
+        are applied to the device; when 0, @p deviceFlags are ignored.'
+  doc: Initialize the specified device to be used for GPU executions.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNoDevice
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    details: |-
+      Initializes the runtime state for the requested device. Unlike hipSetDevice, this API
+      does NOT make the device current for the calling thread. On the ROCm platform the primary
+      context of every device is created eagerly during runtime initialization, so this call mainly
+      validates the device, applies the requested flags, and ensures the device's default stream is
+      created.
+    see: hipSetDevice, hipSetDeviceFlags
+- function: hipExtGetLinkTypeAndHopCount
+  params:
+    device1:
+      type: int
+      dir: in
+      doc: Ordinal for device1
+    device2:
+      type: int
+      dir: in
+      doc: Ordinal for device2
+    linktype:
+      type: uint32_t*
+      dir: out
+      doc: Returns the link type (See hsa_amd_link_info_type_t) between the two devices
+    hopcount:
+      type: uint32_t*
+      dir: out
+      doc: Returns the hop count between the two devices
+  doc: Returns the link type and hop count between two devices
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    details: Queries and returns the HSA link type and the hop count between the two specified devices.
+# TODO: implement IPC apis
+- function: hipIpcGetMemHandle
+  params:
+    handle:
+      type: hipIpcMemHandle_t*
+      doc: '- Pointer to user allocated hipIpcMemHandle to return the handle in.'
+    devPtr:
+      type: void*
+      doc: '- Base pointer to previously allocated device memory'
+  doc: Gets an interprocess memory handle for an existing device memory allocation
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidHandle
+    - hipErrorOutOfMemory
+    - hipErrorMapFailed
+    details: |-
+      Takes a pointer to the base of an existing device memory allocation created
+      with hipMalloc and exports it for use in another process. This is a
+      lightweight operation and may be called multiple times on an allocation
+      without adverse effects.
+
+      If a region of memory is freed with hipFree and a subsequent call
+      to hipMalloc returns memory with the same device address,
+      hipIpcGetMemHandle will return a unique handle for the
+      new memory.
+    note: This IPC memory related feature API on Windows may behave differently from Linux.
+- function: hipIpcOpenMemHandle
+  params:
+    devPtr:
+      type: void**
+      doc: '- Returned device pointer'
+    handle:
+      type: hipIpcMemHandle_t
+      doc: '- hipIpcMemHandle to open'
+    flags:
+      type: unsigned int
+      doc: '- Flags for this operation. Must be specified as hipIpcMemLazyEnablePeerAccess'
+  doc: Opens an interprocess memory handle exported from another process and returns a device pointer
+    usable in the local process.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    - hipErrorInvalidDevicePointer
+    details: |-
+      Maps memory exported from another process with hipIpcGetMemHandle into
+      the current device address space. For contexts on different devices
+      hipIpcOpenMemHandle can attempt to enable peer access between the
+      devices as if the user called hipDeviceEnablePeerAccess. This behavior is
+      controlled by the hipIpcMemLazyEnablePeerAccess flag.
+      hipDeviceCanAccessPeer can determine if a mapping is possible.
+
+      Contexts that may open hipIpcMemHandles are restricted in the following way.
+      hipIpcMemHandles from each device in a given process may only be opened
+      by one context per device per other process.
+
+      Memory returned from hipIpcOpenMemHandle must be freed with
+      hipIpcCloseMemHandle.
+
+      Calling hipFree on an exported memory region before calling
+      hipIpcCloseMemHandle in the importing context will result in undefined
+      behavior.
+    note:
+    - During multiple processes, using the same memory handle opened by the current context, there is
+      no guarantee that the same device poiter will be returned in @p *devPtr. This is diffrent from CUDA.
+    - This IPC memory related feature API on Windows may behave differently from Linux.
+- function: hipIpcCloseMemHandle
+  params:
+    devPtr:
+      type: void*
+      doc: '- Device pointer returned by hipIpcOpenMemHandle'
+  doc: Close memory mapped with hipIpcOpenMemHandle
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorMapFailed
+    - hipErrorInvalidHandle
+    details: |-
+      Unmaps memory returnd by hipIpcOpenMemHandle. The original allocation
+      in the exporting process as well as imported mappings in other processes
+      will be unaffected.
+
+      Any resources used to enable peer access will be freed if this is the
+      last mapping using them.
+    note: This IPC memory related feature API on Windows may behave differently from Linux.
+- function: hipIpcGetEventHandle
+  params:
+    handle:
+      type: hipIpcEventHandle_t*
+      dir: out
+      doc: Pointer to hipIpcEventHandle to return the opaque event handle
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: Event allocated with hipEventInterprocess and hipEventDisableTiming flags
+  doc: Gets an opaque interprocess handle for an event.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidConfiguration
+    - hipErrorInvalidValue
+    details: |-
+      This opaque handle may be copied into other processes and opened with hipIpcOpenEventHandle.
+      Then hipEventRecord, hipEventSynchronize, hipStreamWaitEvent and hipEventQuery may be used in
+      either process. Operations on the imported event after the exported event has been freed with
+      hipEventDestroy will result in undefined behavior.
+    note: This IPC event related feature API is currently applicable on Linux.
+- function: hipIpcOpenEventHandle
+  params:
+    event:
+      type: hipEvent_t*
+      dir: out
+      doc: Pointer to hipEvent_t to return the event
+    handle:
+      type: hipIpcEventHandle_t
+      dir: in
+      doc: The opaque interprocess handle to open
+  doc: Opens an interprocess event handles.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    details: |-
+      Opens an interprocess event handle exported from another process with hipIpcGetEventHandle. The
+      returned hipEvent_t behaves like a locally created event with the hipEventDisableTiming flag
+      specified. This event need be freed with hipEventDestroy. Operations on the imported event after
+      the exported event has been freed with hipEventDestroy will result in undefined behavior. If the
+      function is called within the same process where handle is returned by hipIpcGetEventHandle, it
+      will return hipErrorInvalidContext.
+    note: This IPC event related feature API is currently applicable on Linux.

@@ -1,0 +1,408 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Context
+title: Context Management
+deprecated: true
+doc: This section describes the context management functions of HIP runtime API.
+doxygen:
+  details: |-
+    On the AMD platform, context management APIs are deprecated as there are better alternate
+    interfaces, such as using hipSetDevice and stream APIs to achieve the required functionality.
+
+    On the NVIDIA platform, CUDA supports the driver API that defines "Context" and "Devices" as
+    separate entities. Each context contains a single device, which can theoretically have multiple
+    contexts. HIP initially added limited support for these APIs to facilitate easy porting from
+    existing driver codes.
+
+    These APIs are only for equivalent driver APIs on the NVIDIA platform.
+  warning: ''
+  ingroup: API
+items:
+- function: hipCtxCreate
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t*
+      dir: out
+      doc: Context to create
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Context creation flags
+    device:
+      type: hipDevice_t
+      dir: in
+      doc: device handle
+  doc: Create a context and set it as current/default context
+  doxygen:
+    returns:
+    - hipSuccess
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent, hipCtxSetCacheConfig,
+      hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxDestroy
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: Context to destroy
+  doc: Destroy a HIP context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    warning:
+    - 'Returns #hipErrorInvalidContext when the context was not created by a prior hipCtxCreate.'
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent,hipCtxSetCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
+- function: hipCtxPopCurrent
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t*
+      dir: out
+      doc: The current context to pop
+  doc: Pop the current/default context and return the popped context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxSetCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxPushCurrent
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: The current context to push
+  doc: Push the context to be set as current/ default context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
+- function: hipCtxSetCurrent
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: The context to set as current
+  doc: Set the passed context as current/default
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
+- function: hipCtxGetCurrent
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t*
+      dir: out
+      doc: The context to get as current
+  doc: Get the handle of the current/ default context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetDevice, hipCtxGetFlags, hipCtxPopCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxGetDevice
+  deprecated: true
+  params:
+    device:
+      type: hipDevice_t*
+      dir: out
+      doc: The device from the current context
+  doc: Get the handle of the device associated with current/default context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidContext
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize
+- function: hipCtxGetApiVersion
+  deprecated: true
+  params:
+    ctx:
+      type: hipCtx_t
+      dir: in
+      doc: Context to check
+    apiVersion:
+      type: unsigned int*
+      dir: out
+      doc: API version to get
+  doc: Returns the approximate HIP api version.
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - The HIP feature set does not correspond to an exact CUDA SDK api revision. This function always
+      set *apiVersion to 4 as an approximation though HIP supports some features which were introduced
+      in later CUDA SDK revisions. HIP apps code should not rely on the api revision number here and should
+      use arch feature flags to test device capabilities or conditional compilation.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetDevice, hipCtxGetFlags, hipCtxPopCurrent, hipCtxPushCurrent,
+      hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxGetCacheConfig
+  deprecated: true
+  params:
+    cacheConfig:
+      type: hipFuncCache_t*
+      dir: out
+      doc: Cache configuration
+  doc: Get Cache configuration for a specific function
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on those
+      architectures.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxSetCacheConfig
+  deprecated: true
+  params:
+    cacheConfig:
+      type: hipFuncCache_t
+      dir: in
+      doc: Cache configuration to set
+  doc: Set L1/Shared cache partition
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on those
+      architectures.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxSetSharedMemConfig
+  deprecated: true
+  params:
+    config:
+      type: hipSharedMemConfig
+      dir: in
+      doc: Shared memory configuration to set
+  doc: Set Shared memory bank configuration
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is ignored on
+      those architectures.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxGetSharedMemConfig
+  deprecated: true
+  params:
+    pConfig:
+      type: hipSharedMemConfig*
+      dir: out
+      doc: Pointer of shared memory configuration
+  doc: Get Shared memory bank configuration
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is ignored on
+      those architectures.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxSynchronize
+  deprecated: true
+  doc: Blocks until the default context has completed all preceding requested tasks
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - This function waits for all streams on the default context to complete execution, and then returns.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxGetDevice
+- function: hipCtxGetFlags
+  deprecated: true
+  params:
+    flags:
+      type: unsigned int*
+      dir: out
+      doc: Pointer of flags
+  doc: Return flags used for creating default context
+  doxygen:
+    returns:
+    - hipSuccess
+    warning: This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxEnablePeerAccess
+  deprecated: true
+  params:
+    peerCtx:
+      type: hipCtx_t
+      dir: in
+      doc: Peer context
+    flags:
+      type: unsigned int
+      dir: in
+      doc: flags, need to set as 0
+  doc: Enables direct access to memory allocations in a peer context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDevice
+    - hipErrorInvalidValue
+    - hipErrorPeerAccessAlreadyEnabled
+    details: |-
+      Memory which already allocated on peer device will be mapped into the address space of the
+      current device.  In addition, all future memory allocations on peerDeviceId will be mapped into
+      the address space of the current device when the memory is allocated. The peer memory remains
+      accessible from the current device until a call to hipDeviceDisablePeerAccess or hipDeviceReset.
+    warning:
+    - PeerToPeer support is experimental.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipCtxDisablePeerAccess
+  deprecated: true
+  params:
+    peerCtx:
+      type: hipCtx_t
+      dir: in
+      doc: Peer context to be disabled
+  doc: Disable direct access from current context's virtual address space to memory allocations physically
+    located on a peer context.Disables direct access to memory allocations in a peer context and unregisters
+    any registered allocations
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorPeerAccessNotEnabled
+    details: |-
+      Returns #hipErrorPeerAccessNotEnabled if direct access to memory on peerDevice has not yet been
+      enabled from the current device.
+    warning:
+    - PeerToPeer support is experimental.
+    - This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipDevicePrimaryCtxGetState
+  deprecated: true
+  params:
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device to get primary context flags for
+    flags:
+      type: unsigned int*
+      dir: out
+      doc: Pointer to store flags
+    active:
+      type: int*
+      dir: out
+      doc: Pointer to store context state; 0 = inactive, 1 = active
+  doc: Get the state of the primary context
+  doxygen:
+    returns:
+    - hipSuccess
+    warning: This API is deprecated on the AMD platform, only for equivalent driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipDevicePrimaryCtxRelease
+  deprecated: true
+  params:
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device which primary context is released
+  doc: Release the primary context on the GPU.
+  doxygen:
+    returns:
+    - hipSuccess
+    warning:
+    - 'This function return #hipSuccess though doesn''t release the primaryCtx by design on HIP/HIP-CLANG
+      path.'
+    - This API is deprecated on the AMD platform, only for equivalent driver API on the NVIDIA platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipDevicePrimaryCtxRetain
+  deprecated: true
+  params:
+    pctx:
+      type: hipCtx_t*
+      dir: out
+      doc: Returned context handle of the new context
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device which primary context is released
+  doc: Retain the primary context on the GPU
+  doxygen:
+    returns:
+    - hipSuccess
+    warning: This API is deprecated on the AMD platform, only for equivalent driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipDevicePrimaryCtxReset
+  deprecated: true
+  params:
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device which primary context is reset
+  doc: Resets the primary context on the GPU
+  doxygen:
+    returns:
+    - hipSuccess
+    warning: This API is deprecated on the AMD platform, only for equivalent driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
+- function: hipDevicePrimaryCtxSetFlags
+  deprecated: true
+  params:
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device for which the primary context flags are set
+    flags:
+      type: unsigned int
+      dir: in
+      doc: New flags for the device
+  doc: Set flags for the primary context
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorContextAlreadyInUse
+    warning: This API is deprecated on the AMD platform, only for equivalent driver API on the NVIDIA
+      platform.
+    see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
+      hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice

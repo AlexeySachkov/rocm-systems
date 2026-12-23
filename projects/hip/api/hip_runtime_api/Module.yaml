@@ -1,0 +1,1071 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Module
+title: Module Management
+doc: This section describes the module management functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipModuleLoadFatBinary
+  params:
+    module:
+      type: hipModule_t*
+      dir: out
+      doc: Module
+    fatbin:
+      type: const void*
+      dir: in
+      doc: fatbin to be loaded as a module
+  doc: Loads fatbin object
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    - hipErrorFileNotFound
+    - hipErrorOutOfMemory
+    - hipErrorSharedObjectInitFailed
+    - hipErrorNotInitialized
+- function: hipModuleLoad
+  params:
+    module:
+      type: hipModule_t*
+      dir: out
+      doc: Module
+    fname:
+      type: const char*
+      dir: in
+      doc: Filename of code object to load
+  doc: Loads code object from file into a module the currrent context.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    - hipErrorFileNotFound
+    - hipErrorOutOfMemory
+    - hipErrorSharedObjectInitFailed
+    - hipErrorNotInitialized
+    warning: File/memory resources allocated in this function are released only in hipModuleUnload.
+- function: hipModuleUnload
+  params:
+    module:
+      type: hipModule_t
+      dir: in
+      doc: Module to free
+  doc: Frees the module
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotFound
+    - hipErrorNotPermitted
+    details: The module is freed, and the code objects associated with it are destroyed.
+    note: 'Returns #hipErrorNotPermitted if @p module was obtained from hipLibraryGetModule(). Such a
+      module is owned by its library and should be released with hipLibraryUnload() instead.'
+    see: hipLibraryGetModule, hipLibraryUnload
+- function: hipModuleGetFunction
+  params:
+    function:
+      type: hipFunction_t*
+      dir: out
+      doc: Pointer to function handle
+    module:
+      type: hipModule_t
+      dir: in
+      doc: Module to get function from
+    kname:
+      type: const char*
+      dir: in
+      doc: Pointer to the name of function
+  doc: Function with kname will be extracted if present in module
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    - hipErrorNotInitialized
+    - hipErrorNotFound
+- function: hipModuleGetFunctionCount
+  params:
+    count:
+      type: unsigned int*
+      dir: out
+      doc: function count from module
+    mod:
+      type: hipModule_t
+      dir: in
+      doc: Module to get function count from
+  doc: Returns the number of functions within a module.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidContext
+    - hipErrorNotInitialized
+    - hipErrorNotFound
+- function: hipModuleEnumerateFunctions
+  params:
+    functions:
+      type: hipFunction_t*
+      dir: out
+      doc: Buffer where the function handles are returned
+    numFunctions:
+      type: unsigned int
+      dir: in
+      doc: Maximum number of function handles to return to the buffer
+    mod:
+      type: hipModule_t
+      dir: in
+      doc: Module to query from
+  doc: Returns the function handles within a module.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorInvalidContext
+    - hipErrorNotInitialized
+    - hipErrorNotFound
+- function: hipKernelGetAttribute
+  params:
+    pi:
+      type: int*
+      dir: out
+      doc: Returned attribute value
+    attrib:
+      type: hipFunction_attribute
+      dir: in
+      doc: Attribute requested
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel to query attribute of
+    dev:
+      type: hipDevice_t
+      dir: in
+      doc: Device to query attribute of
+  doc: Returns information about a kernel.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorInvalidDevice
+    - hipErrorInvalidDeviceFunction
+    - hipErrorMissingConfiguration
+    details: |-
+      Returns in *pi the integer value of the attribute attrib for the kernel kernel for the requested
+      device dev. The supported attributes are:
+      - HIP_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK The maximum number of threads per block. This number depends on both the kernel and the requested device.
+      - HIP_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES The size in bytes of statically-allocated shared memory per block required by this kernel. This does not include dynamically-allocated shared memory requested by the user at runtime.
+      - HIP_FUNC_ATTRIBUTE_CONST_SIZE_BYTES The size in bytes of user-allocated constant memory required by this kernel.
+      - HIP_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES The size in bytes of local memory used by each thread of this kernel.
+      - HIP_FUNC_ATTRIBUTE_NUM_REGS The number of registers used by each thread of this kernel.
+      - HIP_FUNC_ATTRIBUTE_PTX_VERSION The PTX virtual architecture version for which the kernel was compiled. This value is the major PTX version * 10 + the minor PTX version, so a PTX version 1.3 function would return the value 13.
+      - HIP_FUNC_ATTRIBUTE_BINARY_VERSION The binary architecture version for which the kernel was compiled. This value is the major binary version * 10 + the minor binary version, so a binary version 1.3 function would return the value 13.
+      - HIP_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES The maximum size in bytes of dynamically-allocated shared memory.
+      - HIP_FUNC_ATTRIBUTE_CACHE_MODE_CA The attribute to indicate whether the kernel has been compiled with user specified option "-Xptxas --dlcm=ca" set.
+      - HIP_FUNC_ATTRIBUTE_PREFERRED_SHARED_MEMORY_CARVEOUT Preferred shared memory-L1 cache split ratio in percent of total shared memory.
+    see: hipLibraryLoadData, hipLibraryLoadFromFile, hipLibraryUnload, hipKernelSetAttribute, hipLibraryGetKernel,
+      hipLaunchKernel, hipKernelGetFunction, hipLibraryGetModule, hipModuleGetFunction, hipFuncGetAttribute
+- function: hipLibraryLoadData
+  params:
+    library:
+      type: hipLibrary_t*
+      dir: out
+      doc: Output Library
+    code:
+      type: const void*
+      dir: in
+      doc: In memory object
+    jitOptions:
+      type: hipJitOption*
+      dir: in
+      doc: JIT options, CUDA only
+    jitOptionsValues:
+      type: void**
+      dir: in
+      doc: JIT options values, CUDA only
+    numJitOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of JIT options
+    libraryOptions:
+      type: hipLibraryOption*
+      dir: in
+      doc: Library options
+    libraryOptionValues:
+      type: void**
+      dir: in
+      doc: Library options values
+    numLibraryOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of library options
+  doc: Load hip Library from inmemory object
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLibraryLoadFromFile
+  params:
+    library:
+      type: hipLibrary_t*
+      dir: out
+      doc: Output Library
+    fileName:
+      type: const char*
+      dir: in
+      doc: file which contains code object
+    jitOptions:
+      type: hipJitOption*
+      dir: in
+      doc: JIT options, CUDA only
+    jitOptionsValues:
+      type: void**
+      dir: in
+      doc: JIT options values, CUDA only
+    numJitOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of JIT options
+    libraryOptions:
+      type: hipLibraryOption*
+      dir: in
+      doc: Library options
+    libraryOptionValues:
+      type: void**
+      dir: in
+      doc: Library options values
+    numLibraryOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of library options
+  doc: Load hip Library from file
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLibraryUnload
+  params:
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input created hip library
+  doc: Unload HIP Library
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLibraryGetKernel
+  params:
+    pKernel:
+      type: hipKernel_t*
+      dir: out
+      doc: Output kernel object
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input hip library
+    name:
+      type: const char*
+      dir: in
+      doc: kernel name to be searched for
+  doc: Get Kernel object from library
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLibraryGetKernelCount
+  params:
+    count:
+      type: unsigned int*
+      dir: out
+      doc: Count of kernels in library
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input created hip library
+  doc: Get Kernel count in library
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipLibraryGetGlobal
+  params:
+    dptr:
+      type: void**
+      dir: out
+      doc: Pointer to receive the device pointer, may be NULL.
+    bytes:
+      type: size_t*
+      dir: out
+      doc: Pointer to receive the size in bytes, may be NULL.
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input hip library handle.
+    name:
+      type: const char*
+      dir: in
+      doc: Name of the global symbol to look up.
+  doc: Get device pointer to a `__device__` global variable defined in a library.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotFound
+    - hipErrorInvalidSymbol
+    details: |-
+      Returns the device pointer and size of the named global symbol within the
+      library's code object. Mirrors CUDA's `cuLibraryGetGlobal` /
+      `cudaLibraryGetGlobal`. Either `dptr` or `bytes` (but not both) may be NULL.
+- function: hipLibraryGetManaged
+  params:
+    dptr:
+      type: void**
+      dir: out
+      doc: Pointer to receive the managed host pointer, may be NULL.
+    bytes:
+      type: size_t*
+      dir: out
+      doc: Pointer to receive the size in bytes, may be NULL.
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input hip library handle.
+    name:
+      type: const char*
+      dir: in
+      doc: Name of the managed symbol to look up.
+  doc: Get host pointer to a `__managed__` variable defined in a library.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotFound
+    details: |-
+      Returns the host-accessible managed pointer and size of the named managed
+      symbol within the library's code object. Mirrors CUDA's
+      `cuLibraryGetManaged` / `cudaLibraryGetManaged`. Either `dptr` or `bytes`
+      (but not both) may be NULL. Returns #hipErrorNotFound if the symbol does
+      not exist or is not a `__managed__` variable.
+- function: hipLibraryGetModule
+  params:
+    pMod:
+      type: hipModule_t*
+      dir: out
+      doc: Pointer to receive the module handle.
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Input hip library handle to retrieve module from.
+  doc: Get the module handle backing a library.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidResourceHandle
+    - hipErrorNotFound
+    details: |-
+      Returns the hipModule_t that @p library was loaded into, so a library can be
+      consumed by the module-based APIs
+    note: 'The returned module is owned by @p library and stays valid until hipLibraryUnload(). Do not
+      release it with hipModuleUnload(), which returns #hipErrorNotPermitted for such a handle.'
+    see: hipLibraryLoadData, hipLibraryLoadFromFile, hipLibraryUnload, hipModuleGetFunction, hipModuleUnload
+- function: hipLibraryEnumerateKernels
+  params:
+    kernels:
+      type: hipKernel_t*
+      dir: out
+      doc: Buffer for kernel handles
+    numKernels:
+      type: unsigned int
+      dir: in
+      doc: Maximum number of kernel handles to return to buffer
+    library:
+      type: hipLibrary_t
+      dir: in
+      doc: Library handle to query from
+  doc: Retrieve kernel handles within a library
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipKernelGetLibrary
+  params:
+    library:
+      type: hipLibrary_t*
+      dir: out
+      doc: Returned Library handle
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel to retrieve library Handle
+  doc: Returns a Library Handle
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipKernelGetName
+  params:
+    name:
+      type: const char**
+      dir: out
+      doc: Returned Kernel Name
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel handle to retrieve name
+  doc: Returns a Kernel Name
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipKernelGetParamInfo
+  params:
+    kernel:
+      type: hipKernel_t
+      dir: in
+      doc: Kernel handle to retrieve parameter info
+    paramIndex:
+      type: size_t
+      dir: in
+      doc: Index of the parameter
+    paramOffset:
+      type: size_t*
+      dir: out
+      doc: returns the offset of the parameter
+    paramSize:
+      type: size_t*
+      dir: out
+      doc: Optionally returns the size of the parameter
+  doc: Returns the offset and size of a kernel parameter
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipFuncGetAttributes
+  params:
+    attr:
+      type: struct hipFuncAttributes*
+      dir: out
+      doc: Attributes of funtion
+    func:
+      type: const void*
+      dir: in
+      doc: Pointer to the function handle
+  doc: Find out attributes for a given function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDeviceFunction
+    ingroup: Execution
+- function: hipFuncGetAttribute
+  params:
+    value:
+      type: int*
+      dir: out
+      doc: Pointer to the value
+    attrib:
+      type: hipFunction_attribute
+      dir: in
+      doc: Attributes of the given funtion
+    hfunc:
+      type: hipFunction_t
+      dir: in
+      doc: Function to get attributes from
+  doc: Find out a specific attribute for a given function.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidDeviceFunction
+    ingroup: Execution
+- function: hipGetFuncBySymbol
+  params:
+    functionPtr:
+      type: hipFunction_t*
+      dir: out
+      doc: Device entry function
+    symbolPtr:
+      type: const void*
+      dir: in
+      doc: Pointer to device entry function to search for
+  doc: Gets pointer to device entry function that matches entry function symbolPtr.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidDeviceFunction
+- function: hipGetDriverEntryPoint
+  params:
+    symbol:
+      type: const char*
+      dir: in
+      doc: The API base name
+    funcPtr:
+      type: void**
+      dir: out
+      doc: Pointer to the requested function
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: Flags for the search
+    driverStatus:
+      type: hipDriverEntryPointQueryResult*
+      dir: out
+      doc: Optional returned status of the search
+  doc: Gets function pointer of a requested HIP API
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+- function: hipModuleGetTexRef
+  params:
+    texRef:
+      type: textureReference**
+      dir: out
+      doc: Pointer of texture reference
+    hmod:
+      type: hipModule_t
+      dir: in
+      doc: Module
+    name:
+      type: const char*
+      dir: in
+      doc: Pointer of name of texture reference
+  doc: returns the handle of the texture reference with the name from the module.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorNotFound
+    - hipErrorInvalidValue
+- function: hipModuleLoadData
+  params:
+    module:
+      type: hipModule_t*
+      dir: out
+      doc: Retuned module
+    image:
+      type: const void*
+      dir: in
+      doc: The pointer to the location of data
+  doc: builds module from code object data which resides in host memory.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorOutOfMemory
+    details: |-
+      The "image" is a pointer to the location of code object data. This data can be either
+      a single code object or a fat binary (fatbin), which serves as the entry point for loading and
+      launching device-specific kernel executions.
+
+      By default, the following command generates a fatbin:
+
+      "amdclang++ -O3 -c --offload-device-only --offload-arch=<GPU_ARCH> <input_file> -o <output_file>"
+
+      For more details, refer to:
+      <a
+      href= "https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/kernel_language_cpp_support.html#kernel-compilation">
+      Kernel Compilation</a> in the HIP kernel language C++ support, or
+      <a
+      href="https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_rtc.html">HIP runtime compilation (HIP RTC)</a>.
+- function: hipModuleLoadDataEx
+  params:
+    module:
+      type: hipModule_t*
+      dir: out
+      doc: Retuned module
+    image:
+      type: const void*
+      dir: in
+      doc: The pointer to the location of data
+    numOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of options
+    options:
+      type: hipJitOption*
+      dir: in
+      doc: Options for JIT
+    optionValues:
+      type: void**
+      dir: in
+      doc: Option values for JIT
+  doc: builds module from code object which resides in host memory. Image is pointer to that location.
+    Options are not used. hipModuleLoadData is called.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorOutOfMemory
+- function: hipLinkAddData
+  params:
+    state:
+      type: hipLinkState_t
+      dir: in
+      doc: hip link state
+    type:
+      type: hipJitInputType
+      dir: in
+      doc: Type of the input data or bitcode
+    data:
+      type: void*
+      dir: in
+      doc: Input data which is null terminated
+    size:
+      type: size_t
+      dir: in
+      doc: Size of the input data
+    name:
+      type: const char*
+      dir: in
+      doc: Optional name for this input
+    numOptions:
+      type: unsigned int
+      dir: in
+      doc: Size of the options
+    options:
+      type: hipJitOption*
+      dir: in
+      doc: Array of options applied to this input
+    optionValues:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+  doc: Adds bitcode data to be linked with options.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidHandle
+    - hipErrorInvalidConfiguration
+    details: If adding the file fails, it will
+    see: hipError_t
+- function: hipLinkAddFile
+  params:
+    state:
+      type: hipLinkState_t
+      dir: in
+      doc: hip link state
+    type:
+      type: hipJitInputType
+      dir: in
+      doc: Type of the input data or bitcode
+    path:
+      type: const char*
+      dir: in
+      doc: Path to the input file where bitcode is present
+    numOptions:
+      type: unsigned int
+      dir: in
+      doc: Size of the options
+    options:
+      type: hipJitOption*
+      dir: in
+      doc: Array of options applied to this input
+    optionValues:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+  doc: Adds a file with bitcode to be linked with options.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidConfiguration
+    details: If adding the file fails, it will
+    see: hipError_t
+- function: hipLinkComplete
+  params:
+    state:
+      type: hipLinkState_t
+      dir: in
+      doc: hip link state
+    hipBinOut:
+      type: void**
+      dir: out
+      doc: Upon success, points to the output binary
+    sizeOut:
+      type: size_t*
+      dir: out
+      doc: Size of the binary is stored (optional)
+  doc: Completes the linking of the given program.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidConfiguration
+    details: If adding the data fails, it will
+    see: hipError_t
+- function: hipLinkCreate
+  params:
+    numOptions:
+      type: unsigned int
+      dir: in
+      doc: Number of options
+    options:
+      type: hipJitOption*
+      dir: in
+      doc: Array of options
+    optionValues:
+      type: void**
+      dir: in
+      doc: Array of option values cast to void*
+    stateOut:
+      type: hipLinkState_t*
+      dir: out
+      doc: hip link state created upon success
+  doc: Creates a linker instance with options.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorInvalidConfiguration
+    see: hipSuccess
+- function: hipLinkDestroy
+  params:
+    state:
+      type: hipLinkState_t
+      dir: in
+      doc: link state instance
+  doc: Deletes the linker instance.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    see: hipSuccess
+- function: hipModuleLaunchKernel
+  params:
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: Kernel to launch.
+    gridDimX:
+      type: unsigned int
+      dir: in
+      doc: X grid dimension specified as multiple of blockDimX.
+    gridDimY:
+      type: unsigned int
+      dir: in
+      doc: Y grid dimension specified as multiple of blockDimY.
+    gridDimZ:
+      type: unsigned int
+      dir: in
+      doc: Z grid dimension specified as multiple of blockDimZ.
+    blockDimX:
+      type: unsigned int
+      dir: in
+      doc: X block dimensions specified in work-items
+    blockDimY:
+      type: unsigned int
+      dir: in
+      doc: Y grid dimension specified in work-items
+    blockDimZ:
+      type: unsigned int
+      dir: in
+      doc: Z grid dimension specified in work-items
+    sharedMemBytes:
+      type: unsigned int
+      dir: in
+      doc: Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+        support for extern shared declarations.
+    stream:
+      type: hipStream_t
+      dir: in
+      doc: Stream where the kernel should be dispatched. May be 0, in which case th default stream is
+        used with associated synchronization rules.
+    kernelParams:
+      type: void**
+      dir: in
+      doc: Kernel parameters to launch
+    extra:
+      type: void**
+      dir: in
+      doc: Pointer to kernel arguments. These are passed directly to the kernel and must be in the memory
+        layout and alignment expected by the kernel. All passed arguments must be naturally aligned according
+        to their type. The memory address of each argument should be a multiple of its size in bytes.
+        Please refer to hip_porting_driver_api.md for sample usage.
+  doc: launches kernel f with launch parameters and shared memory on stream with arguments passed to kernelparams
+    or extra
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    details: |-
+      Please note, HIP does not support kernel launch with total work items defined in dimension with
+      size gridDim x blockDim >= 2^32. So gridDim.x * blockDim.x, gridDim.y * blockDim.y
+      and gridDim.z * blockDim.z are always less than 2^32.
+    ingroup: Execution
+- group: ModuleCooperativeG
+  title: Cooperative groups kernel launch of Module management.
+  doxygen:
+    ingroup: Module
+  items:
+  - function: hipModuleLaunchCooperativeKernel
+    params:
+      f:
+        type: hipFunction_t
+        dir: in
+        doc: Kernel to launch.
+      gridDimX:
+        type: unsigned int
+        dir: in
+        doc: X grid dimension specified as multiple of blockDimX.
+      gridDimY:
+        type: unsigned int
+        dir: in
+        doc: Y grid dimension specified as multiple of blockDimY.
+      gridDimZ:
+        type: unsigned int
+        dir: in
+        doc: Z grid dimension specified as multiple of blockDimZ.
+      blockDimX:
+        type: unsigned int
+        dir: in
+        doc: X block dimension specified in work-items.
+      blockDimY:
+        type: unsigned int
+        dir: in
+        doc: Y block dimension specified in work-items.
+      blockDimZ:
+        type: unsigned int
+        dir: in
+        doc: Z block dimension specified in work-items.
+      sharedMemBytes:
+        type: unsigned int
+        dir: in
+        doc: Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+          support for extern shared declarations.
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: Stream where the kernel should be dispatched. May be 0, in which case the default stream
+          is used with associated synchronization rules.
+      kernelParams:
+        type: void**
+        dir: in
+        doc: A list of kernel arguments.
+    doc: launches kernel f with launch parameters and shared memory on stream with arguments passed to
+      kernelParams, where thread blocks can cooperate and synchronize as they execute
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorDeinitialized
+      - hipErrorNotInitialized
+      - hipErrorInvalidContext
+      - hipErrorInvalidHandle
+      - hipErrorInvalidImage
+      - hipErrorInvalidValue
+      - hipErrorInvalidConfiguration
+      - hipErrorLaunchFailure
+      - hipErrorLaunchOutOfResources
+      - hipErrorLaunchTimeOut
+      - hipErrorCooperativeLaunchTooLarge
+      - hipErrorSharedObjectInitFailed
+      details: |-
+        Please note, HIP does not support kernel launch with total work items defined in dimension with
+        size \f$ gridDim \cdot blockDim \geq 2^{32} \f$.
+  - function: hipModuleLaunchCooperativeKernelMultiDevice
+    params:
+      launchParamsList:
+        type: hipFunctionLaunchParams*
+        dir: in
+        doc: List of launch parameters, one per device.
+      numDevices:
+        type: unsigned int
+        dir: in
+        doc: Size of the launchParamsList array.
+      flags:
+        type: unsigned int
+        dir: in
+        doc: Flags to control launch behavior.
+    doc: Launches kernels on multiple devices where thread blocks can cooperate and synchronize as they
+      execute.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorDeinitialized
+      - hipErrorNotInitialized
+      - hipErrorInvalidContext
+      - hipErrorInvalidHandle
+      - hipErrorInvalidImage
+      - hipErrorInvalidValue
+      - hipErrorInvalidConfiguration
+      - hipErrorInvalidResourceHandle
+      - hipErrorLaunchFailure
+      - hipErrorLaunchOutOfResources
+      - hipErrorLaunchTimeOut
+      - hipErrorCooperativeLaunchTooLarge
+      - hipErrorSharedObjectInitFailed
+  - function: hipLaunchCooperativeKernel
+    params:
+      f:
+        type: const void*
+        dir: in
+        doc: '- Kernel to launch.'
+      gridDim:
+        type: dim3
+        dir: in
+        doc: '- Grid dimensions specified as multiple of blockDim.'
+      blockDimX:
+        type: dim3
+        dir: in
+        doc: '- Block dimensions specified in work-items'
+      kernelParams:
+        type: void**
+        dir: in
+        doc: '- Pointer of arguments passed to the kernel. If the kernel has multiple parameters, ''kernelParams''
+          should be array of pointers, each points the corresponding argument.'
+      sharedMemBytes:
+        type: unsigned int
+        dir: in
+        doc: '- Amount of dynamic shared memory to allocate for this kernel. The HIP-Clang compiler provides
+          support for extern shared declarations.'
+      stream:
+        type: hipStream_t
+        dir: in
+        doc: '- Stream where the kernel should be dispatched. May be 0, in which case th default stream
+          is used with associated synchronization rules.'
+    doc: Launches kernel f with launch parameters and shared memory on stream with arguments passed to
+      kernelparams or extra, where thread blocks can cooperate and synchronize as they execute.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorNotInitialized
+      - hipErrorInvalidValue
+      - hipErrorCooperativeLaunchTooLarge
+      details: |-
+        Please note, HIP does not support kernel launch with total work items defined in dimension with
+        size \f$ gridDim \cdot blockDim \geq 2^{32} \f$.
+  - function: hipLaunchCooperativeKernelMultiDevice
+    params:
+      launchParamsList:
+        type: hipLaunchParams*
+        dir: in
+        doc: List of launch parameters, one per device.
+      numDevices:
+        type: int
+        dir: in
+        doc: Size of the launchParamsList array.
+      flags:
+        type: unsigned int
+        dir: in
+        doc: Flags to control launch behavior.
+    doc: Launches kernels on multiple devices where thread blocks can cooperate and synchronize as they
+      execute.
+    doxygen:
+      returns:
+      - hipSuccess
+      - hipErrorNotInitialized
+      - hipErrorInvalidValue
+      - hipErrorCooperativeLaunchTooLarge
+- function: hipExtLaunchMultiKernelMultiDevice
+  params:
+    launchParamsList:
+      type: hipLaunchParams*
+      dir: in
+      doc: List of launch parameters, one per device.
+    numDevices:
+      type: int
+      dir: in
+      doc: Size of the launchParamsList array.
+    flags:
+      type: unsigned int
+      dir: in
+      doc: Flags to control launch behavior.
+  doc: Launches kernels on multiple devices and guarantees all specified kernels are dispatched on respective
+    streams before enqueuing any other work on the specified streams from any other threads
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    ingroup: Execution
+- function: hipLaunchKernelExC
+  params:
+    config:
+      type: const hipLaunchConfig_t*
+      dir: in
+      doc: Pointer to the kernel launch configuration structure.
+    fPtr:
+      type: const void*
+      dir: in
+      doc: Pointer to the device kernel function.
+    args:
+      type: void**
+      dir: in
+      doc: Array of pointers to the kernel arguments.
+  doc: Launches a HIP kernel using a generic function pointer and the specified configuration.
+  doxygen:
+    returns: '#hipSuccess if the kernel is launched successfully, otherwise an appropriate error code.'
+    details: |-
+      This function is equivalent to hipLaunchKernelEx but accepts the kernel as a generic function
+      pointer.
+    ingroup: Execution
+- function: hipDrvLaunchKernelEx
+  params:
+    config:
+      type: const HIP_LAUNCH_CONFIG*
+      dir: in
+      doc: Pointer to the kernel launch configuration structure.
+    f:
+      type: hipFunction_t
+      dir: in
+      doc: HIP function object representing the device kernel to be launched.
+    params:
+      type: void**
+      dir: in
+      doc: Array of pointers to the kernel parameters.
+    extra:
+      type: void**
+      dir: in
+      doc: Array of pointers for additional launch parameters or extra configuration data.
+  doc: Launches a HIP kernel using the driver API with the specified configuration.
+  doxygen:
+    returns: '#hipSuccess if the kernel is launched successfully, otherwise an appropriate error code.'
+    details: |-
+      This function dispatches the device kernel represented by a HIP function object.
+      It passes both the kernel parameters and any extra configuration arguments to the kernel launch.
+    ingroup: Execution
+- function: hipMemGetHandleForAddressRange
+  params:
+    handle:
+      type: void*
+      dir: out
+      doc: Ptr to the handle where the fd or other types will be returned.
+    dptr:
+      type: hipDeviceptr_t
+      dir: in
+      doc: Device ptr for which we get the handle.
+    size:
+      type: size_t
+      dir: in
+      doc: Size of the address range.
+    handleType:
+      type: hipMemRangeHandleType
+      dir: in
+      doc: Type of the handle requested for the address range.
+    flags:
+      type: unsigned long long
+      dir: in
+      doc: Any flags set regarding the handle requested.
+  doc: Returns a handle for the address range requested.
+  doxygen:
+    returns: '#hipSuccess if the kernel is launched successfully, otherwise an appropriate error code.'
+    details: |-
+      This function returns a handle to a device pointer created using either hipMalloc set of APIs
+      or through hipMemAddressReserve (as long as the ptr is mapped).

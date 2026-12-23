@@ -1,0 +1,267 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# HIP API specification, the source of truth for the HIP runtime API. After
+# editing, regenerate with projects/hip/tools/hipapigen/hipapigen.py.
+# See projects/hip/api/README.md for the schema.
+
+group: Event
+title: Event Management
+doc: This section describes the event management functions of HIP runtime API.
+doxygen:
+  ingroup: API
+items:
+- function: hipEventCreateWithFlags
+  params:
+    event:
+      type: hipEvent_t*
+      dir: out
+      doc: Returns the newly created event.
+    flags:
+      type: unsigned
+      dir: in
+      doc: 'Flags to control event behavior. Valid values are #hipEventDefault, #hipEventBlockingSync,
+        #hipEventDisableTiming, #hipEventInterprocess #hipEventDefault : Default flag. The event will
+        use active synchronization and will support timing. Blocking synchronization provides lowest possible
+        latency at the expense of dedicating a CPU to poll on the event. #hipEventBlockingSync : The event
+        will use blocking synchronization : if hipEventSynchronize is called on this event, the thread
+        will block until the event completes. This can increase latency for the synchroniation but can
+        result in lower power and more resources for other CPU threads. #hipEventDisableTiming : Disable
+        recording of timing information. Events created with this flag would not record profiling data
+        and provide best performance if used for synchronization. #hipEventInterprocess : The event can
+        be used as an interprocess event. hipEventDisableTiming flag also must be set when hipEventInterprocess
+        flag is set. #hipEventDisableSystemFence : Disable acquire and release system scope fence. This
+        may improve performance but device memory may not be visible to the host and other devices if
+        this flag is set.'
+  doc: Create an event with the specified flags
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    - hipErrorLaunchFailure
+    - hipErrorOutOfMemory
+    see: hipEventCreate, hipEventSynchronize, hipEventDestroy, hipEventElapsedTime
+- function: hipEventCreate
+  params:
+    event:
+      type: hipEvent_t*
+      dir: out
+      doc: Returns the newly created event.
+  doc: Create an event
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    - hipErrorLaunchFailure
+    - hipErrorOutOfMemory
+    see: hipEventCreateWithFlags, hipEventRecord, hipEventQuery, hipEventSynchronize, hipEventDestroy,
+      hipEventElapsedTime
+- function: hipEventRecordWithFlags
+  params:
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: event to record.
+    stream:
+      type: hipStream_t
+      default: 0
+      dir: in
+      doc: stream in which to record event.
+    flags:
+      type: unsigned int
+      default: 0
+      dir: in
+      doc: parameter for operations
+  doc: Record an event in the specified stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    - hipErrorInvalidHandle
+    - hipErrorLaunchFailure
+    details: |-
+      hipEventQuery() or hipEventSynchronize() must be used to determine when the event
+      transitions from "recording" (after hipEventRecord() is called) to "recorded"
+      (when timestamps are set, if requested).
+
+      Events which are recorded in a non-NULL stream will transition to
+      from recording to "recorded" state when they reach the head of
+      the specified stream, after all previous
+      commands in that stream have completed executing.
+
+      Flags include:
+        hipEventRecordDefault: Default event creation flag.
+        hipEventRecordExternal: Event is captured in the graph as an external event node when
+                                performing stream capture
+
+      This function can be called multiple times on the same event and will overwrite the previously
+      captured state. The event then refers to the new record. Any hipStreamWaitEvent() calls
+      enqueued after this call will wait on the new record. Calls to hipStreamWaitEvent() that were
+      already enqueued before this call are not affected and will complete when the earlier record
+      completes.
+
+      If this function is called on an event whose previous record has not yet completed, the new
+      record replaces the previous one. Timing data from hipEventElapsedTime() may be undefined if
+      the previous record has not completed when this function is called.
+    note: 'If this function is not called before use hipEventQuery() or hipEventSynchronize(), #hipSuccess
+      is returned, meaning no pending event in the stream.'
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventDestroy,
+      hipEventElapsedTime
+- function: hipEventRecord
+  params:
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: event to record.
+    stream:
+      type: hipStream_t
+      default: 'NULL'
+      dir: in
+      doc: stream in which to record event.
+  doc: Record an event in the specified stream.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    - hipErrorInvalidHandle
+    - hipErrorLaunchFailure
+    details: |-
+      hipEventQuery() or hipEventSynchronize() must be used to determine when the event
+      transitions from "recording" (after hipEventRecord() is called) to "recorded"
+      (when timestamps are set, if requested).
+
+      Events which are recorded in a non-NULL stream will transition to
+      from recording to "recorded" state when they reach the head of
+      the specified stream, after all previous
+      commands in that stream have completed executing.
+
+      This function can be called multiple times on the same event and will overwrite the previously
+      captured state. The event then refers to the new record. Any hipStreamWaitEvent() calls
+      enqueued after this call will wait on the new record. Calls to hipStreamWaitEvent() that were
+      already enqueued before this call are not affected and will complete when the earlier record
+      completes.
+
+      If this function is called on an event whose previous record has not yet completed, the new
+      record replaces the previous one. Timing data from hipEventElapsedTime() may be undefined if
+      the previous record has not completed when this function is called.
+    note: 'If this function is not called before use hipEventQuery() or hipEventSynchronize(), #hipSuccess
+      is returned, meaning no pending event in the stream.'
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventDestroy,
+      hipEventElapsedTime
+- function: hipEventDestroy
+  params:
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: Event to destroy.
+  doc: Destroy the specified event.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotInitialized
+    - hipErrorInvalidValue
+    - hipErrorLaunchFailure
+    details: |2-
+       @p hipEventDestroy returns immediately. An event may be destroyed before it is complete
+      (i.e., before all work preceding the last hipEventRecord() has finished). Associated resources
+      are automatically released asynchronously at completion. Any hipStreamWaitEvent() waits that
+      were already enqueued on other streams or devices before the event is destroyed will still
+      complete correctly when the recorded work finishes; destroying the event does not break or
+      cancel those pending waits.
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventRecord,
+      hipEventElapsedTime
+- function: hipEventSynchronize
+  params:
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: Event on which to wait.
+  doc: Wait for an event to complete.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    - hipErrorInvalidHandle
+    - hipErrorLaunchFailure
+    details: |2-
+       This function will block until the event is ready, waiting for all previous work in the stream
+      specified when event was recorded with hipEventRecord().
+
+       If hipEventRecord() has not been called on @p event, this function returns #hipSuccess when no
+       event is captured.
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventDestroy, hipEventRecord, hipEventElapsedTime
+- function: hipEventElapsedTime
+  params:
+    ms:
+      type: float*
+      dir: out
+      doc: ': Return time between start and stop in ms.'
+    start:
+      type: hipEvent_t
+      dir: in
+      doc: ': Start event.'
+    stop:
+      type: hipEvent_t
+      dir: in
+      doc: ': Stop event.'
+  doc: Return the elapsed time between two events.
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorInvalidValue
+    - hipErrorNotReady
+    - hipErrorInvalidHandle
+    - hipErrorNotInitialized
+    - hipErrorLaunchFailure
+    details: |-
+      Computes the elapsed time between two events. Time is computed in ms, with
+      a resolution of approximately 1 us.
+
+      Events which are recorded in a NULL stream will block until all commands
+      on all other streams complete execution, and then record the timestamp.
+
+      Events which are recorded in a non-NULL stream will record their timestamp
+      when they reach the head of the specified stream, after all previous
+      commands in that stream have completed executing.  Thus the time that
+      the event recorded may be significantly after the host calls hipEventRecord().
+
+      If hipEventRecord() has not been called on either event, then #hipErrorInvalidHandle is
+      returned. If hipEventRecord() has been called on both events, but the timestamp has not yet been
+      recorded on one or both events (that is, hipEventQuery() would return #hipErrorNotReady on at
+      least one of the events), then #hipErrorNotReady is returned.
+    note: On the AMD ROCm backend, event timestamps are obtained from GPU hardware profiling counters
+      via the HSA runtime (@c hsa_amd_profiling_get_dispatch_time). As a result, the elapsed time reported
+      by @ref hipEventElapsedTime reflects the actual GPU execution interval between the two recorded
+      events, regardless of when @ref hipEventSynchronize or @ref hipEventElapsedTime is called on the
+      host. Delaying synchronization until after GPU execution has completed does not increase the reported
+      elapsed time. For more detailed per-dispatch kernel timing analysis, consider using rocprofv3 kernel
+      traces.
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventDestroy, hipEventRecord, hipEventSynchronize
+- function: hipEventQuery
+  params:
+    event:
+      type: hipEvent_t
+      dir: in
+      doc: Event to query.
+  doc: Query event status
+  doxygen:
+    returns:
+    - hipSuccess
+    - hipErrorNotReady
+    - hipErrorInvalidHandle
+    - hipErrorInvalidValue
+    - hipErrorNotInitialized
+    - hipErrorLaunchFailure
+    details: |-
+      Query the status of the specified event.  This function will return #hipSuccess if all
+      commands in the appropriate stream (specified to hipEventRecord()) have completed.  If any
+      execution has not completed, then #hipErrorNotReady is returned.
+    note: 'This API returns #hipSuccess, if hipEventRecord() is not called before this API.'
+    see: hipEventCreate, hipEventCreateWithFlags, hipEventRecord, hipEventDestroy, hipEventSynchronize,
+      hipEventElapsedTime
