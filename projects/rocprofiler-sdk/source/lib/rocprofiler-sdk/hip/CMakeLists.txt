@@ -6,3 +6,7 @@ target_sources(rocprofiler-sdk-object-library PRIVATE ${ROCPROFILER_LIB_HIP_SOUR
                                                       ${ROCPROFILER_LIB_HIP_HEADERS})
 
 add_subdirectory(details)
+
+# The per-API tracing definitions (hip.def.cpp) and ABI checks (abi.cpp) of the HIP API
+# are generated from the HIP API specs (projects/hip/api) into the build tree.
+hip_rocprofiler_add_sources(rocprofiler-sdk-object-library)

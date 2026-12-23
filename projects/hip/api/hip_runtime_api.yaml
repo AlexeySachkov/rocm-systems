@@ -11,7 +11,8 @@
 # Files not marked `shared: true` describe the API that the HIP runtime
 # implements; other platforms provide it in their own way. Files marked
 # `compiler_abi: true` hold the functions that only compiler-generated code
-# calls.
+# calls; `phased_out: true`, those the runtime no longer implements, which only
+# keep their dispatch table slots.
 items:
 - import: hip_runtime_api/LinkerTypes.yaml
 - import: hip_runtime_api/GlobalDefs.yaml
@@ -51,3 +52,4 @@ items:
 - import: hip_runtime_api/RuntimeProf.yaml
 - import: hip_runtime_api/Debugger.yaml
 - import: hip_runtime_api/Compiler.yaml
+- import: hip_runtime_api/PhasedOut.yaml

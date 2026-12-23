@@ -33,6 +33,7 @@ Building CLR requires the ROCm stack to be installed on the system. In addition,
 ```bash
 sudo apt install rocm-llvm-dev
 pip3 install cxxheaderparser
+pip3 install pyyaml  # for the HIP API spec generators (projects/hip/tools/hipapigen)
 ```
 
 For OpenCL, you need to install the ICD loader package provided by the distribution:
