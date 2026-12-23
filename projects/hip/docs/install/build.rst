@@ -141,7 +141,7 @@ For guidance on building HIP using TheRock, see the build documentation included
 
    .. code-block:: shell
 
-      hip_prof_gen.py -v -p -t --priv <hip>/include/hip/hip_runtime_api.h \
+      hip_prof_gen.py -v -p -t --priv <rocm-systems>/runtimes/api-headers/include/hip/hip_runtime_api_decls.h \
       <hipamd>/src <hipamd>/include/hip/amd_detail/hip_prof_str.h \
       <hipamd>/include/hip/amd_detail/hip_prof_str.h.new
 

@@ -1,3 +1,14 @@
 [
-  { "include": ["<hip/driver_types.h>", "private", "<hip/hip_runtime_api.h>", "public"] }
+  { "include": ["<hip/driver_types.h>", "private", "<hip/hip_runtime_api.h>", "public"] },
+  { "include": ["<hip/driver_types_decls.h>", "private", "<hip/hip_runtime_api.h>", "public"] },
+  { "include": ["<hip/hip_runtime_api_types.h>", "private", "<hip/hip_runtime_api.h>", "public"] },
+  { "include": ["<hip/hip_runtime_api_decls.h>", "private", "<hip/hip_runtime_api.h>", "public"] },
+  { "include": ["<hip/hip_runtime_api_cxx.h>", "private", "<hip/hip_runtime_api.h>", "public"] },
+  { "include": ["<hip/linker_types_decls.h>", "private", "<hip/linker_types.h>", "public"] },
+  { "include": ["<hip/texture_types_decls.h>", "private", "<hip/texture_types.h>", "public"] },
+  { "include": ["<hip/surface_types_decls.h>", "private", "<hip/surface_types.h>", "public"] },
+  { "include": ["<hip/library_types_decls.h>", "private", "<hip/library_types.h>", "public"] },
+  { "include": ["<hip/hip_deprecated_decls.h>", "private", "<hip/hip_deprecated.h>", "public"] },
+  { "include": ["<hip/hip_ext_decls.h>", "private", "<hip/hip_ext.h>", "public"] },
+  { "include": ["<hip/hiprtc_decls.h>", "private", "<hip/hiprtc.h>", "public"] }
 ]

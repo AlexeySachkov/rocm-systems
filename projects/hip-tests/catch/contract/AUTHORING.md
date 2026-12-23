@@ -9,7 +9,8 @@ This guide is for anyone — a contributor or an AI agent — adding a public-AP
 semantic contract test to `projects/hip-tests/catch/contract/`. It captures the
 conventions the suite already follows so a new test is correct the first time.
 
-If you added or changed a public HIP API in `projects/hip/include/hip/`, the
+If you added or changed a public HIP API (in the HIP API spec `projects/hip/api`
+or the headers in `projects/hip/include/hip/`), the
 `HIP contract-test coverage` CI check (`tools/check_contract_coverage.py`) will
 fail the PR until the new API is either covered by a contract test or added to
 `uncovered_apis.txt` with a reason. This guide tells you how to do the former.

@@ -43,9 +43,9 @@ includes them together with the headers they depend on and with
 overloads, not part of the ABI). So are `hip/driver_types.h`,
 `hip/texture_types.h`, `hip/hip_ext.h`, `hip/hiprtc.h`, ...: each includes its
 generated `*_decls.h`, and keeps what is not API (platform selection, C++
-templates). They are equivalent to their counterparts in
-`projects/hip/include/hip`, which builds still use until consumers switch to
-the mirrors (`docs/rfcs/hip-api-spec.md`).
+templates).
+clr combines these headers with the hand-written HIP headers of
+`projects/hip/include` into the HIP include tree it builds with and installs.
 
 When mirroring AMDF, replace only the leading copyright and license notice
 with the AMD/MIT notice. Preserve every other byte, including comments.

@@ -7,6 +7,16 @@
 # specs are their authoritative source (see docs/rfcs/hip-api-spec.md). The
 # hand-written hip_runtime_api.h next to them includes them.
 #
+#   hip_api_include_dir(<out_var> [OUTPUT_DIR <dir>] [API_HEADERS_DIR <dir>])
+#
+# Assembles the HIP include tree in the build tree (default OUTPUT_DIR:
+# ${CMAKE_CURRENT_BINARY_DIR}/hip-include): the headers of projects/hip/include
+# plus those of runtimes/api-headers/include/hip (hip_runtime_api.h and the
+# generated headers it includes), and sets <out_var> to it.
+# It is assembled at configure time, because clr uses the complete tree while
+# configuring, and updated when a header changes. Call it after
+# hip_api_headers_generate().
+#
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>])
 #
 # Regenerates the mirrors when a spec, the generator or a mirror changed since
@@ -121,4 +131,30 @@ function(hip_api_headers_generate)
   endif()
   file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/hip-api-headers")
   file(TOUCH "${stamp}")
+endfunction()
+
+
+function(hip_api_include_dir out_var)
+  cmake_parse_arguments(PARSE_ARGV 1 ARG "" "OUTPUT_DIR;API_HEADERS_DIR" "")
+  if(NOT ARG_OUTPUT_DIR)
+    set(ARG_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/hip-include")
+  endif()
+  if(NOT ARG_API_HEADERS_DIR)
+    set(ARG_API_HEADERS_DIR "${HIP_API_HEADERS_DIR}")
+  endif()
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  get_filename_component(mirror_dir "${ARG_API_HEADERS_DIR}/include/hip" ABSOLUTE)
+
+  if(NOT EXISTS "${mirror_dir}/hip_runtime_api.h")
+    message(FATAL_ERROR "${mirror_dir}/hip_runtime_api.h not found; "
+                        "set HIP_API_HEADERS_DIR to runtimes/api-headers")
+  endif()
+  file(GLOB_RECURSE handwritten CONFIGURE_DEPENDS "${hip_dir}/include/*")
+  file(GLOB mirrors CONFIGURE_DEPENDS "${mirror_dir}/*.h")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${handwritten} ${mirrors})
+
+  # file(COPY) skips files that are up to date.
+  file(COPY "${hip_dir}/include/" DESTINATION "${ARG_OUTPUT_DIR}")
+  file(COPY ${mirrors} DESTINATION "${ARG_OUTPUT_DIR}/hip")
+  set(${out_var} "${ARG_OUTPUT_DIR}" PARENT_SCOPE)
 endfunction()

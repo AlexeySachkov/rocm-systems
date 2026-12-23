@@ -38,8 +38,10 @@ int main(int argc, char** argv) {
   Relative paths to all needed files, as it is expected that the application
   is called from the HIP/tests/catch/coverage directory.
   */
+  // hip_runtime_api.h includes the HIP API declarations, generated from the HIP API spec
+  // (projects/hip/api), from hip_runtime_api_decls.h.
   std::string hip_api_header_file{
-      findAbsolutePathOfFile(hip_include_path + "/hip/hip_runtime_api.h")};
+      findAbsolutePathOfFile(hip_include_path + "/hip/hip_runtime_api_decls.h")};
   std::string hip_rtc_header_file{findAbsolutePathOfFile(hip_include_path + "/hip/hiprtc.h")};
   
   std::string device_api_file{"device_api_list.txt"};

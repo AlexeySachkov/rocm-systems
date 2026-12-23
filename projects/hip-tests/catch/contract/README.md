@@ -142,7 +142,8 @@ To add a contract test, follow [`AUTHORING.md`](AUTHORING.md) (conventions, a
 step-by-step add procedure, and a copyable skeleton in `TEMPLATE.cc.txt`).
 
 Coverage drift is guarded automatically: `tools/check_contract_coverage.py`
-compares the public APIs declared in `projects/hip/include/hip/hip_runtime_api.h`
+compares the public APIs declared in `runtimes/api-headers/include/hip/hip_runtime_api_decls.h`
+and `runtimes/api-headers/include/hip/hip_runtime_api_cxx.h` (C++ wrappers)
 against the APIs exercised by the contract sources and the intentionally-uncovered
 allowlist [`uncovered_apis.txt`](uncovered_apis.txt). The
 `.github/workflows/hip-contract-coverage.yml` PR check runs it with `--check` and
