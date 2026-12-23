@@ -25,7 +25,9 @@ if(HIPFILE_USE_IWYU)
     # bundled IWYU mappings, so redirect them to their public headers.
     # HIP declares types such as hipMemcpyKind in hip/driver_types.h, which
     # only compiles after hip/hip_runtime_api.h (it uses hipMemoryType from
-    # there), so redirect it to hip/hip_runtime_api.h.
+    # there), so redirect it to hip/hip_runtime_api.h. The headers generated
+    # from the HIP API spec (hip/*_decls.h, ...) redirect to the headers that
+    # include them.
     set(IWYU_MAPPINGS
         "${CMAKE_CURRENT_LIST_DIR}/iwyu-gtest.imp"
         "${CMAKE_CURRENT_LIST_DIR}/iwyu-hip.imp"

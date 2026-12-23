@@ -88,7 +88,7 @@ foreach(binFile ${BIN_FILES})
     install(PROGRAMS ${binFile} DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT dev)
 endforeach()
 
-install(DIRECTORY ${HIP_COMMON_DIR}/include DESTINATION . COMPONENT dev)
+install(DIRECTORY ${HIP_COMMON_INCLUDE_DIR}/ DESTINATION include COMPONENT dev)
 install(DIRECTORY ${hip_SOURCE_DIR}/include/hip/amd_detail
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/hip COMPONENT dev)
 if(DEFINED HIPNV_DIR)

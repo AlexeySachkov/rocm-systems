@@ -100,7 +100,10 @@ def inspect_docker(runner=subprocess.run) -> DockerState:
 def container_script(repo: Path, backend: str) -> str:
     """Bash run inside the container. One rocJitsu family failing still runs
     the other."""
-    headers = f"{repo}/projects/hip/include;{repo}/projects/clr/hipamd/include"
+    # hip_runtime_api.h and the headers it includes, generated from the HIP API
+    # spec, are in runtimes/api-headers; the other HIP headers are in projects/hip.
+    headers = (f"{repo}/runtimes/api-headers/include;{repo}/projects/hip/include;"
+               f"{repo}/projects/clr/hipamd/include")
     if backend == "gpu":
         # Build for the GPUs actually present, not the emulator targets.
         targets = (

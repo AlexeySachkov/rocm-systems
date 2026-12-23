@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'projects/hip/include/**.h'
+      - 'runtimes/api-headers/include/hip/**.h'
       - 'projects/clr/hipamd/include/**.h'
       - 'bindings/fortran/hip/metadata/**'
       - '.github/workflows/fortran-bindings-hip.yml'
