@@ -21,7 +21,8 @@
 #   hip_api_trace_add_source(<target>)
 #
 # Regenerate clr's dispatch table header the same way, and generate the
-# dispatch table code in the build tree when <target> is built.
+# dispatch table code and the exported entry points in the build tree when
+# <target> is built.
 #
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>])
 #
@@ -141,10 +142,12 @@ function(hip_api_trace_generate)
   )
 endfunction()
 
-# Adds to <target> the build rule that generates hip_api_trace_tables.inc (the
-# declarations of the hip:: implementations and the functions that fill the
-# dispatch tables, included by hip_api_trace.cpp) in the build tree, and puts
-# it on the target's include path. It is a build artifact, not checked in: the
+# Adds to <target> the build rule that generates, in the build tree,
+# hip_api_trace_tables.inc (the declarations of the hip:: implementations and
+# the functions that fill the dispatch tables, included by hip_api_trace.cpp)
+# and hip_api_entry_points.inc (the exported HIP API functions, which call the
+# dispatch tables, included by hip_table_interface.cpp), and puts them on the
+# target's include path. It is a build artifact, not checked in: the
 # rule re-runs when the specs or the generator change. Requires Python 3 with
 # PyYAML.
 function(hip_api_trace_add_source target)
@@ -164,22 +167,25 @@ function(hip_api_trace_add_source target)
     "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
   set(out_dir "${CMAKE_CURRENT_BINARY_DIR}/hip-api-trace")
   set(source "${out_dir}/hip_api_trace_tables.inc")
-  # The generator rewrites the .inc only when its content changes, so it is a
-  # byproduct of a rule stamped on every run: hip_api_trace.cpp recompiles only
+  set(entry_points "${out_dir}/hip_api_entry_points.inc")
+  set(stamp "${out_dir}/hip_api_trace.stamp")
+  # The generator rewrites an .inc only when its content changes, so they are
+  # byproducts of a rule stamped on every run: their includers recompile only
   # when the code actually changed.
   add_custom_command(
-    OUTPUT "${source}.stamp"
-    BYPRODUCTS "${source}"
+    OUTPUT "${stamp}"
+    BYPRODUCTS "${source}" "${entry_points}"
     COMMAND "${Python3_EXECUTABLE}" "${hip_dir}/tools/hipapigen/hipapigen.py" api-trace "${spec}"
-            --source "${source}"
-    COMMAND "${CMAKE_COMMAND}" -E touch "${source}.stamp"
+            --source "${source}" --entry-points "${entry_points}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
     DEPENDS ${inputs}
-    COMMENT "Generating ${source} from ${spec}"
+    COMMENT "Generating ${source} and ${entry_points} from ${spec}"
     VERBATIM
   )
-  target_sources(${target} PRIVATE "${source}.stamp")
-  set_source_files_properties("${source}" "${source}.stamp" PROPERTIES HEADER_FILE_ONLY ON)
-  target_sources(${target} PRIVATE "${source}")
+  target_sources(${target} PRIVATE "${stamp}")
+  set_source_files_properties("${source}" "${entry_points}" "${stamp}"
+                              PROPERTIES HEADER_FILE_ONLY ON)
+  target_sources(${target} PRIVATE "${source}" "${entry_points}")
   target_include_directories(${target} PRIVATE "${out_dir}")
 endfunction()
 

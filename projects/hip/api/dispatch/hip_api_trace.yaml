@@ -253,6 +253,8 @@ tables:
     doc: HIP Compiler dispatch table
     version: HIP_COMPILER_API_TABLE
     major: 0
+    # The HIP runtime exports a function per slot that calls it.
+    entry_points: true
     steps:
       0:
         __hipPopCallConfiguration:
@@ -268,6 +270,8 @@ tables:
     doc: HIP API dispatch table
     version: HIP_RUNTIME_API_TABLE
     major: 0
+    # The HIP runtime exports a function per slot that calls it.
+    entry_points: true
     steps:
       0:
         hipApiName:
@@ -283,6 +287,7 @@ tables:
         hipBindTextureToMipmappedArray:
         hipChooseDevice:
           implementation: hipChooseDeviceR0600
+          entry_point: hipChooseDeviceR0600
         hipChooseDeviceR0000:
         hipConfigureCall:
         hipCreateSurfaceObject:

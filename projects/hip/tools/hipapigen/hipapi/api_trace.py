@@ -9,9 +9,10 @@ ABI: slots are only ever appended, in "steps" (each step bumps the table's
 STEP_VERSION). The table spec lists the slots of each table per step; the
 signatures come from the HIP API spec.
 
-Generates clr's hip_api_trace.hpp (versions, slot typedefs, table structs) and
+Generates clr's hip_api_trace.hpp (versions, slot typedefs, table structs),
 hip_api_trace_tables.inc (declarations of the hip:: implementations and the
-functions that fill the tables).
+functions that fill the tables) and hip_api_entry_points.inc (the exported
+API functions, which call the tables).
 """
 
 import os
@@ -22,8 +23,8 @@ from . import spec
 from .emit_header import COLUMNS, LICENSE, declarator, wrap_call
 
 TOP_KEYS = {"api", "versions", "functions", "tables"}
-TABLE_KEYS = {"doc", "version", "major", "steps"}
-SLOT_KEYS = {"implementation", "implemented", "doc"}
+TABLE_KEYS = {"doc", "version", "major", "entry_points", "steps"}
+SLOT_KEYS = {"implementation", "implemented", "entry_point", "doc"}
 
 
 class Slot:
@@ -33,6 +34,7 @@ class Slot:
         self.name = name
         self.step = step
         self.doc = opts.get("doc")
+        self.opts = opts
         self.implementation = (
             None
             if opts.get("implemented") is False
@@ -40,6 +42,9 @@ class Slot:
         )
         self.function = fn  # declares the slot type (the implementation's signature)
         self.impl_function = impl_fn
+        # The exported function that calls the slot (tables with entry points).
+        self.entry_point = opts.get("entry_point", name)
+        self.entry_function: dict | None = None
 
 
 class Table:
@@ -48,6 +53,7 @@ class Table:
         self.doc = data.get("doc")
         self.version = data["version"]
         self.major = int(data["major"])
+        self.entry_points = bool(data.get("entry_points"))
         self.slots = slots
         self.step = max((s.step for s in slots), default=0)
 
@@ -116,8 +122,31 @@ def load(path: Path) -> tuple[dict, list[Table]]:
                     impl_fn = resolve(impl or name, where)
                 fn = impl_fn if impl_fn is not None else resolve(name, where)
                 slots.append(Slot(name, n, opts, fn, impl_fn))
-        tables.append(Table(tname, tdata, slots))
+        table = Table(tname, tdata, slots)
+        if "entry_points" in tdata and not isinstance(tdata["entry_points"], bool):
+            raise spec.SpecError(
+                f"{path}: table {tname}: entry_points must be true or false"
+            )
+        for s in slots:
+            where = f"{path.name}: {tname}: {s.name}"
+            if "entry_point" in (s.opts or {}) and not table.entry_points:
+                raise spec.SpecError(
+                    f"{where}: entry_point, but the table has no entry points"
+                )
+            if table.entry_points and s.implementation is not None:
+                s.entry_function = resolve(s.entry_point, where)
+                if _param_types(s.entry_function) != _param_types(s.function) or (
+                    _return_type(s.entry_function) != _return_type(s.function)
+                ):
+                    raise spec.SpecError(
+                        f"{where}: entry point {s.entry_point} does not have the slot's signature"
+                    )
+        tables.append(table)
     return data, tables
+
+
+def _param_types(fn: dict) -> list[str]:
+    return [p["type"] for p in spec.params_of(fn)]
 
 
 # ----------------------------------------------------------------------------
@@ -233,6 +262,40 @@ def generate_source(data: dict, tables: list[Table], spec_name: str) -> str:
             out.append(line)
         out += ["}", ""]
     out += ["}  // namespace", "}  // namespace hip"]
+    return "\n".join(out) + "\n"
+
+
+def generate_entry_points(data: dict, tables: list[Table], spec_name: str) -> str:
+    """The exported functions of the HIP API: each calls its dispatch table slot.
+
+    Only for tables with `entry_points: true`, and implemented slots.
+    TRY/CATCH/CATCHRET (defined by hip_table_interface.cpp) turn exceptions
+    into the API's return value.
+    """
+    out = [LICENSE, "", _banner(spec_name), ""]
+    out += [
+        "// Included by hip_table_interface.cpp: the exported HIP API functions, each calling its",
+        "// dispatch table slot.",
+    ]
+    for t in tables:
+        if not t.entry_points:
+            continue
+        out += ["", f"// {t.name}"]
+        for s in t.slots:
+            if s.entry_function is None:
+                continue
+            fn = s.entry_function
+            ret = _return_type(fn)
+            args = ", ".join(p["name"] for p in spec.params_of(fn))
+            call = f"  return hip::Get{t.name}()->{s.name}_fn("
+            out.append("")
+            out += wrap_call(
+                f"HIP_PUBLIC_API {ret} {s.entry_point}(", _params(fn), ") {"
+            )
+            out.append("  TRY;")
+            out += wrap_call(call, [a for a in args.split(", ") if a], ");")
+            out.append("  CATCH;" if ret == "hipError_t" else f"  CATCHRET({ret});")
+            out.append("}")
     return "\n".join(out) + "\n"
 
 

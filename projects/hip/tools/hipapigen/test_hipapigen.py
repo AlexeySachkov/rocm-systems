@@ -337,9 +337,16 @@ class ApiTraceTest(unittest.TestCase):
         self.assertEqual(
             api_trace.generate_header(data, tables, name), header.read_text()
         )
-        # The dispatch table code is a build artifact; it must generate.
+        # The dispatch table code and the entry points are build artifacts; they
+        # must generate.
         source = api_trace.generate_source(data, tables, name)
         self.assertEqual(source.count("void UpdateDispatchTable("), len(tables))
+        entry = api_trace.generate_entry_points(data, tables, name)
+        self.assertIn(
+            "HIP_PUBLIC_API hipError_t hipMalloc(void** ptr, size_t size) {", entry
+        )
+        self.assertIn("HIP_PUBLIC_API hipError_t hipChooseDeviceR0600(", entry)
+        self.assertNotIn("__hipReportDevices", entry)  # tools table: no entry points
 
     def _load(self, tables, functions=None):
         with tempfile.TemporaryDirectory() as tmp:
@@ -379,8 +386,41 @@ class ApiTraceTest(unittest.TestCase):
         )
         source = api_trace.generate_source(data, tables, "t")
         self.assertIn("hipError_t hipA_spt(int p);", source)
+        # No entry points unless the table has them.
+        self.assertNotIn(
+            "HIP_PUBLIC_API", api_trace.generate_entry_points(data, tables, "t")
+        )
         self.assertIn("table->hipB_fn = hip::hipB_R1;", source)
         self.assertIn("table->hipGone_fn = nullptr;", source)
+
+    def test_entry_points(self):
+        data, tables = self._load(
+            {"T": {"version": "T_TABLE", "major": 0, "entry_points": True, "steps": {
+                0: {"hipA": None, "hipB": {"implementation": "hipB_R1", "entry_point": "hipB_R1"},
+                    "hipGone": {"implemented": False}},
+            }}},
+            functions={"hipGone": {"return_type": "void", "params": {}}},
+        )  # fmt: skip
+        entry = api_trace.generate_entry_points(data, tables, "t")
+        self.assertIn(
+            "HIP_PUBLIC_API hipError_t hipA(int p) {\n"
+            "  TRY;\n"
+            "  return hip::GetT()->hipA_fn(p);\n"
+            "  CATCH;\n"
+            "}\n",
+            entry,
+        )
+        # The exported function that calls a slot may be named differently;
+        # other return types return a value on exceptions.
+        self.assertIn(
+            "HIP_PUBLIC_API const char* hipB_R1(void) {\n"
+            "  TRY;\n"
+            "  return hip::GetT()->hipB_fn();\n"
+            "  CATCHRET(const char*);\n"
+            "}\n",
+            entry,
+        )
+        self.assertNotIn("hipGone", entry)  # unimplemented slot
 
     def test_errors(self):
         cases = [
@@ -394,6 +434,22 @@ class ApiTraceTest(unittest.TestCase):
                 }
             },
             {"T": {"version": "T", "major": 0, "steps": {0: {"hipA": {"impl": "x"}}}}},
+            # entry_point without entry points, or with a different signature.
+            {
+                "T": {
+                    "version": "T",
+                    "major": 0,
+                    "steps": {0: {"hipA": {"entry_point": "hipA"}}},
+                }
+            },
+            {
+                "T": {
+                    "version": "T",
+                    "major": 0,
+                    "entry_points": True,
+                    "steps": {0: {"hipA": {"entry_point": "hipB_R1"}}},
+                }
+            },
         ]
         for tables in cases:
             with self.assertRaises(spec.SpecError, msg=tables):
