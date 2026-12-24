@@ -141,3 +141,12 @@ repos:
         entry: python3 projects/hip/tools/hipapigen/hipapigen.py exports projects/hip/api/dispatch/hip_api_trace.yaml --extra projects/clr/hipamd/src/amdhip64_exports.yaml --map projects/clr/hipamd/src/hip_hcc.map.in
         files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/src/(hip_hcc\.map\.in|amdhip64_exports\.yaml)$)
         pass_filenames: false
+      # clr's rocm_hip trace probes record the outputs and strings the specs give
+      # (regenerating them needs libclang: see projects/clr/hipamd/src/trace/README.md).
+      - id: hipapigen-trace-config
+        name: hipapigen (check clr's rocm_hip trace probes against projects/hip/api)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hip/tools/hipapigen/hipapigen.py trace-config projects/hip/api/dispatch/hip_api_trace.yaml --settings projects/clr/hipamd/src/trace/rocm_trace_hip.yaml --probes projects/clr/hipamd/src/trace/hip_trace_probes.json
+        files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/src/trace/(rocm_trace_hip\.yaml|hip_trace_probes\.json)$)
+        pass_filenames: false

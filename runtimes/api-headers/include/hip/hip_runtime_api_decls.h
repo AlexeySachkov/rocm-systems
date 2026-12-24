@@ -2989,7 +2989,7 @@ hipError_t hipStreamGetFlags(hipStream_t stream, unsigned int* flags);
  * @brief Queries the Id of a stream.
  *
  * @param [in] stream Stream to be queried
- * @param [in,out] streamId Pointer to an unsigned long long in which the stream's id is returned
+ * @param [out] streamId Pointer to an unsigned long long in which the stream's id is returned
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue
@@ -6795,7 +6795,7 @@ hipError_t hipDeviceGetDevResource(hipDevice_t device, hipDevResource* resource,
  * @brief Splits SM resources into groups containing the specified number of SMs.
  *
  * @param [out] result - Output device resource pointer
- * @param [in] nbGroups - The poiter specifying the number of groups
+ * @param [in,out] nbGroups - The poiter specifying the number of groups
  * @param [in] input - Valid input SM resource to be split
  * @param [in] remainder - If the input resource cannot be evenly split among nbGroups, the
  * remaining resourced are returned through this parameter.
@@ -8612,8 +8612,8 @@ hipError_t hipDestroyTextureObject(hipTextureObject_t textureObject);
 /**
  * @brief Gets the channel descriptor in an array.
  *
- * @param [in] desc pointer to channel format descriptor
- * @param [out] array memory array on the device
+ * @param [out] desc pointer to channel format descriptor
+ * @param [in] array memory array on the device
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue
@@ -8784,7 +8784,7 @@ hipError_t hipMipmappedArrayCreate(hipMipmappedArray_t* pHandle,
 /**
  * @brief Destroy a mipmapped array.
  *
- * @param [out] hMipmappedArray pointer to mipmapped array to destroy
+ * @param [in] hMipmappedArray pointer to mipmapped array to destroy
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue
@@ -8796,9 +8796,9 @@ hipError_t hipMipmappedArrayDestroy(hipMipmappedArray_t hMipmappedArray);
 /**
  * @brief Get a mipmapped array on a mipmapped level.
  *
- * @param [in] pLevelArray Pointer of array
- * @param [out] hMipMappedArray Pointer of mipmapped array on the requested mipmap level
- * @param [out] level Mipmap level
+ * @param [out] pLevelArray Returned array of the requested mipmap level
+ * @param [in] hMipMappedArray Mipmapped array
+ * @param [in] level Mipmap level
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue
@@ -9226,7 +9226,7 @@ hipError_t hipTexRefSetAddress2D(textureReference* texRef, const HIP_ARRAY_DESCR
  * @brief Sets the maximum anisotropy for a texture reference [Deprecated]
  *
  * @param [in] texRef Pointer of texture reference.
- * @param [out] maxAniso Value of the maximum anisotropy.
+ * @param [in] maxAniso Value of the maximum anisotropy.
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue
@@ -9767,7 +9767,7 @@ hipError_t hipGraphNodeFindInClone(hipGraphNode_t* pNode, hipGraphNode_t origina
  * @param [out] pErrorNode - Pointer to error node. In case an error occured during graph
  * instantiation, it could modify the corresponding node.
  * @param [out] pLogBuffer - Pointer to log buffer.
- * @param [out] bufferSize - Size of the log buffer.
+ * @param [in] bufferSize - Size of the log buffer.
  *
  * @retval #hipSuccess
  * @retval #hipErrorOutOfMemory
@@ -10844,7 +10844,7 @@ hipError_t hipDrvGraphMemcpyNodeGetParams(hipGraphNode_t hNode, HIP_MEMCPY3D* no
  * @brief Sets a memcpy node's parameters.
  *
  * @param [in] hNode - instance of the node to Set parameters for.
- * @param [out] nodeParams - pointer to the parameters.
+ * @param [in] nodeParams - pointer to the parameters.
  *
  * @retval #hipSuccess
  * @retval #hipErrorInvalidValue

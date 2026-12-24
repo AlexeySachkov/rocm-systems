@@ -573,10 +573,11 @@ items:
     pLogBuffer:
       type: char*
       dir: out
+      text: true
       doc: '- Pointer to log buffer.'
     bufferSize:
       type: size_t
-      dir: out
+      dir: in
       doc: '- Size of the log buffer.'
   doc: Creates an executable graph from a graph
   doxygen:
@@ -2301,7 +2302,7 @@ items:
       doc: '- instance of the node to Set parameters for.'
     nodeParams:
       type: const HIP_MEMCPY3D*
-      dir: out
+      dir: in
       doc: '- pointer to the parameters.'
   doc: Sets a memcpy node's parameters.
   doxygen:

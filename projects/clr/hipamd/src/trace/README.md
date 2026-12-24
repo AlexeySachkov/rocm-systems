@@ -9,8 +9,8 @@ design and plan are in sdk-future-design (`proposals/api-tracing-hld.md`,
 
 | File | |
 |---|---|
-| `rocm_trace_hip.yaml` | What the generator cannot read from the headers: outputs, strings, kernel names |
-| `hip_trace_probes.h`, `.cpp` | Generated from the dispatch tables and `rocm_trace_hip.yaml`: one probe per entry and the install functions; the header also asserts the tables' sizes and is included in every build. Do not edit |
+| `rocm_trace_hip.yaml` | The generator's settings, completed from the HIP API specs (`projects/hip/api`): outputs and strings come from the specs; this file has the tables, the kernel names recorded whole, and the documented outputs not recorded, with the reason |
+| `hip_trace_probes.h`, `.cpp` | Generated from the dispatch tables, the HIP API specs and `rocm_trace_hip.yaml`: one probe per entry and the install functions; the header also asserts the tables' sizes and is included in every build. Do not edit |
 | `hip_trace_probes.json` | Generated with them: the probe schema, every event field with its C type, enum names and capture rule. Installed as `share/rocm-trace/rocm_hip.json` for tools that read the trace. Do not edit |
 | `hip_trace.hpp`, `.cpp` | The `rocm_hip` provider, `ROCM_TRACE_DISABLE`, `ROCM_TRACE_CAPTURE`, and the install call |
 
@@ -62,11 +62,12 @@ logman stop hip -ets && tracerpt hip.etl -o hip.xml -of XML
 
 ## Regenerating
 
-After changing `rocm_trace_hip.yaml`, or when `hip_api_trace.hpp` gains or changes an entry,
-regenerate and commit the result. A new entry fails every build, with `HIP_ENABLE_ROCM_TRACE` on
-or off, with "HipDispatchTable changed after the trace probes were generated; regenerate them":
-`hip_api_trace.cpp` includes `hip_trace_probes.h`, which asserts the tables' sizes. A changed
-signature fails only a build with the probes, and a changed configuration only the codegen check
+After changing `rocm_trace_hip.yaml` or a HIP API spec, or when `hip_api_trace.hpp` gains or
+changes an entry, regenerate and commit the result. A new entry fails every build, with
+`HIP_ENABLE_ROCM_TRACE` on or off, with "HipDispatchTable changed after the trace probes were
+generated; regenerate them": `hip_api_trace.cpp` includes `hip_trace_probes.h`, which asserts the
+tables' sizes. A changed signature fails only a build with the probes. A change of what is recorded
+fails the `hipapigen-trace-config` pre-commit hook, and any changed configuration the codegen check
 below, which CI should run.
 
 In any CLR build directory:
@@ -76,11 +77,12 @@ pip install -r shared/rocm-trace/scripts/requirements.txt   # once: libclang, Py
 cmake --build <build> --target rocm_trace_hip_regenerate
 ```
 
-This rewrites `hip_trace_probes.h`, `.cpp` and `.json` here; commit them with the change. If the
-new entry returns values through pointers, list them as `out` in `rocm_trace_hip.yaml` and
-regenerate: an output belongs there only if the implementation writes it on every success path.
-Otherwise its inputs and result are recorded, and the outputs are not. When two changes add
-entries at once, resolve a conflict in the generated files by regenerating, not by merging them.
+This rewrites `hip_trace_probes.h`, `.cpp` and `.json` here; commit them with the change. The
+outputs of an API, recorded on exit, are the parameters its spec gives `dir: out` or `inout`; its
+strings are a `const char*` result and the `char*` parameters its spec marks `text`. If the
+implementation does not write an output on every success path, or the generator cannot record it,
+add it to `not_recorded` in `rocm_trace_hip.yaml`, with the reason, and regenerate. When two
+changes add entries at once, resolve a conflict in the generated files by regenerating, not by merging them.
 
 The target needs a clang resource directory (libclang's builtin headers). CMake takes it from the
 compiler when it is clang, or from a clang in `ROCM_PATH`; otherwise set
@@ -89,8 +91,11 @@ compiler when it is clang, or from a clang in `ROCM_PATH`; otherwise set
 the checked-in files differ. Without a CLR build, from the repository root:
 
 ```sh
+python3 projects/hip/tools/hipapigen/hipapigen.py trace-config \
+    projects/hip/api/dispatch/hip_api_trace.yaml \
+    --settings projects/clr/hipamd/src/trace/rocm_trace_hip.yaml -o <dir>/rocm_trace_hip.yaml
 python3 shared/rocm-trace/scripts/rocm_trace_gen.py \
-    --config projects/clr/hipamd/src/trace/rocm_trace_hip.yaml \
+    --config <dir>/rocm_trace_hip.yaml \
     --output-dir projects/clr/hipamd/src/trace \
     -I projects/clr/hipamd/include -I runtimes/api-headers/include -I projects/hip/include \
     -I <build>/hipamd/include \

@@ -271,7 +271,7 @@ items:
       doc: Stream to be queried
     streamId:
       type: unsigned long long*
-      dir: inout
+      dir: out
       doc: Pointer to an unsigned long long in which the stream's id is returned
   doc: Queries the Id of a stream.
   doxygen:

@@ -172,8 +172,12 @@ if the runtime also exports a function of their name. Optional function keys:
   table spec can only have `<api>_spt` slots for these APIs.
 
 `params` maps each parameter name to its `type` and optional `dir`,
-`default` and `doc`, in declaration order. Omit it for functions
-without parameters (emitted as `f(void)`). Types are C abstract declarators:
+`default`, `text` and `doc`, in declaration order. Omit it for functions
+without parameters (emitted as `f(void)`). `dir` says what the API does with
+the parameter, not only what the docs show: the trace probes record the
+outputs (see [Trace probes](#trace-probes)). `text: true` marks a `char*`
+that holds text, such as a name the API returns (a `const char*` always
+does). Types are C abstract declarators:
 function pointers are `type: void (*)(void* data)`, arrays `type: char[256]`
 (the generator puts the name where C wants it: `char name[256]`). Generators get the ordered
 list with names from `hipapi.spec.params_of(item)`.
@@ -567,6 +571,26 @@ a new version. Every entry point of the dispatch tables (see
 [Dispatch tables](#dispatch-tables)) must be exported, by name or by a
 pattern; a symbol is exported once. Windows builds still use the
 hand-written `src/amdhip.def.in`.
+
+## Trace probes
+
+clr's `rocm_hip` TraceLogging probes (`projects/clr/hipamd/src/trace`) are
+generated with libclang by `shared/rocm-trace/scripts/rocm_trace_gen.py` and
+checked in. Its configuration is clr's `rocm_trace_hip.yaml` completed from
+the dispatch table spec by `hipapigen.py trace-config`, in the build tree:
+
+- `out` (recorded on exit, when the call succeeds): the parameters with `dir:
+  out` or `inout`, except those listed in the settings' `not_recorded`, with
+  the reason (not written on every success path, an array, a pointer to an
+  incomplete type, ...). An entry applies to the API's `<api>_spt` variant
+  too.
+- `strings` (recorded as text): a `const char*` result and the parameters
+  marked `text` (outputs only if recorded).
+
+The rest (the tables traced, kernel names recorded whole, ...) is in the
+settings. The `hipapigen-trace-config` pre-commit hook fails when the probes
+do not record what the specs give; regenerating them needs libclang (see
+clr's `hipamd/src/trace/README.md`).
 
 ## Consuming the spec from other generators
 

@@ -1165,6 +1165,11 @@
     {"name": "hipGetChannelDesc_exit", "api": "hipGetChannelDesc", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
       "fields": [
         {"name": "result", "role": "result", "param": "result", "type": "hipError_t", "encoding": "UInt32", "enum": "hipError_t", "capture": "none"},
+        {"name": "desc_x", "role": "output", "param": "desc", "path": ["x"], "type": "int", "param_type": "hipChannelFormatDesc *", "encoding": "Int32", "capture": "full", "on_success": true},
+        {"name": "desc_y", "role": "output", "param": "desc", "path": ["y"], "type": "int", "param_type": "hipChannelFormatDesc *", "encoding": "Int32", "capture": "full", "on_success": true},
+        {"name": "desc_z", "role": "output", "param": "desc", "path": ["z"], "type": "int", "param_type": "hipChannelFormatDesc *", "encoding": "Int32", "capture": "full", "on_success": true},
+        {"name": "desc_w", "role": "output", "param": "desc", "path": ["w"], "type": "int", "param_type": "hipChannelFormatDesc *", "encoding": "Int32", "capture": "full", "on_success": true},
+        {"name": "desc_f", "role": "output", "param": "desc", "path": ["f"], "type": "enum hipChannelFormatKind", "param_type": "hipChannelFormatDesc *", "encoding": "UInt32", "enum": "enum hipChannelFormatKind", "capture": "full", "on_success": true},
         {"name": "exception", "role": "exception", "param": "exception", "type": "bool", "encoding": "Boolean", "capture": "none"}
       ]},
     {"name": "hipGetDevice_enter", "api": "hipGetDevice", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],
@@ -6025,6 +6030,7 @@
     {"name": "hipStreamGetId_exit", "api": "hipStreamGetId", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
       "fields": [
         {"name": "result", "role": "result", "param": "result", "type": "hipError_t", "encoding": "UInt32", "enum": "hipError_t", "capture": "none"},
+        {"name": "streamId", "role": "output", "param": "streamId", "type": "unsigned long long", "param_type": "unsigned long long *", "encoding": "UInt64", "capture": "full", "on_success": true},
         {"name": "exception", "role": "exception", "param": "exception", "type": "bool", "encoding": "Boolean", "capture": "none"}
       ]},
     {"name": "hipLibraryLoadData_enter", "api": "hipLibraryLoadData", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],
@@ -6223,6 +6229,7 @@
     {"name": "hipMemGetMemPool_exit", "api": "hipMemGetMemPool", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
       "fields": [
         {"name": "result", "role": "result", "param": "result", "type": "hipError_t", "encoding": "UInt32", "enum": "hipError_t", "capture": "none"},
+        {"name": "pool", "role": "output", "param": "pool", "type": "hipMemPool_t", "param_type": "hipMemPool_t *", "encoding": "Pointer", "capture": "full", "on_success": true},
         {"name": "exception", "role": "exception", "param": "exception", "type": "bool", "encoding": "Boolean", "capture": "none"}
       ]},
     {"name": "hipMipmappedArrayGetMemoryRequirements_enter", "api": "hipMipmappedArrayGetMemoryRequirements", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],

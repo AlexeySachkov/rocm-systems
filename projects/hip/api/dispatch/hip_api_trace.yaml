@@ -35,6 +35,7 @@ functions:
     params:
       ptr:
         type: void**
+        dir: out
       size:
         type: size_t
       flags:

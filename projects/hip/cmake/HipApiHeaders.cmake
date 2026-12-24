@@ -30,6 +30,14 @@
 # variants of the API) and hip_hcc.map.in (the version script of the exported
 # symbols) the same way.
 #
+#   hip_trace_config_command(<out_var> SETTINGS <path> OUTPUT <path>)
+#
+# Sets <out_var> to the command that writes OUTPUT, the configuration of
+# shared/rocm-trace's probe generator for the dispatch tables: clr's trace
+# settings (SETTINGS) completed from the specs (the outputs and strings of each
+# API). Run it before the probe generator; it needs the generator's Python,
+# with PyYAML.
+#
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>] [AMD_DETAIL_DIR <dir>])
 #
 # Regenerates the mirrors, and the generated headers that clr's AMD headers
@@ -256,6 +264,17 @@ function(hip_exports_generate)
     COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" exports "${spec}"
             --extra "${ARG_EXTRA}" --map "${ARG_MAP}"
   )
+endfunction()
+
+function(hip_trace_config_command out_var)
+  cmake_parse_arguments(PARSE_ARGV 1 ARG "" "SETTINGS;OUTPUT" "")
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  set(${out_var}
+      "${Python3_EXECUTABLE}" "${hip_dir}/tools/hipapigen/hipapigen.py" trace-config
+      "${hip_dir}/api/dispatch/hip_api_trace.yaml" --settings "${ARG_SETTINGS}"
+      -o "${ARG_OUTPUT}"
+      PARENT_SCOPE)
 endfunction()
 
 # Adds to <target> the build rule that generates, in the build tree,

@@ -43,7 +43,7 @@ items:
       doc: '- Output device resource pointer'
     nbGroups:
       type: unsigned int*
-      dir: in
+      dir: inout
       doc: '- The poiter specifying the number of groups'
     input:
       type: const hipDevResource*

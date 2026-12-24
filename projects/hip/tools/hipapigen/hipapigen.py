@@ -49,6 +49,11 @@ Examples (from the repository root):
         --extra projects/clr/hipamd/src/amdhip64_exports.yaml \\
         --map projects/clr/hipamd/src/hip_hcc.map.in
 
+    # Write the configuration of clr's trace probe generator (shared/rocm-trace) to <build>
+    python3 projects/hip/tools/hipapigen/hipapigen.py trace-config \\
+        projects/hip/api/dispatch/hip_api_trace.yaml \\
+        --settings projects/clr/hipamd/src/trace/rocm_trace_hip.yaml -o <build>/rocm_trace_hip.yaml
+
     # Print the API list (name, signature, guarding conditions)
     python3 projects/hip/tools/hipapigen/hipapigen.py list projects/hip/api/hip_runtime_api.yaml
 """
@@ -60,7 +65,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hipapi import api_trace, emit_header, exports, prof_str, pt_api, spec  # noqa: E402
+from hipapi import (  # noqa: E402
+    api_trace,
+    emit_header,
+    exports,
+    prof_str,
+    pt_api,
+    spec,
+    trace_config,
+)
 from hipapi.emit_header import declarator  # noqa: E402
 
 REPO_HIP_DIR = Path(__file__).resolve().parents[2]
@@ -195,6 +208,30 @@ def cmd_exports(args: argparse.Namespace) -> int:
     versions = exports.load(args.spec, args.extra)
     text = exports.generate_map(versions, spec_display_name(args.extra))
     return 0 if write_or_check(args.map, text, args.check, args.spec) else 1
+
+
+def cmd_trace_config(args: argparse.Namespace) -> int:
+    """Writes the configuration of clr's trace probe generator."""
+    if not args.output and not args.probes:
+        sys.stderr.write("error: trace-config needs --output and/or --probes\n")
+        return 2
+    config = trace_config.load(args.spec, args.settings)
+    ok = True
+    if args.output:
+        text = trace_config.generate(
+            config, spec_display_name(args.settings), spec_display_name(args.spec)
+        )
+        ok &= write_or_check(args.output, text, args.check, args.spec)
+    if args.probes:
+        stale = trace_config.check_probes(config, args.probes)
+        if stale:
+            sys.stderr.write(
+                f"{args.probes.parent}: the probes do not record the outputs and strings "
+                f"of {', '.join(stale)} that the specs and {args.settings.name} give: "
+                "regenerate them (see README.md there)\n"
+            )
+            ok = False
+    return 0 if ok else 1
 
 
 def cmd_list(args: argparse.Namespace) -> int:
@@ -337,6 +374,32 @@ def main(argv: list[str]) -> int:
         help="Do not write; exit 1 if the output differs from the generated one",
     )
     p.set_defaults(func=cmd_exports)
+
+    p = sub.add_parser(
+        "trace-config",
+        help="Write the configuration of shared/rocm-trace's probe generator for the "
+        "dispatch tables",
+    )
+    p.add_argument("spec", type=Path, help="Dispatch table spec (api/dispatch/*.yaml)")
+    p.add_argument(
+        "--settings",
+        type=Path,
+        required=True,
+        help="The trace settings the specs complete (clr's rocm_trace_hip.yaml)",
+    )
+    p.add_argument("-o", "--output", type=Path, help="Output configuration (YAML)")
+    p.add_argument(
+        "--probes",
+        type=Path,
+        help="Fail if these probes (their .json) do not record the configuration's "
+        "outputs and strings",
+    )
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="Do not write; exit 1 if the output differs from the generated one",
+    )
+    p.set_defaults(func=cmd_trace_config)
 
     p = sub.add_parser("list", help="List the functions defined by a spec")
     p.add_argument("spec", type=Path, help="Top-level YAML spec file")

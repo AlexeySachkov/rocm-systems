@@ -57,11 +57,11 @@ items:
   params:
     desc:
       type: hipChannelFormatDesc*
-      dir: in
+      dir: out
       doc: pointer to channel format descriptor
     array:
       type: hipArray_const_t
-      dir: out
+      dir: in
       doc: memory array on the device
   doc: Gets the channel descriptor in an array.
   doxygen:
@@ -295,7 +295,7 @@ items:
   params:
     hMipmappedArray:
       type: hipMipmappedArray_t
-      dir: out
+      dir: in
       doc: pointer to mipmapped array to destroy
   doc: Destroy a mipmapped array.
   doxygen:
@@ -308,15 +308,15 @@ items:
   params:
     pLevelArray:
       type: hipArray_t*
-      dir: in
-      doc: Pointer of array
+      dir: out
+      doc: Returned array of the requested mipmap level
     hMipMappedArray:
       type: hipMipmappedArray_t
-      dir: out
-      doc: Pointer of mipmapped array on the requested mipmap level
+      dir: in
+      doc: Mipmapped array
     level:
       type: unsigned int
-      dir: out
+      dir: in
       doc: Mipmap level
   doc: Get a mipmapped array on a mipmapped level.
   doxygen:
@@ -897,7 +897,7 @@ items:
         doc: Pointer of texture reference.
       maxAniso:
         type: unsigned int
-        dir: out
+        dir: in
         doc: Value of the maximum anisotropy.
     doc: Sets the maximum anisotropy for a texture reference
     doxygen:

@@ -2858,12 +2858,17 @@ hipError_t probe_HipDispatchTable_hipGLGetDevices(unsigned int * pHipDeviceCount
     return rocm_trace_result;
 }
 
-void exit_HipDispatchTable_hipGetChannelDesc(bool rocm_trace_exception, hipError_t rocm_trace_result) {
+void exit_HipDispatchTable_hipGetChannelDesc(bool rocm_trace_exception, hipError_t rocm_trace_result, hipChannelFormatDesc * desc) {
     TraceLoggingWrite(rocm_hip, "hipGetChannelDesc_exit",
             TraceLoggingLevel(ROCM_TRACE_LEVEL_INFORMATION),
             TraceLoggingKeyword(ROCM_TRACE_KW_API),
             TraceLoggingOpcode(WINEVENT_OPCODE_STOP),
             TraceLoggingUInt32(static_cast<uint32_t>(rocm_trace_result), "result"),
+            TraceLoggingInt32((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && desc != nullptr ? static_cast<int32_t>((*desc).x) : int32_t{}), "desc_x"),
+            TraceLoggingInt32((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && desc != nullptr ? static_cast<int32_t>((*desc).y) : int32_t{}), "desc_y"),
+            TraceLoggingInt32((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && desc != nullptr ? static_cast<int32_t>((*desc).z) : int32_t{}), "desc_z"),
+            TraceLoggingInt32((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && desc != nullptr ? static_cast<int32_t>((*desc).w) : int32_t{}), "desc_w"),
+            TraceLoggingUInt32((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && desc != nullptr ? static_cast<uint32_t>((*desc).f) : uint32_t{}), "desc_f"),
             TraceLoggingBoolean(static_cast<uint8_t>(rocm_trace_exception), "exception"));
 }
 
@@ -2878,10 +2883,10 @@ hipError_t probe_HipDispatchTable_hipGetChannelDesc(hipChannelFormatDesc * desc,
     try {
         rocm_trace_result = saved_HipDispatchTable.hipGetChannelDesc_fn(desc, array);
     } catch (...) {
-        exit_HipDispatchTable_hipGetChannelDesc(true, rocm_trace_result);
+        exit_HipDispatchTable_hipGetChannelDesc(true, rocm_trace_result, desc);
         throw;
     }
-    exit_HipDispatchTable_hipGetChannelDesc(false, rocm_trace_result);
+    exit_HipDispatchTable_hipGetChannelDesc(false, rocm_trace_result, desc);
     return rocm_trace_result;
 }
 
@@ -14421,12 +14426,13 @@ hipError_t probe_HipDispatchTable_hipMemAdvise_v2(const void * dev_ptr, size_t c
     return rocm_trace_result;
 }
 
-void exit_HipDispatchTable_hipStreamGetId(bool rocm_trace_exception, hipError_t rocm_trace_result) {
+void exit_HipDispatchTable_hipStreamGetId(bool rocm_trace_exception, hipError_t rocm_trace_result, unsigned long long * streamId) {
     TraceLoggingWrite(rocm_hip, "hipStreamGetId_exit",
             TraceLoggingLevel(ROCM_TRACE_LEVEL_INFORMATION),
             TraceLoggingKeyword(ROCM_TRACE_KW_API),
             TraceLoggingOpcode(WINEVENT_OPCODE_STOP),
             TraceLoggingUInt32(static_cast<uint32_t>(rocm_trace_result), "result"),
+            TraceLoggingUInt64((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && streamId != nullptr ? static_cast<uint64_t>((*streamId)) : uint64_t{}), "streamId"),
             TraceLoggingBoolean(static_cast<uint8_t>(rocm_trace_exception), "exception"));
 }
 
@@ -14441,10 +14447,10 @@ hipError_t probe_HipDispatchTable_hipStreamGetId(hipStream_t stream, unsigned lo
     try {
         rocm_trace_result = saved_HipDispatchTable.hipStreamGetId_fn(stream, streamId);
     } catch (...) {
-        exit_HipDispatchTable_hipStreamGetId(true, rocm_trace_result);
+        exit_HipDispatchTable_hipStreamGetId(true, rocm_trace_result, streamId);
         throw;
     }
-    exit_HipDispatchTable_hipStreamGetId(false, rocm_trace_result);
+    exit_HipDispatchTable_hipStreamGetId(false, rocm_trace_result, streamId);
     return rocm_trace_result;
 }
 
@@ -14909,12 +14915,13 @@ hipError_t probe_HipDispatchTable_hipMemSetMemPool(hipMemLocation * location, hi
     return rocm_trace_result;
 }
 
-void exit_HipDispatchTable_hipMemGetMemPool(bool rocm_trace_exception, hipError_t rocm_trace_result) {
+void exit_HipDispatchTable_hipMemGetMemPool(bool rocm_trace_exception, hipError_t rocm_trace_result, hipMemPool_t * pool) {
     TraceLoggingWrite(rocm_hip, "hipMemGetMemPool_exit",
             TraceLoggingLevel(ROCM_TRACE_LEVEL_INFORMATION),
             TraceLoggingKeyword(ROCM_TRACE_KW_API),
             TraceLoggingOpcode(WINEVENT_OPCODE_STOP),
             TraceLoggingUInt32(static_cast<uint32_t>(rocm_trace_result), "result"),
+            TraceLoggingPointer((rocm_hip_trace_capture >= ROCM_TRACE_CAPTURE_FULL && !rocm_trace_exception && rocm_trace_result == hipSuccess && pool != nullptr ? reinterpret_cast<const void*>((*pool)) : static_cast<const void*>(nullptr)), "pool"),
             TraceLoggingBoolean(static_cast<uint8_t>(rocm_trace_exception), "exception"));
 }
 
@@ -14930,10 +14937,10 @@ hipError_t probe_HipDispatchTable_hipMemGetMemPool(hipMemPool_t * pool, hipMemLo
     try {
         rocm_trace_result = saved_HipDispatchTable.hipMemGetMemPool_fn(pool, location, type);
     } catch (...) {
-        exit_HipDispatchTable_hipMemGetMemPool(true, rocm_trace_result);
+        exit_HipDispatchTable_hipMemGetMemPool(true, rocm_trace_result, pool);
         throw;
     }
-    exit_HipDispatchTable_hipMemGetMemPool(false, rocm_trace_result);
+    exit_HipDispatchTable_hipMemGetMemPool(false, rocm_trace_result, pool);
     return rocm_trace_result;
 }
 

@@ -7,6 +7,7 @@
 Run with: python3 -m unittest projects/hip/tools/hipapigen/test_hipapigen.py
 """
 
+import json
 import sys
 import tempfile
 import unittest
@@ -26,6 +27,7 @@ from hipapi import (
     prof_str,
     pt_api,
     spec,
+    trace_config,
 )  # noqa: E402
 
 HIP_DIR = TOOL_DIR.parents[1]
@@ -659,6 +661,106 @@ class ExportsTest(unittest.TestCase):
         ):
             with self.assertRaises(spec.SpecError, msg=(extra_yaml, kwargs)):
                 self._load(extra_yaml, **kwargs)
+
+
+class TraceConfigTest(unittest.TestCase):
+    """The configuration of clr's trace probe generator, from the specs."""
+
+    SETTINGS = (
+        "version: 1\nprovider: p\noutput_name: o\nincludes: [x.h]\n"
+        "tables:\n- {name: T, size_member: size}\n"
+    )
+
+    def test_probes_are_up_to_date(self):
+        trace_dir = CLR_DIR / "src" / "trace"
+        config = trace_config.load(
+            SPEC.parent / "dispatch" / "hip_api_trace.yaml",
+            trace_dir / "rocm_trace_hip.yaml",
+        )
+        self.assertEqual(
+            trace_config.check_probes(config, trace_dir / "hip_trace_probes.json"), []
+        )
+
+    def _load(self, settings_yaml: str, fn_extra: dict | None = None) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_spec(root / "api.yaml", {"items": [
+                {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+                {"function": "hipGet", "per_thread_stream": True, "params": {
+                    "value": {"type": "int*", "dir": "out"},
+                    "count": {"type": "size_t*", "dir": "inout"},
+                    "list": {"type": "int*", "dir": "out"},
+                    "stream": {"type": "hipStream_t", "dir": "in"}}},
+                {"function": "hipName", "return_type": "const char*"},
+                {"function": "hipDeviceName", "params": {
+                    "name": {"type": "char*", "dir": "out", "text": True},
+                    "log": {"type": "char*", "dir": "out", "text": True},
+                    "len": {"type": "int"}, **(fn_extra or {})}},
+            ]})  # fmt: skip
+            tables = {"T": {"version": "T", "major": 0, "steps": {
+                0: {"hipGet": None, "hipName": None, "hipDeviceName": None},
+                1: {"hipGet_spt": None}}}}  # fmt: skip
+            (root / "d.yaml").write_text(
+                spec.dump_yaml({"api": "api.yaml", "tables": tables})
+            )
+            (root / "s.yaml").write_text(self.SETTINGS + settings_yaml)
+            return trace_config.load(root / "d.yaml", root / "s.yaml")
+
+    def test_generation(self):
+        config = self._load(
+            "apis:\n  hipName: {uncapped: [result]}\n"
+            "not_recorded:\n  an array: [hipGet.list]\n  not always written:\n"
+            "  - hipDeviceName.log\n"
+        )
+        self.assertEqual(config["version"], 1)
+        self.assertEqual(config["tables"], [{"name": "T", "size_member": "size"}])
+        self.assertNotIn("not_recorded", config)
+        self.assertEqual(
+            config["apis"],
+            {
+                "hipDeviceName": {"out": ["name"], "strings": ["name"]},
+                # The variant does not record what its API does not.
+                "hipGet": {"out": ["value", "count"]},
+                "hipGet_spt": {"out": ["value", "count"]},
+                "hipName": {"strings": ["result"], "uncapped": ["result"]},
+            },
+        )
+        text = trace_config.generate(config, "s.yaml", "d.yaml")
+        self.assertTrue(text.startswith("# WARNING: This file is generated"))
+
+    def test_errors(self):
+        for settings_yaml, error in (
+            ("not_recorded:\n  r: [hipGet.stream]\n", "not an output"),
+            ("not_recorded:\n  r: [hipGet_spt.list]\n", "name hipGet"),
+            ("not_recorded:\n  r: [hipGet.list]\n  s: [hipGet.list]\n", "twice"),
+            ("not_recorded:\n  r: [hipGet]\n", "not api.param"),
+            ("apis:\n  hipGet: {out: [value]}\n", "come from the HIP API specs"),
+            ("apis:\n  hipOther: {uncapped: [x]}\n", "not traced"),
+        ):
+            with self.assertRaisesRegex(spec.SpecError, error, msg=settings_yaml):
+                self._load(settings_yaml)
+        with self.assertRaisesRegex(spec.SpecError, "text"):
+            self._load("", {"n": {"type": "const char*", "text": True}})
+
+    def test_check_probes(self):
+        config = {"apis": {"hipA": {"out": ["x"], "strings": ["result"]}}}
+        events = [
+            {"api": "hipA", "fields": [
+                {"role": "argument", "param": "s", "type": "const char *",
+                 "encoding": "String", "capped": True},
+                {"role": "result", "param": "result", "type": "const char *",
+                 "encoding": "CountedString", "capped": True},
+                {"role": "output", "param": "x", "type": "int", "encoding": "Int32"}]},
+            {"api": "hipB", "fields": [
+                {"role": "argument", "param": "y", "type": "int", "encoding": "Int32"}]},
+        ]  # fmt: skip
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "p.json"
+            path.write_text(json.dumps({"events": events}))
+            self.assertEqual(trace_config.check_probes(config, path), [])
+            events[1]["fields"][0]["role"] = "output"
+            path.write_text(json.dumps({"events": events}))
+            self.assertEqual(trace_config.check_probes(config, path), ["hipB"])
 
 
 class DeprecationTest(unittest.TestCase):

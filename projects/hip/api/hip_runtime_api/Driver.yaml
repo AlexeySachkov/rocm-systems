@@ -110,6 +110,7 @@ items:
     name:
       type: char*
       dir: out
+      text: true
       doc: String of the device name
     len:
       type: int
@@ -203,6 +204,7 @@ items:
     pciBusId:
       type: char*
       dir: out
+      text: true
       doc: The string of PCI Bus Id format for the device
     len:
       type: int

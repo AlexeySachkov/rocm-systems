@@ -70,7 +70,7 @@ ITEM_KINDS: dict[str, set[str]] = {
 }
 
 TOP_LEVEL_KEYS = {"items"}
-PARAM_KEYS = {"type", "default", "dir", "doc"}
+PARAM_KEYS = {"type", "default", "dir", "text", "doc"}
 FIELD_KEYS = {"type", "bits", "anonymous", "doc", "deprecated"}
 NESTED_FIELD_KEYS = {"struct", "union", "fields", "anonymous", "doc", "deprecated"}
 ENUMERATOR_KEYS = {"value", "doc", "deprecated"}
@@ -400,6 +400,11 @@ def _validate_params(params, loc: str) -> None:
             raise SpecError(f"{loc}: bad direction of parameter {name}: {p['dir']!r}")
         if "doc" in p and not isinstance(p["doc"], str):
             raise SpecError(f"{loc}: doc of parameter {name} must be a string")
+        # `text`: a char* that holds text (a const char* always does).
+        if "text" in p and (
+            p["text"] is not True or not re.fullmatch(r"char\s*\*", p["type"].strip())
+        ):
+            raise SpecError(f"{loc}: text is `true`, for a char* parameter: {name}")
 
 
 def _validate_fields(fields, loc: str) -> None:

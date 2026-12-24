@@ -11,8 +11,10 @@
 #   -DCLR_ROCM_TRACE_CODEGEN_CHECK=ON
 #       every build fails if the checked-in files differ from the generator's output.
 #
-# Both need Python with shared/rocm-trace/scripts/requirements.txt and a clang resource
-# directory (libclang's builtin headers), found from the compiler or a clang in ROCM_PATH.
+# The generator reads rocm_trace_hip.yaml completed from the HIP API specs, in the build tree
+# (hip_trace_config_command in projects/hip/cmake/HipApiHeaders.cmake). Both need Python with
+# shared/rocm-trace/scripts/requirements.txt and a clang resource directory (libclang's builtin
+# headers), found from the compiler or a clang in ROCM_PATH.
 
 set(CLR_ROCM_TRACE_DIR
     "${CMAKE_CURRENT_LIST_DIR}/../../../../../shared/rocm-trace"
@@ -39,9 +41,13 @@ if(NOT CLR_ROCM_TRACE_RESOURCE_DIR)
   endif()
 endif()
 
+set(_rocm_trace_hip_config "${CMAKE_CURRENT_BINARY_DIR}/rocm-trace/rocm_trace_hip.yaml")
+hip_trace_config_command(_rocm_trace_hip_configure
+  SETTINGS "${CMAKE_CURRENT_LIST_DIR}/rocm_trace_hip.yaml"
+  OUTPUT "${_rocm_trace_hip_config}")
 set(_rocm_trace_hip_generate
     "${Python3_EXECUTABLE}" "${CLR_ROCM_TRACE_DIR}/scripts/rocm_trace_gen.py"
-    --config "${CMAKE_CURRENT_LIST_DIR}/rocm_trace_hip.yaml"
+    --config "${_rocm_trace_hip_config}"
     --output-dir "${CMAKE_CURRENT_LIST_DIR}"
     # The sources first: the build tree's include directory also holds copies of the HIP
     # headers, made at build time, which go stale when a table entry is added. It is needed
@@ -53,6 +59,7 @@ set(_rocm_trace_hip_generate
 if(CLR_ROCM_TRACE_RESOURCE_DIR)
   add_custom_target(
     rocm_trace_hip_regenerate
+    COMMAND ${_rocm_trace_hip_configure}
     COMMAND ${_rocm_trace_hip_generate}
     COMMENT "Regenerating the rocm_hip probes in ${CMAKE_CURRENT_LIST_DIR}"
     VERBATIM)
@@ -73,6 +80,7 @@ if(CLR_ROCM_TRACE_CODEGEN_CHECK)
   endif()
   add_custom_target(
     rocm_trace_hip_codegen_check
+    COMMAND ${_rocm_trace_hip_configure}
     COMMAND ${_rocm_trace_hip_generate} --check
     COMMENT "Checking the generated rocm_hip probes"
     VERBATIM)

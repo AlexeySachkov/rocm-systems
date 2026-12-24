@@ -33,6 +33,7 @@ items:
       doc: The host stub of the kernel.
     deviceFunction:
       type: char*
+      text: true
       doc: The mangled name of the kernel.
     deviceName:
       type: const char*
