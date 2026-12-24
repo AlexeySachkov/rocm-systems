@@ -112,6 +112,7 @@ items:
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventDestroy,
       hipEventElapsedTime
 - function: hipEventRecord
+  per_thread_stream: true
   params:
     event:
       type: hipEvent_t

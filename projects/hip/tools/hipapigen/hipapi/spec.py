@@ -23,6 +23,7 @@ from .docs import DOXYGEN_KEYS, REPEATABLE_KEYS
 ITEM_KINDS: dict[str, set[str]] = {
     "function": {
         "host_only",
+        "per_thread_stream",
         "specifiers",
         "deprecated",
         "attributes",
@@ -217,6 +218,12 @@ def validate_items(items: list, where: str) -> None:
             _validate_docs(entity, loc)
         if kind == "function":
             _validate_params(item.get("params"), loc)
+            if "per_thread_stream" in item and (
+                item["per_thread_stream"] is not True or "body" in item
+            ):
+                raise SpecError(
+                    f"{loc}: per_thread_stream must be true, on an exported function"
+                )
         if "host_only" in item and item["host_only"] is not True:
             raise SpecError(f"{loc}: host_only must be true")
         if "size" in item and not re.fullmatch(r"[1-9][0-9]*", str(item["size"])):

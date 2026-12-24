@@ -15,6 +15,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipStreamBeginCapture
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -65,6 +66,7 @@ items:
       as nullptr. This API is marked as beta, meaning, while this is feature complete, it is still open
       to changes and may have outstanding issues.
 - function: hipStreamEndCapture
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -82,6 +84,7 @@ items:
     - hipErrorStreamCaptureInvalidated
     - hipErrorStreamCaptureUnjoined
 - function: hipStreamGetCaptureInfo
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -101,6 +104,7 @@ items:
     - hipSuccess
     - hipErrorStreamCaptureImplicit
 - function: hipStreamGetCaptureInfo_v2
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -137,6 +141,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorStreamCaptureImplicit
 - function: hipStreamIsCapturing
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -587,6 +592,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphLaunch
+  per_thread_stream: true
   params:
     graphExec:
       type: hipGraphExec_t

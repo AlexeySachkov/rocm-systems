@@ -58,6 +58,9 @@ hip_api_headers_generate(AMD_DETAIL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include/hip
 # too (and the dispatch table code, in src/).
 hip_api_trace_generate(
   HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail/hip_api_trace.hpp")
+# So is the header of the per-thread default stream variants of the API.
+hip_pt_api_generate(
+  HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail/amd_hip_runtime_pt_api.h")
 if(NOT HIP_COMMON_INCLUDE_DIR)
   hip_api_include_dir(HIP_COMMON_INCLUDE_DIR)
 endif()

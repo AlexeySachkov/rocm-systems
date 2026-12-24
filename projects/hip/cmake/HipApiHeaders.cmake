@@ -20,11 +20,13 @@
 #   hip_api_trace_generate(HEADER <path>)
 #   hip_api_trace_add_source(<target>)
 #   hip_prof_str_generate(HEADER <path>)
+#   hip_pt_api_generate(HEADER <path>)
 #
 # Regenerate clr's dispatch table header the same way, and generate the
 # dispatch table code and the exported entry points in the build tree when
 # <target> is built. Regenerate clr's hip_prof_str.h (HIP API callback IDs,
-# argument structs) the same way.
+# argument structs) and amd_hip_runtime_pt_api.h (per-thread default stream
+# variants of the API) the same way.
 #
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>] [AMD_DETAIL_DIR <dir>])
 #
@@ -201,6 +203,30 @@ function(hip_prof_str_generate)
     INPUTS ${inputs}
     OUTPUTS "${ARG_HEADER}"
     COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" prof-str "${spec}"
+            --header "${ARG_HEADER}"
+  )
+endfunction()
+
+# Regenerates clr's amd_hip_runtime_pt_api.h (checked in: it is public), the
+# per-thread default stream variants of the APIs marked `per_thread_stream` in
+# the HIP API spec, when the specs or the generator changed; otherwise does
+# nothing.
+function(hip_pt_api_generate)
+  cmake_parse_arguments(PARSE_ARGV 0 ARG "" "HEADER" "")
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  _hip_api_python(python "amd_hip_runtime_pt_api.h")
+  if(NOT python)
+    return()
+  endif()
+  set(spec "${hip_dir}/api/hip_runtime_api.yaml")
+  file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
+    "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
+  _hip_api_run_if_stale(
+    STAMP "amd_hip_runtime_pt_api.h"
+    DESCRIPTION "Generating ${ARG_HEADER} from ${spec}"
+    INPUTS ${inputs}
+    OUTPUTS "${ARG_HEADER}"
+    COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" pt-api "${spec}"
             --header "${ARG_HEADER}"
   )
 endfunction()
