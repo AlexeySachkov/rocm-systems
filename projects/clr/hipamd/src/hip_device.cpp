@@ -543,10 +543,10 @@ hipError_t ihipDeviceGet(hipDevice_t* device, int deviceId) {
 }
 
 // ================================================================================================
-hipError_t hipDeviceGet(hipDevice_t* device, int deviceId) {
-  HIP_INIT_API(hipDeviceGet, device, deviceId);
+hipError_t hipDeviceGet(hipDevice_t* device, int ordinal) {
+  HIP_INIT_API(hipDeviceGet, device, ordinal);
 
-  HIP_RETURN(ihipDeviceGet(device, deviceId));
+  HIP_RETURN(ihipDeviceGet(device, ordinal));
 }
 
 // ================================================================================================
@@ -923,12 +923,12 @@ hipError_t ihipGetDeviceProperties(hipDeviceProp_t* props, int device) {
 }
 
 // ================================================================================================
-hipError_t hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int device) {
-  HIP_INIT_API(hipGetDevicePropertiesR0600, prop, device);
+hipError_t hipGetDevicePropertiesR0600(hipDeviceProp_tR0600* prop, int deviceId) {
+  HIP_INIT_API(hipGetDevicePropertiesR0600, prop, deviceId);
 
   // For now, we can forward to the internal/unstable API. In the future, if
   // hipDeviceProp_t is different, this will fail to compile.
-  HIP_RETURN(ihipGetDeviceProperties(prop, device));
+  HIP_RETURN(ihipGetDeviceProperties(prop, deviceId));
 }
 
 // ================================================================================================

@@ -128,18 +128,18 @@ hipError_t ihipChooseDevice(int* device, const DeviceProp* properties) {
   return hipSuccess;
 }
 
-hipError_t hipChooseDeviceR0600(int* device, const hipDeviceProp_tR0600* properties) {
-  HIP_INIT_API(hipChooseDeviceR0600, device, properties);
-  HIP_RETURN(ihipChooseDevice(device, properties));
+hipError_t hipChooseDeviceR0600(int* device, const hipDeviceProp_tR0600* prop) {
+  HIP_INIT_API(hipChooseDeviceR0600, device, prop);
+  HIP_RETURN(ihipChooseDevice(device, prop));
 }
 
-hipError_t hipChooseDeviceR0000(int* device, const hipDeviceProp_tR0000* properties) {
-  HIP_INIT_API(hipChooseDeviceR0000, device, properties);
-  HIP_RETURN(ihipChooseDevice(device, properties));
+hipError_t hipChooseDeviceR0000(int* device, const hipDeviceProp_tR0000* prop) {
+  HIP_INIT_API(hipChooseDeviceR0000, device, prop);
+  HIP_RETURN(ihipChooseDevice(device, prop));
 }
 
-hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device) {
-  HIP_INIT_API(hipDeviceGetAttribute, pi, attr, device);
+hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int deviceId) {
+  HIP_INIT_API(hipDeviceGetAttribute, pi, attr, deviceId);
 
   if (pi == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
@@ -148,13 +148,13 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
   int count = 0;
   HIP_RETURN_ONFAIL(ihipDeviceGetCount(&count));
 
-  if (device < 0 || device >= count) {
+  if (deviceId < 0 || deviceId >= count) {
     HIP_RETURN(hipErrorInvalidDevice);
   }
 
   // FIXME: should we cache the props, or just select from deviceHandle->info_?
   hipDeviceProp_tR0600 prop = {};
-  HIP_RETURN_ONFAIL(ihipGetDeviceProperties(&prop, device));
+  HIP_RETURN_ONFAIL(ihipGetDeviceProperties(&prop, deviceId));
 
   constexpr auto int32_max = static_cast<uint64_t>(std::numeric_limits<int32_t>::max());
 
@@ -218,7 +218,7 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
       *pi = prop.clockRate;
       break;
     case hipDeviceAttributeWallClockRate:
-      *pi = g_devices[device]->devices()[0]->info().wallClockFrequency_;
+      *pi = g_devices[deviceId]->devices()[0]->info().wallClockFrequency_;
       break;
     case hipDeviceAttributeMemoryClockRate:
       *pi = prop.memoryClockRate;
@@ -269,7 +269,7 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
       *pi = prop.pciDomainID;
       break;
     case hipDeviceAttributePciChipId:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().pcieDeviceId_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().pcieDeviceId_);
       break;
     case hipDeviceAttributePersistingL2CacheMaxSize:
       *pi = prop.persistingL2CacheMaxSize;
@@ -406,16 +406,16 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
       break;
     case hipDeviceAttributeCanUseStreamWaitValue:
       // hipStreamWaitValue64() and hipStreamWaitValue32() support
-      *pi = g_devices[device]->devices()[0]->info().aqlBarrierValue_;
+      *pi = g_devices[deviceId]->devices()[0]->info().aqlBarrierValue_;
       break;
     case hipDeviceAttributeImageSupport:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().imageSupport_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().imageSupport_);
       break;
     case hipDeviceAttributePhysicalMultiProcessorCount:
-      *pi = g_devices[device]->devices()[0]->info().maxPhysicalComputeUnits_;
+      *pi = g_devices[deviceId]->devices()[0]->info().maxPhysicalComputeUnits_;
       break;
     case hipDeviceAttributeFineGrainSupport:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->isFineGrainSupported());
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->isFineGrainSupported());
       break;
     case hipDeviceAttributeMemoryPoolsSupported:
       *pi = HIP_MEM_POOL_SUPPORT;
@@ -424,30 +424,30 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
       *pi = prop.memoryPoolSupportedHandleTypes;
       break;
     case hipDeviceAttributeVirtualMemoryManagementSupported:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().virtualMemoryManagement_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().virtualMemoryManagement_);
       break;
     case hipDeviceAttributeAccessPolicyMaxWindowSize:
       *pi = prop.accessPolicyMaxWindowSize;
       break;
     case hipDeviceAttributeNumberOfXccs:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().numberOfXccs_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().numberOfXccs_);
       break;
     case hipDeviceAttributeMaxAvailableVgprsPerThread:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().availableVGPRs_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().availableVGPRs_);
       break;
     case hipDeviceAttributeHostNumaId:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->getPreferredNumaNode());
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->getPreferredNumaNode());
       break;
     case hipDeviceAttributeDmaBufSupported:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().dmabufSupported_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().dmabufSupported_);
       break;
     case hipDeviceAttributeHostAllocDmaBufSupported:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().hostAllocDmabufSupported_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().hostAllocDmabufSupported_);
       break;
     case hipDeviceAttributeGPUDirectRDMAWithHipVMMSupported:
       // GPUDirect RDMA with VMM memory is GPUDirect RDMA, so it needs the same support.
       *pi = static_cast<int>(
-                g_devices[device]->devices()[0]->info().gpuDirectRdmaWithHipVmmSupported_) &&
+                g_devices[deviceId]->devices()[0]->info().gpuDirectRdmaWithHipVmmSupported_) &&
             prop.gpuDirectRDMASupported;
       break;
     case hipDeviceAttributeGPUDirectRDMASupported:
@@ -460,13 +460,13 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
       *pi = prop.gpuDirectRDMAWritesOrdering;
       break;
     case hipDeviceAttributeHandleTypeFabricSupported:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().fabric_handle_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().fabric_handle_);
       break;
     case hipDeviceAttributeExpertSchedMode:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().hasExpertSchedMode_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().hasExpertSchedMode_);
       break;
     case hipDeviceAttributeMaxDynDataPrefetchRegions:
-      *pi = static_cast<int>(g_devices[device]->devices()[0]->info().maxDynDataPrefetchRegions_);
+      *pi = static_cast<int>(g_devices[deviceId]->devices()[0]->info().maxDynDataPrefetchRegions_);
       break;
     default:
       HIP_RETURN(hipErrorInvalidValue);
@@ -475,10 +475,10 @@ hipError_t hipDeviceGetAttribute(int* pi, hipDeviceAttribute_t attr, int device)
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipDeviceGetByPCIBusId(int* device, const char* pciBusIdstr) {
-  HIP_INIT_API(hipDeviceGetByPCIBusId, device, pciBusIdstr);
+hipError_t hipDeviceGetByPCIBusId(int* device, const char* pciBusId) {
+  HIP_INIT_API(hipDeviceGetByPCIBusId, device, pciBusId);
 
-  if (device == nullptr || pciBusIdstr == nullptr) {
+  if (device == nullptr || pciBusId == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -487,7 +487,7 @@ hipError_t hipDeviceGetByPCIBusId(int* device, const char* pciBusIdstr) {
   int pciDomainID = -1;
   int pciFunction = -1;
   bool found = false;
-  if (sscanf(pciBusIdstr, "%04x:%02x:%02x.%01x", reinterpret_cast<unsigned int*>(&pciDomainID),
+  if (sscanf(pciBusId, "%04x:%02x:%02x.%01x", reinterpret_cast<unsigned int*>(&pciDomainID),
              reinterpret_cast<unsigned int*>(&pciBusID),
              reinterpret_cast<unsigned int*>(&pciDeviceID),
              reinterpret_cast<unsigned int*>(&pciFunction)) == 0x4) {
@@ -815,30 +815,30 @@ hipError_t hipGetDriverEntryPoint_common(const char* symbol, void** funcPtr,
 }
 
 hipError_t hipGetDriverEntryPoint(const char* symbol, void** funcPtr, unsigned long long flags,
-                                  hipDriverEntryPointQueryResult* status) {
-  HIP_INIT_API(hipGetDriverEntryPoint, symbol, funcPtr, flags, status);
-  HIP_RETURN(hipGetDriverEntryPoint_common(symbol, funcPtr, flags, status));
+                                  hipDriverEntryPointQueryResult* driverStatus) {
+  HIP_INIT_API(hipGetDriverEntryPoint, symbol, funcPtr, flags, driverStatus);
+  HIP_RETURN(hipGetDriverEntryPoint_common(symbol, funcPtr, flags, driverStatus));
 }
 
 hipError_t hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags,
-                                      hipDriverEntryPointQueryResult* status) {
-  HIP_INIT_API(hipGetDriverEntryPoint, symbol, funcPtr, flags, status);
+                                      hipDriverEntryPointQueryResult* driverStatus) {
+  HIP_INIT_API(hipGetDriverEntryPoint, symbol, funcPtr, flags, driverStatus);
   flags = (flags == hipEnableDefault) ? hipEnablePerThreadDefaultStream : flags;
-  HIP_RETURN(hipGetDriverEntryPoint_common(symbol, funcPtr, flags, status));
+  HIP_RETURN(hipGetDriverEntryPoint_common(symbol, funcPtr, flags, driverStatus));
 }
 
-hipError_t hipSetDevice(int device) {
-  HIP_INIT_API_NO_RETURN(hipSetDevice, device);
+hipError_t hipSetDevice(int deviceId) {
+  HIP_INIT_API_NO_RETURN(hipSetDevice, deviceId);
 
   hip::tls.isSetDeviceCalled = true;
   // Check if the device is already set
-  if (hip::tls.device_ != nullptr && hip::tls.device_->deviceId() == device
-      && hip::tls.device_->GetActiveStatus() == true) {
+  if (hip::tls.device_ != nullptr && hip::tls.device_->deviceId() == deviceId &&
+      hip::tls.device_->GetActiveStatus() == true) {
     HIP_RETURN(hipSuccess);
   }
 
-  if (static_cast<unsigned int>(device) < g_devices.size()) {
-    hip::setCurrentDevice(device);
+  if (static_cast<unsigned int>(deviceId) < g_devices.size()) {
+    hip::setCurrentDevice(deviceId);
     hip::getCurrentDevice()->SetActiveStatus();
 
     HIP_RETURN(hipSuccess);

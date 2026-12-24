@@ -17,7 +17,7 @@ sys.path.insert(0, str(TOOL_DIR))
 
 import hipapigen  # noqa: E402
 import verify_header  # noqa: E402
-from hipapi import api_trace, ctok, docs, emit_header, spec  # noqa: E402
+from hipapi import api_trace, ctok, docs, emit_header, prof_str, spec  # noqa: E402
 
 HIP_DIR = TOOL_DIR.parents[1]
 SPEC = HIP_DIR / "api" / "hip_runtime_api.yaml"
@@ -474,6 +474,66 @@ class ApiTraceTest(unittest.TestCase):
         for tables in cases:
             with self.assertRaises(spec.SpecError, msg=tables):
                 self._load(tables)
+
+
+class ProfStrTest(unittest.TestCase):
+    """hip_prof_str.h from the HIP API callback ID spec."""
+
+    def test_header_is_up_to_date(self):
+        path = SPEC.parent / "profiling" / "hip_api_ids.yaml"
+        apis, reserved, no_id = prof_str.load(path)
+        header = CLR_DIR / "include" / "hip" / "amd_detail" / "hip_prof_str.h"
+        text = prof_str.generate(
+            apis, reserved, no_id, "projects/hip/api/profiling/hip_api_ids.yaml"
+        )
+        self.assertEqual(text, header.read_text())
+
+    def _load(self, ids, no_id=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_spec(root / "api.yaml", {"items": [
+                {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+                {"define": "hipAlias_t", "value": "hipReal_t"},
+                {"function": "hipA", "params": {"p": {"type": "int*"}, "s": {"type": "const char*"}}},
+                {"function": "hipB", "params": {"x": {"type": "hipAlias_t"}, "n": {"type": "uint32_t"}}},
+            ]})  # fmt: skip
+            (root / "d.yaml").write_text(
+                spec.dump_yaml({"api": "api.yaml", "tables": {}})
+            )
+            text = "dispatch: d.yaml\nids:\n"
+            text += "".join(f"  {k}: {v or ''}\n" for k, v in ids.items())
+            if no_id:
+                text += "no_id:\n" + "".join(f"- {n}\n" for n in no_id)
+            (root / "ids.yaml").write_text(text)
+            return prof_str.load(root / "ids.yaml")
+
+    def test_generation(self):
+        apis, reserved, no_id = self._load({1: "hipB", 2: None, 3: "hipA"}, ["hipC"])
+        self.assertEqual(reserved, [2])
+        text = prof_str.generate(apis, reserved, no_id, "t")
+        self.assertIn(
+            "  HIP_API_ID_hipB = 1,\n  HIP_API_ID_RESERVED_2 = 2,\n  HIP_API_ID_hipA = 3,\n"
+            "  HIP_API_ID_LAST = 3,\n",
+            text,
+        )
+        self.assertIn("  HIP_API_ID_hipC = HIP_API_ID_NONE,\n", text)
+        # Pointers get a copy of the pointee; macro aliases and uint32_t are spelled out.
+        self.assertIn("      int* p;\n      int p__val;\n      const char* s;\n", text)
+        self.assertIn("      hipReal_t x;\n      unsigned int n;\n", text)
+        # The implementation's parameters have the spec's names.
+        self.assertIn("  cb_data.args.hipA.p = (int*)p; \\\n", text)
+        self.assertIn("  cb_data.args.hipA.s = (s) ? strdup(s) : NULL; \\\n", text)
+        self.assertIn("#define INIT_hipC_CB_ARGS_DATA(cb_data) {};\n", text)
+
+    def test_errors(self):
+        for ids, no_id in (
+            ({1: "hipA", 3: "hipB"}, ()),  # gap
+            ({1: "hipA", 2: "hipA"}, ()),  # two IDs
+            ({1: "hipA"}, ["hipA"]),  # ID and no_id
+            ({1: "hipNope"}, ()),  # unknown API
+        ):
+            with self.assertRaises(spec.SpecError, msg=(ids, no_id)):
+                self._load(ids, no_id)
 
 
 class DeprecationTest(unittest.TestCase):

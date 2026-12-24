@@ -68,20 +68,19 @@ def api_functions(api: dict) -> dict[str, dict]:
     return out
 
 
-def load(path: Path) -> tuple[dict, list[Table]]:
-    """Loads and validates a dispatch table spec."""
-    path = Path(path)
-    data = spec._load_yaml(path)
-    bad = set(data) - TOP_KEYS
-    if bad:
-        raise spec.SpecError(f"{path}: unknown keys {sorted(bad)}")
-    api = spec.load_spec(path.parent / data["api"])
+def function_resolver(path: Path, data: dict):
+    """resolve(name, where) -> the function of a dispatch table spec's API.
+
+    Functions come from the API spec and the dispatch table spec's own
+    `functions`; `<api>_spt` has the signature of `<api>`.
+    """
+    api = spec.load_spec(Path(path).parent / data["api"])
     known = api_functions(api)
     extra = data.get("functions") or {}
     for name, fn in extra.items():
         if name in known:
             raise spec.SpecError(f"{path}: function {name} is declared by the API spec")
-        spec.validate_items([{"function": name, **fn}], path.name)
+        spec.validate_items([{"function": name, **fn}], Path(path).name)
     functions = {**known, **{n: {"function": n, **f} for n, f in extra.items()}}
 
     def resolve(name: str, where: str) -> dict:
@@ -93,6 +92,18 @@ def load(path: Path) -> tuple[dict, list[Table]]:
         raise spec.SpecError(
             f"{where}: {name} is not declared by the API spec or in 'functions'"
         )
+
+    return resolve
+
+
+def load(path: Path) -> tuple[dict, list[Table]]:
+    """Loads and validates a dispatch table spec."""
+    path = Path(path)
+    data = spec._load_yaml(path)
+    bad = set(data) - TOP_KEYS
+    if bad:
+        raise spec.SpecError(f"{path}: unknown keys {sorted(bad)}")
+    resolve = function_resolver(path, data)
 
     tables = []
     seen: set[str] = set()

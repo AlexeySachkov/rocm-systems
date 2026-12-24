@@ -412,8 +412,8 @@ hipError_t hipSetupArgument(const void* arg, size_t size, size_t offset) {
 }
 
 // ================================================================================================
-hipError_t hipLaunchByPtr(const void* hostFunction) {
-  HIP_INIT_API(hipLaunchByPtr, hostFunction);
+hipError_t hipLaunchByPtr(const void* func) {
+  HIP_INIT_API(hipLaunchByPtr, func);
 
   ihipExec_t exec;
   PlatformState::Instance().PopExec(exec);
@@ -425,11 +425,11 @@ hipError_t hipLaunchByPtr(const void* hostFunction) {
     HIP_RETURN(hipErrorNoDevice);
   }
 
-  hipFunction_t func = nullptr;
+  hipFunction_t function = nullptr;
   const hipError_t hip_error =
-      PlatformState::Instance().StatCO().GetFunc(&func, hostFunction, deviceId);
-  if (hip_error != hipSuccess || !func) {
-    LogPrintfError("Could not retrieve hostFunction: 0x%x", hostFunction);
+      PlatformState::Instance().StatCO().GetFunc(&function, func, deviceId);
+  if (hip_error != hipSuccess || !function) {
+    LogPrintfError("Could not retrieve hostFunction: 0x%x", func);
     HIP_RETURN(hipErrorInvalidDeviceFunction);
   }
 
@@ -437,7 +437,7 @@ hipError_t hipLaunchByPtr(const void* hostFunction) {
   void* extra[] = {HIP_LAUNCH_PARAM_BUFFER_POINTER, &exec.arguments_[0],
                    HIP_LAUNCH_PARAM_BUFFER_SIZE, &size, HIP_LAUNCH_PARAM_END};
 
-  STREAM_CAPTURE(hipLaunchByPtr, exec.hStream_, func, exec.blockDim_, exec.gridDim_,
+  STREAM_CAPTURE(hipLaunchByPtr, exec.hStream_, function, exec.blockDim_, exec.gridDim_,
                  exec.sharedMem_, extra);
 
   const amd::Device* device = g_devices[deviceId]->devices()[0];
@@ -449,8 +449,8 @@ hipError_t hipLaunchByPtr(const void* hostFunction) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  HIP_RETURN(ihipModuleLaunchKernel(
-      func, launch_params, exec.hStream_, nullptr, extra, nullptr, nullptr));
+  HIP_RETURN(ihipModuleLaunchKernel(function, launch_params, exec.hStream_, nullptr, extra, nullptr,
+                                    nullptr));
 }
 
 // ================================================================================================
@@ -469,17 +469,17 @@ hipError_t hipGetSymbolAddress(void** devPtr, const void* symbol) {
 }
 
 // ================================================================================================
-hipError_t hipGetSymbolSize(size_t* sizePtr, const void* symbol) {
-  HIP_INIT_API(hipGetSymbolSize, sizePtr, symbol);
+hipError_t hipGetSymbolSize(size_t* size, const void* symbol) {
+  HIP_INIT_API(hipGetSymbolSize, size, symbol);
 
-  if (sizePtr == nullptr) {
+  if (size == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
   hipDeviceptr_t device_ptr = nullptr;
   HIP_RETURN_ONFAIL(
-      PlatformState::Instance().StatCO().GetGlobalVar(symbol, ihipGetDevice(), &device_ptr, sizePtr));
+      PlatformState::Instance().StatCO().GetGlobalVar(symbol, ihipGetDevice(), &device_ptr, size));
 
-  HIP_RETURN(hipSuccess, *sizePtr);
+  HIP_RETURN(hipSuccess, *size);
 }
 
 // ================================================================================================
@@ -912,10 +912,10 @@ hipError_t hipOccupancyMaxPotentialClusterSize(int* clusterSize, const void* f,
 // ================================================================================================
 hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int* numBlocks, const void* f,
                                                                  int blockSize,
-                                                                 size_t dynamicSMemSize,
+                                                                 size_t dynSharedMemPerBlk,
                                                                  unsigned int flags) {
-  HIP_INIT_API(hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags, f, blockSize, dynamicSMemSize,
-               flags);
+  HIP_INIT_API(hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags, f, blockSize,
+               dynSharedMemPerBlk, flags);
   if (numBlocks == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
@@ -932,15 +932,15 @@ hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int* numBlocks,
   int max_blocks_per_grid = 0;
   int best_block_size = 0;
   ret = hip_impl::ihipOccupancyMaxActiveBlocksPerMultiprocessor(
-      numBlocks, &max_blocks_per_grid, &best_block_size, device, func, blockSize, dynamicSMemSize,
-      false);
+      numBlocks, &max_blocks_per_grid, &best_block_size, device, func, blockSize,
+      dynSharedMemPerBlk, false);
   HIP_RETURN(ret);
 }
 
 // ================================================================================================
 hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessor(int* numBlocks, const void* f,
-                                                        int blockSize, size_t dynamicSMemSize) {
-  HIP_INIT_API(hipOccupancyMaxActiveBlocksPerMultiprocessor, f, blockSize, dynamicSMemSize);
+                                                        int blockSize, size_t dynSharedMemPerBlk) {
+  HIP_INIT_API(hipOccupancyMaxActiveBlocksPerMultiprocessor, f, blockSize, dynSharedMemPerBlk);
   if (numBlocks == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
@@ -955,8 +955,8 @@ hipError_t hipOccupancyMaxActiveBlocksPerMultiprocessor(int* numBlocks, const vo
   int max_blocks_per_grid = 0;
   int best_block_size = 0;
   ret = hip_impl::ihipOccupancyMaxActiveBlocksPerMultiprocessor(
-      numBlocks, &max_blocks_per_grid, &best_block_size, device, func, blockSize, dynamicSMemSize,
-      false);
+      numBlocks, &max_blocks_per_grid, &best_block_size, device, func, blockSize,
+      dynSharedMemPerBlk, false);
   HIP_RETURN(ret);
 }
 

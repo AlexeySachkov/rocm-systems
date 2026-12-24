@@ -1934,12 +1934,12 @@ hipError_t hipGraphInstantiateWithParams(hipGraphExec_t* pGraphExec, hipGraph_t 
   HIP_RETURN(hipSuccess, ReturnPtrValue(pGraphExec));
 }
 
-hipError_t hipGraphExecDestroy(hipGraphExec_t pGraphExec) {
-  HIP_INIT_API(hipGraphExecDestroy, pGraphExec);
-  if (pGraphExec == nullptr) {
+hipError_t hipGraphExecDestroy(hipGraphExec_t graphExec) {
+  HIP_INIT_API(hipGraphExecDestroy, graphExec);
+  if (graphExec == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  auto* ge = reinterpret_cast<hip::GraphExecBase*>(pGraphExec);
+  auto* ge = reinterpret_cast<hip::GraphExecBase*>(graphExec);
   {
     // Erase from the set before releasing, so that concurrent
     // hipDeviceGraphMemTrim cannot retain a dangling pointer.
