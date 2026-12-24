@@ -862,19 +862,19 @@ hipError_t hipExtMallocWithFlags(void** ptr, size_t sizeBytes, unsigned int flag
   HIP_RETURN(status, ReturnPtrValue(ptr));
 }
 
-hipError_t hipMalloc(void** ptr, size_t sizeBytes) {
-  HIP_INIT_API(hipMalloc, ptr, sizeBytes);
+hipError_t hipMalloc(void** ptr, size_t size) {
+  HIP_INIT_API(hipMalloc, ptr, size);
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  HIP_RETURN_DURATION(ihipMalloc(ptr, sizeBytes, 0), ReturnPtrValue(ptr));
+  HIP_RETURN_DURATION(ihipMalloc(ptr, size, 0), ReturnPtrValue(ptr));
 }
 
-hipError_t hipHostMalloc(void** ptr, size_t sizeBytes, unsigned int flags) {
-  HIP_INIT_API(hipHostMalloc, ptr, sizeBytes, flags);
+hipError_t hipHostMalloc(void** ptr, size_t size, unsigned int flags) {
+  HIP_INIT_API(hipHostMalloc, ptr, size, flags);
   CHECK_STREAM_CAPTURE_SUPPORTED();
   if (ptr == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  hipError_t status = ihipHostMalloc(ptr, sizeBytes, flags);
+  hipError_t status = ihipHostMalloc(ptr, size, flags);
   HIP_RETURN_DURATION(status, ReturnPtrValue(ptr));
 }
 
@@ -1311,8 +1311,8 @@ hipError_t ihipArrayCreate(hipArray_t* array, const HIP_ARRAY3D_DESCRIPTOR* pAll
   return hipSuccess;
 }
 
-hipError_t hipArrayCreate(hipArray_t* array, const HIP_ARRAY_DESCRIPTOR* pAllocateArray) {
-  HIP_INIT_API(hipArrayCreate, array, pAllocateArray);
+hipError_t hipArrayCreate(hipArray_t* pHandle, const HIP_ARRAY_DESCRIPTOR* pAllocateArray) {
+  HIP_INIT_API(hipArrayCreate, pHandle, pAllocateArray);
   if (pAllocateArray == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
@@ -1321,7 +1321,7 @@ hipError_t hipArrayCreate(hipArray_t* array, const HIP_ARRAY_DESCRIPTOR* pAlloca
       pAllocateArray->Width,  pAllocateArray->Height,      0, /* Depth */
       pAllocateArray->Format, pAllocateArray->NumChannels, hipArrayDefault /* Flags */};
 
-  HIP_RETURN(ihipArrayCreate(array, &desc, 0));
+  HIP_RETURN(ihipArrayCreate(pHandle, &desc, 0));
 }
 
 
@@ -1518,8 +1518,8 @@ hipError_t hipHostUnregister(void* hostPtr) {
   HIP_RETURN(ihipHostUnregister(hostPtr));
 }
 
-hipError_t hipHostAlloc(void** ptr, size_t sizeBytes, unsigned int flags) {
-  HIP_INIT_API(hipHostAlloc, ptr, sizeBytes, flags);
+hipError_t hipHostAlloc(void** ptr, size_t size, unsigned int flags) {
+  HIP_INIT_API(hipHostAlloc, ptr, size, flags);
   CHECK_STREAM_CAPTURE_SUPPORTED();
 
   if (ptr == nullptr) {
@@ -1530,7 +1530,7 @@ hipError_t hipHostAlloc(void** ptr, size_t sizeBytes, unsigned int flags) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  hipError_t status = ihipHostMalloc(ptr, sizeBytes, flags);
+  hipError_t status = ihipHostMalloc(ptr, size, flags);
   HIP_RETURN_DURATION(status, ReturnPtrValue(ptr));
 }
 
@@ -1707,35 +1707,34 @@ hipError_t hipMemcpyFromSymbolAsync_spt(void* dst, const void* symbol, size_t si
       hipMemcpyFromSymbolAsync_common(dst, symbol, sizeBytes, offset, kind, stream));
 }
 
-hipError_t hipMemcpyHtoD(hipDeviceptr_t dstDevice, const void* srcHost, size_t ByteCount) {
-  HIP_INIT_API(hipMemcpyHtoD, dstDevice, srcHost, ByteCount);
+hipError_t hipMemcpyHtoD(hipDeviceptr_t dst, const void* src, size_t sizeBytes) {
+  HIP_INIT_API(hipMemcpyHtoD, dst, src, sizeBytes);
   CHECK_STREAM_CAPTURING();
   hip::Stream* stream = hip::getStream(nullptr);
   if (stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(ihipMemcpy(dstDevice, srcHost, ByteCount, hipMemcpyHostToDevice, *stream));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, hipMemcpyHostToDevice, *stream));
 }
 
-hipError_t hipMemcpyDtoH(void* dstHost, hipDeviceptr_t srcDevice, size_t ByteCount) {
-  HIP_INIT_API(hipMemcpyDtoH, dstHost, srcDevice, ByteCount);
+hipError_t hipMemcpyDtoH(void* dst, hipDeviceptr_t src, size_t sizeBytes) {
+  HIP_INIT_API(hipMemcpyDtoH, dst, src, sizeBytes);
   CHECK_STREAM_CAPTURING();
   hip::Stream* stream = hip::getStream(nullptr);
   if (stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(ihipMemcpy(dstHost, srcDevice, ByteCount, hipMemcpyDeviceToHost, *stream));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, hipMemcpyDeviceToHost, *stream));
 }
 
-hipError_t hipMemcpyDtoD(hipDeviceptr_t dstDevice, hipDeviceptr_t srcDevice, size_t ByteCount) {
-  HIP_INIT_API(hipMemcpyDtoD, dstDevice, srcDevice, ByteCount);
+hipError_t hipMemcpyDtoD(hipDeviceptr_t dst, hipDeviceptr_t src, size_t sizeBytes) {
+  HIP_INIT_API(hipMemcpyDtoD, dst, src, sizeBytes);
   CHECK_STREAM_CAPTURING();
   hip::Stream* stream = hip::getStream(nullptr);
   if (stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(
-      ihipMemcpy(dstDevice, srcDevice, ByteCount, hipMemcpyDeviceToDevice, *stream));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, hipMemcpyDeviceToDevice, *stream));
 }
 
 hipError_t hipMemcpyAsync(void* dst, const void* src, size_t sizeBytes, hipMemcpyKind kind,
@@ -1751,12 +1750,12 @@ hipError_t hipMemcpyAsync_spt(void* dst, const void* src, size_t sizeBytes, hipM
   HIP_RETURN_DURATION(hipMemcpyAsync_common(dst, src, sizeBytes, kind, stream));
 }
 
-hipError_t hipMemcpyHtoDAsync(hipDeviceptr_t dstDevice, const void* srcHost, size_t ByteCount,
+hipError_t hipMemcpyHtoDAsync(hipDeviceptr_t dst, const void* src, size_t sizeBytes,
                               hipStream_t stream) {
-  HIP_INIT_API(hipMemcpyHtoDAsync, dstDevice, srcHost, ByteCount, stream);
+  HIP_INIT_API(hipMemcpyHtoDAsync, dst, src, sizeBytes, stream);
   CHECK_STREAM_DETACHED_API(stream);
   hipMemcpyKind kind = hipMemcpyHostToDevice;
-  STREAM_CAPTURE(hipMemcpyHtoDAsync, stream, dstDevice, srcHost, ByteCount, kind);
+  STREAM_CAPTURE(hipMemcpyHtoDAsync, stream, dst, src, sizeBytes, kind);
   if (static_cast<uint32_t>(kind) > hipMemcpyDefault && kind != hipMemcpyDeviceToDeviceNoCU) {
     HIP_RETURN(hipErrorInvalidMemcpyDirection);
   }
@@ -1767,15 +1766,15 @@ hipError_t hipMemcpyHtoDAsync(hipDeviceptr_t dstDevice, const void* srcHost, siz
   if (hip_stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(ihipMemcpy(dstDevice, srcHost, ByteCount, kind, *hip_stream, true));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, kind, *hip_stream, true));
 }
 
-hipError_t hipMemcpyDtoDAsync(hipDeviceptr_t dstDevice, hipDeviceptr_t srcDevice, size_t ByteCount,
+hipError_t hipMemcpyDtoDAsync(hipDeviceptr_t dst, hipDeviceptr_t src, size_t sizeBytes,
                               hipStream_t stream) {
-  HIP_INIT_API(hipMemcpyDtoDAsync, dstDevice, srcDevice, ByteCount, stream);
+  HIP_INIT_API(hipMemcpyDtoDAsync, dst, src, sizeBytes, stream);
   CHECK_STREAM_DETACHED_API(stream);
   hipMemcpyKind kind = hipMemcpyDeviceToDevice;
-  STREAM_CAPTURE(hipMemcpyDtoDAsync, stream, dstDevice, srcDevice, ByteCount, kind);
+  STREAM_CAPTURE(hipMemcpyDtoDAsync, stream, dst, src, sizeBytes, kind);
   if (static_cast<uint32_t>(kind) > hipMemcpyDefault && kind != hipMemcpyDeviceToDeviceNoCU) {
     HIP_RETURN(hipErrorInvalidMemcpyDirection);
   }
@@ -1786,15 +1785,14 @@ hipError_t hipMemcpyDtoDAsync(hipDeviceptr_t dstDevice, hipDeviceptr_t srcDevice
   if (hip_stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(ihipMemcpy(dstDevice, srcDevice, ByteCount, kind, *hip_stream, true));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, kind, *hip_stream, true));
 }
 
-hipError_t hipMemcpyDtoHAsync(void* dstHost, hipDeviceptr_t srcDevice, size_t ByteCount,
-                              hipStream_t stream) {
-  HIP_INIT_API(hipMemcpyDtoHAsync, dstHost, srcDevice, ByteCount, stream);
+hipError_t hipMemcpyDtoHAsync(void* dst, hipDeviceptr_t src, size_t sizeBytes, hipStream_t stream) {
+  HIP_INIT_API(hipMemcpyDtoHAsync, dst, src, sizeBytes, stream);
   CHECK_STREAM_DETACHED_API(stream);
   hipMemcpyKind kind = hipMemcpyDeviceToHost;
-  STREAM_CAPTURE(hipMemcpyDtoHAsync, stream, dstHost, srcDevice, ByteCount, kind);
+  STREAM_CAPTURE(hipMemcpyDtoHAsync, stream, dst, src, sizeBytes, kind);
   if (static_cast<uint32_t>(kind) > hipMemcpyDefault && kind != hipMemcpyDeviceToDeviceNoCU) {
     HIP_RETURN(hipErrorInvalidMemcpyDirection);
   }
@@ -1805,7 +1803,7 @@ hipError_t hipMemcpyDtoHAsync(void* dstHost, hipDeviceptr_t srcDevice, size_t By
   if (hip_stream == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  HIP_RETURN_DURATION(ihipMemcpy(dstHost, srcDevice, ByteCount, kind, *hip_stream, true));
+  HIP_RETURN_DURATION(ihipMemcpy(dst, src, sizeBytes, kind, *hip_stream, true));
 }
 
 hipError_t ihipMemcpyAtoDCommand(amd::Command*& command, void* dstDevice, amd::Coord3D dstOrigin,
@@ -2738,17 +2736,17 @@ hipError_t hipMemcpyFromArray_common(void* dst, hipArray_const_t src, size_t wOf
                                kind, stream);
 }
 
-hipError_t hipMemcpyFromArray(void* dst, hipArray_const_t src, size_t wOffsetSrc, size_t hOffset,
+hipError_t hipMemcpyFromArray(void* dst, hipArray_const_t srcArray, size_t wOffset, size_t hOffset,
                               size_t count, hipMemcpyKind kind) {
-  HIP_INIT_API(hipMemcpyFromArray, dst, src, wOffsetSrc, hOffset, count, kind);
+  HIP_INIT_API(hipMemcpyFromArray, dst, srcArray, wOffset, hOffset, count, kind);
   HIP_RETURN_DURATION(
-      hipMemcpyFromArray_common(dst, src, wOffsetSrc, hOffset, count, kind, nullptr));
+      hipMemcpyFromArray_common(dst, srcArray, wOffset, hOffset, count, kind, nullptr));
 }
 
-hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t src, size_t wOffsetSrc,
+hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t srcArray, size_t wOffset,
                                   size_t hOffset, size_t count, hipMemcpyKind kind) {
-  HIP_INIT_API(hipMemcpyFromArray, dst, src, wOffsetSrc, hOffset, count, kind);
-  HIP_RETURN_DURATION(hipMemcpyFromArray_common(dst, src, wOffsetSrc, hOffset, count, kind,
+  HIP_INIT_API(hipMemcpyFromArray, dst, srcArray, wOffset, hOffset, count, kind);
+  HIP_RETURN_DURATION(hipMemcpyFromArray_common(dst, srcArray, wOffset, hOffset, count, kind,
                                                 getPerThreadDefaultStream()));
 }
 
@@ -4376,44 +4374,44 @@ hipError_t hipMemsetAsync_spt(void* dst, int value, size_t sizeBytes, hipStream_
   HIP_RETURN(hipMemsetAsync_common(dst, value, sizeBytes, stream));
 }
 
-hipError_t hipMemsetD8(hipDeviceptr_t dst, unsigned char value, size_t count) {
-  HIP_INIT_API(hipMemsetD8, dst, value, count);
+hipError_t hipMemsetD8(hipDeviceptr_t dest, unsigned char value, size_t count) {
+  HIP_INIT_API(hipMemsetD8, dest, value, count);
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN(ihipMemset(dst, value, sizeof(int8_t), count * sizeof(int8_t), nullptr));
+  HIP_RETURN(ihipMemset(dest, value, sizeof(int8_t), count * sizeof(int8_t), nullptr));
 }
 
-hipError_t hipMemsetD8Async(hipDeviceptr_t dst, unsigned char value, size_t count,
+hipError_t hipMemsetD8Async(hipDeviceptr_t dest, unsigned char value, size_t count,
                             hipStream_t stream) {
-  HIP_INIT_API(hipMemsetD8Async, dst, value, count, stream);
+  HIP_INIT_API(hipMemsetD8Async, dest, value, count, stream);
   CHECK_STREAM_DETACHED_API(stream);
   int iValue = value;
   size_t valueSize = sizeof(int8_t);
   size_t sizeBytes = count * sizeof(int8_t);
-  STREAM_CAPTURE(hipMemsetAsync, stream, dst, iValue, valueSize, sizeBytes);
-  HIP_RETURN(ihipMemset(dst, value, valueSize, sizeBytes, stream, true));
+  STREAM_CAPTURE(hipMemsetAsync, stream, dest, iValue, valueSize, sizeBytes);
+  HIP_RETURN(ihipMemset(dest, value, valueSize, sizeBytes, stream, true));
 }
 
-hipError_t hipMemsetD16(hipDeviceptr_t dst, unsigned short value, size_t count) {
-  HIP_INIT_API(hipMemsetD16, dst, value, count);
+hipError_t hipMemsetD16(hipDeviceptr_t dest, unsigned short value, size_t count) {
+  HIP_INIT_API(hipMemsetD16, dest, value, count);
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN(ihipMemset(dst, value, sizeof(int16_t), count * sizeof(int16_t), nullptr));
+  HIP_RETURN(ihipMemset(dest, value, sizeof(int16_t), count * sizeof(int16_t), nullptr));
 }
 
-hipError_t hipMemsetD16Async(hipDeviceptr_t dst, unsigned short value, size_t count,
+hipError_t hipMemsetD16Async(hipDeviceptr_t dest, unsigned short value, size_t count,
                              hipStream_t stream) {
-  HIP_INIT_API(hipMemsetD16Async, dst, value, count, stream);
+  HIP_INIT_API(hipMemsetD16Async, dest, value, count, stream);
   CHECK_STREAM_DETACHED_API(stream);
   int iValue = value;
   size_t valueSize = sizeof(int16_t);
   size_t sizeBytes = count * sizeof(int16_t);
-  STREAM_CAPTURE(hipMemsetAsync, stream, dst, iValue, valueSize, sizeBytes);
-  HIP_RETURN(ihipMemset(dst, value, valueSize, sizeBytes, stream, true));
+  STREAM_CAPTURE(hipMemsetAsync, stream, dest, iValue, valueSize, sizeBytes);
+  HIP_RETURN(ihipMemset(dest, value, valueSize, sizeBytes, stream, true));
 }
 
-hipError_t hipMemsetD32(hipDeviceptr_t dst, int value, size_t count) {
-  HIP_INIT_API(hipMemsetD32, dst, value, count);
+hipError_t hipMemsetD32(hipDeviceptr_t dest, int value, size_t count) {
+  HIP_INIT_API(hipMemsetD32, dest, value, count);
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN(ihipMemset(dst, value, sizeof(int32_t), count * sizeof(int32_t), nullptr));
+  HIP_RETURN(ihipMemset(dest, value, sizeof(int32_t), count * sizeof(int32_t), nullptr));
 }
 
 hipError_t hipMemsetD32Async(hipDeviceptr_t dst, int value, size_t count, hipStream_t stream) {
@@ -4756,13 +4754,13 @@ hipError_t hipMemAllocHost(void** ptr, size_t size) {
   HIP_RETURN_DURATION(hipHostMalloc(ptr, size, 0), ReturnPtrValue(ptr));
 }
 
-hipError_t hipIpcGetMemHandle(hipIpcMemHandle_t* handle, void* dev_ptr) {
-  HIP_INIT_API(hipIpcGetMemHandle, handle, dev_ptr);
+hipError_t hipIpcGetMemHandle(hipIpcMemHandle_t* handle, void* devPtr) {
+  HIP_INIT_API(hipIpcGetMemHandle, handle, devPtr);
 
   amd::Device* device = nullptr;
   amd::MemObjMap::IpcMemHandle* ihandle = nullptr;
 
-  if ((handle == nullptr) || (dev_ptr == nullptr)) {
+  if ((handle == nullptr) || (devPtr == nullptr)) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -4770,8 +4768,8 @@ hipError_t hipIpcGetMemHandle(hipIpcMemHandle_t* handle, void* dev_ptr) {
   ihandle = reinterpret_cast<amd::MemObjMap::IpcMemHandle*>(handle);
   ihandle->owners_device_id = hip::getCurrentDevice()->deviceId();
 
-  if (!device->IpcCreate(dev_ptr, &(ihandle->psize), ihandle->ipc_handle, &(ihandle->poffset))) {
-    LogPrintfError("IPC memory creation failed for memory: 0x%x", dev_ptr);
+  if (!device->IpcCreate(devPtr, &(ihandle->psize), ihandle->ipc_handle, &(ihandle->poffset))) {
+    LogPrintfError("IPC memory creation failed for memory: 0x%x", devPtr);
     HIP_RETURN(hipErrorInvalidValue);
   }
   ihandle->owners_process_id = amd::Os::getProcessId();
@@ -4779,14 +4777,14 @@ hipError_t hipIpcGetMemHandle(hipIpcMemHandle_t* handle, void* dev_ptr) {
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipIpcOpenMemHandle(void** dev_ptr, hipIpcMemHandle_t handle, unsigned int flags) {
-  HIP_INIT_API(hipIpcOpenMemHandle, dev_ptr, &handle, flags);
+hipError_t hipIpcOpenMemHandle(void** devPtr, hipIpcMemHandle_t handle, unsigned int flags) {
+  HIP_INIT_API(hipIpcOpenMemHandle, devPtr, &handle, flags);
   amd::Memory* amd_mem_obj = nullptr;
   amd::Device* device = nullptr;
   amd::MemObjMap::IpcMemHandle* ihandle = nullptr;
   size_t offset = 0;
 
-  if (dev_ptr == nullptr || flags != hipIpcMemLazyEnablePeerAccess) {
+  if (devPtr == nullptr || flags != hipIpcMemLazyEnablePeerAccess) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -4811,35 +4809,35 @@ hipError_t hipIpcOpenMemHandle(void** dev_ptr, hipIpcMemHandle_t handle, unsigne
 
   amd_mem_obj = amd::MemObjMap::FindIpcHandleMemObj(*ihandle);
   if (amd_mem_obj == nullptr) {
-    if (!device->IpcAttach(ihandle->ipc_handle, ihandle->psize, ihandle->poffset, flags, dev_ptr)) {
+    if (!device->IpcAttach(ihandle->ipc_handle, ihandle->psize, ihandle->poffset, flags, devPtr)) {
       LogPrintfError(
           "Cannot attach ipc_handle: with ipc_size: %u"
           "ipc_offset: %u flags: %u",
           ihandle->psize, ihandle->poffset, flags);
       HIP_RETURN(hipErrorInvalidDevicePointer);
     }
-    amd_mem_obj = getMemoryObject(hip::getCurrentDevice(), *dev_ptr, offset);
+    amd_mem_obj = getMemoryObject(hip::getCurrentDevice(), *devPtr, offset);
     amd::MemObjMap::AddIpcHandleMemObj(*ihandle, amd_mem_obj);
   } else {
     // Handle was already opened by the same process
-    *dev_ptr = amd_mem_obj->getSvmPtr();
+    *devPtr = amd_mem_obj->getSvmPtr();
     amd_mem_obj->retain();
   }
 
   amd_mem_obj->getUserData().deviceId = hip::getCurrentDevice()->deviceId();
 
-  HIP_RETURN(hipSuccess, ReturnPtrValue(dev_ptr));
+  HIP_RETURN(hipSuccess, ReturnPtrValue(devPtr));
 }
 
-hipError_t hipIpcCloseMemHandle(void* dev_ptr) {
-  HIP_INIT_API(hipIpcCloseMemHandle, dev_ptr);
+hipError_t hipIpcCloseMemHandle(void* devPtr) {
+  HIP_INIT_API(hipIpcCloseMemHandle, devPtr);
 
   amd::Device* device = nullptr;
   amd::Memory* amd_mem_obj = nullptr;
 
   hip::getNullStream()->finish();
 
-  if (dev_ptr == nullptr) {
+  if (devPtr == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -4849,16 +4847,16 @@ hipError_t hipIpcCloseMemHandle(void* dev_ptr) {
     HIP_RETURN(hipErrorNoDevice);
   }
 
-  amd_mem_obj = amd::MemObjMap::FindMemObj(dev_ptr);
+  amd_mem_obj = amd::MemObjMap::FindMemObj(devPtr);
   if (amd_mem_obj == nullptr) {
     ClPrint(amd::LOG_DETAIL_DEBUG, amd::LOG_MEM,
-             "Memory object for the ptr: 0x%x cannot be null \n", dev_ptr);
+            "Memory object for the ptr: 0x%x cannot be null \n", devPtr);
     HIP_RETURN(hipErrorInvalidValue);
   }
 
   if (!amd_mem_obj->ipcShared()) {
     ClPrint(amd::LOG_DETAIL_DEBUG, amd::LOG_MEM,
-             "Memory object for the ptr: 0x%x is not ipcShared \n", dev_ptr);
+            "Memory object for the ptr: 0x%x is not ipcShared \n", devPtr);
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -4871,23 +4869,23 @@ hipError_t hipIpcCloseMemHandle(void* dev_ptr) {
 }
 
 
-hipError_t hipHostGetDevicePointer(void** devicePointer, void* hostPointer, unsigned flags) {
-  HIP_INIT_API(hipHostGetDevicePointer, devicePointer, hostPointer, flags);
+hipError_t hipHostGetDevicePointer(void** devPtr, void* hstPtr, unsigned flags) {
+  HIP_INIT_API(hipHostGetDevicePointer, devPtr, hstPtr, flags);
 
-  if (devicePointer == nullptr || flags != 0) {
+  if (devPtr == nullptr || flags != 0) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
   size_t offset = 0;
 
-  amd::Memory* memObj = getMemoryObject(hip::getCurrentDevice(), hostPointer, offset);
+  amd::Memory* memObj = getMemoryObject(hip::getCurrentDevice(), hstPtr, offset);
   if (!memObj) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  *devicePointer = reinterpret_cast<void*>(
+  *devPtr = reinterpret_cast<void*>(
       memObj->getDeviceMemory(*hip::getCurrentDevice()->devices()[0])->virtualAddress() + offset);
 
-  HIP_RETURN(hipSuccess, ReturnPtrValue(devicePointer));
+  HIP_RETURN(hipSuccess, ReturnPtrValue(devPtr));
 }
 
 // ================================================================================================
@@ -5467,48 +5465,48 @@ hipError_t hipMemcpy2DFromArray_common(void* dst, size_t dpitch, hipArray_const_
 }
 
 // ================================================================================================
-hipError_t hipMemcpy2DFromArray(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffsetSrc,
+hipError_t hipMemcpy2DFromArray(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset,
                                 size_t hOffset, size_t width, size_t height, hipMemcpyKind kind) {
-  HIP_INIT_API(hipMemcpy2DFromArray, dst, dpitch, src, wOffsetSrc, hOffset, width, height, kind);
+  HIP_INIT_API(hipMemcpy2DFromArray, dst, dpitch, src, wOffset, hOffset, width, height, kind);
   CHECK_STREAM_CAPTURING();
   HIP_RETURN_DURATION(
-      hipMemcpy2DFromArray_common(dst, dpitch, src, wOffsetSrc, hOffset, width, height, kind));
+      hipMemcpy2DFromArray_common(dst, dpitch, src, wOffset, hOffset, width, height, kind));
 }
 
 // ================================================================================================
-hipError_t hipMemcpy2DFromArray_spt(void* dst, size_t dpitch, hipArray_const_t src,
-                                    size_t wOffsetSrc, size_t hOffset, size_t width, size_t height,
+hipError_t hipMemcpy2DFromArray_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset,
+                                    size_t hOffset, size_t width, size_t height,
                                     hipMemcpyKind kind) {
-  HIP_INIT_API(hipMemcpy2DFromArray, dst, dpitch, src, wOffsetSrc, hOffset, width, height, kind);
+  HIP_INIT_API(hipMemcpy2DFromArray, dst, dpitch, src, wOffset, hOffset, width, height, kind);
   hipStream_t stream = getPerThreadDefaultStream();
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN_DURATION(hipMemcpy2DFromArray_common(dst, dpitch, src, wOffsetSrc, hOffset, width,
-                                                  height, kind, stream));
+  HIP_RETURN_DURATION(
+      hipMemcpy2DFromArray_common(dst, dpitch, src, wOffset, hOffset, width, height, kind, stream));
 }
 
 // ================================================================================================
-hipError_t hipMemcpy2DFromArrayAsync(void* dst, size_t dpitch, hipArray_const_t src,
-                                     size_t wOffsetSrc, size_t hOffsetSrc, size_t width,
-                                     size_t height, hipMemcpyKind kind, hipStream_t stream) {
-  HIP_INIT_API(hipMemcpy2DFromArrayAsync, dst, dpitch, src, wOffsetSrc, hOffsetSrc, width, height,
-               kind, stream);
-  STREAM_CAPTURE(hipMemcpy2DFromArrayAsync, stream, dst, dpitch, src, wOffsetSrc, hOffsetSrc, width,
+hipError_t hipMemcpy2DFromArrayAsync(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset,
+                                     size_t hOffset, size_t width, size_t height,
+                                     hipMemcpyKind kind, hipStream_t stream) {
+  HIP_INIT_API(hipMemcpy2DFromArrayAsync, dst, dpitch, src, wOffset, hOffset, width, height, kind,
+               stream);
+  STREAM_CAPTURE(hipMemcpy2DFromArrayAsync, stream, dst, dpitch, src, wOffset, hOffset, width,
                  height, kind);
-  HIP_RETURN_DURATION(hipMemcpy2DFromArray_common(dst, dpitch, src, wOffsetSrc, hOffsetSrc, width,
-                                                  height, kind, stream, true));
+  HIP_RETURN_DURATION(hipMemcpy2DFromArray_common(dst, dpitch, src, wOffset, hOffset, width, height,
+                                                  kind, stream, true));
 }
 
 // ================================================================================================
 hipError_t hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src,
-                                         size_t wOffsetSrc, size_t hOffsetSrc, size_t width,
+                                         size_t wOffset, size_t hOffset, size_t width,
                                          size_t height, hipMemcpyKind kind, hipStream_t stream) {
-  HIP_INIT_API(hipMemcpy2DFromArrayAsync, dst, dpitch, src, wOffsetSrc, hOffsetSrc, width, height,
-               kind, stream);
+  HIP_INIT_API(hipMemcpy2DFromArrayAsync, dst, dpitch, src, wOffset, hOffset, width, height, kind,
+               stream);
   PER_THREAD_DEFAULT_STREAM(stream);
-  STREAM_CAPTURE(hipMemcpy2DFromArrayAsync, stream, dst, dpitch, src, wOffsetSrc, hOffsetSrc, width,
+  STREAM_CAPTURE(hipMemcpy2DFromArrayAsync, stream, dst, dpitch, src, wOffset, hOffset, width,
                  height, kind);
-  HIP_RETURN_DURATION(hipMemcpy2DFromArray_common(dst, dpitch, src, wOffsetSrc, hOffsetSrc, width,
-                                                  height, kind, stream, true));
+  HIP_RETURN_DURATION(hipMemcpy2DFromArray_common(dst, dpitch, src, wOffset, hOffset, width, height,
+                                                  kind, stream, true));
 }
 
 // ================================================================================================
@@ -5580,18 +5578,17 @@ hipError_t hipMemcpyHtoAAsync(hipArray_t dstArray, size_t dstOffset, const void*
                                           hipMemcpyHostToDevice, stream, true));
 }
 
-hipError_t hipMemcpyHtoA(hipArray_t dstArray, size_t dstOffset, const void* srcHost,
-                         size_t ByteCount) {
-  HIP_INIT_API(hipMemcpyHtoA, dstArray, dstOffset, srcHost, ByteCount);
+hipError_t hipMemcpyHtoA(hipArray_t dstArray, size_t dstOffset, const void* srcHost, size_t count) {
+  HIP_INIT_API(hipMemcpyHtoA, dstArray, dstOffset, srcHost, count);
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN_DURATION(ihipMemcpy2DToArray(dstArray, dstOffset, 0, srcHost, 0, ByteCount, 1,
+  HIP_RETURN_DURATION(ihipMemcpy2DToArray(dstArray, dstOffset, 0, srcHost, 0, count, 1,
                                           hipMemcpyHostToDevice, nullptr));
 }
 
-hipError_t hipMemcpyAtoH(void* dstHost, hipArray_t srcArray, size_t srcOffset, size_t ByteCount) {
-  HIP_INIT_API(hipMemcpyAtoH, dstHost, srcArray, srcOffset, ByteCount);
+hipError_t hipMemcpyAtoH(void* dst, hipArray_t srcArray, size_t srcOffset, size_t count) {
+  HIP_INIT_API(hipMemcpyAtoH, dst, srcArray, srcOffset, count);
   CHECK_STREAM_CAPTURING();
-  HIP_RETURN_DURATION(ihipMemcpy2DFromArray(dstHost, 0, srcArray, srcOffset, 0, ByteCount, 1,
+  HIP_RETURN_DURATION(ihipMemcpy2DFromArray(dst, 0, srcArray, srcOffset, 0, count, 1,
                                             hipMemcpyDeviceToHost, nullptr));
 }
 
@@ -5866,28 +5863,25 @@ hipError_t ihipArrayGetMemoryRequirements(hipArrayMemoryRequirements* memoryRequ
   return hipSuccess;
 }
 
-hipError_t hipMipmappedArrayCreate(hipMipmappedArray_t* mipmapped_array_pptr,
-                                   HIP_ARRAY3D_DESCRIPTOR* mipmapped_array_desc_ptr,
-                                   unsigned int num_mipmap_levels) {
-  HIP_INIT_API(hipMipmappedArrayCreate, mipmapped_array_pptr, mipmapped_array_desc_ptr,
-               num_mipmap_levels);
+hipError_t hipMipmappedArrayCreate(hipMipmappedArray_t* pHandle,
+                                   HIP_ARRAY3D_DESCRIPTOR* pMipmappedArrayDesc,
+                                   unsigned int numMipmapLevels) {
+  HIP_INIT_API(hipMipmappedArrayCreate, pHandle, pMipmappedArrayDesc, numMipmapLevels);
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  HIP_RETURN(
-      ihipMipmapArrayCreate(mipmapped_array_pptr, mipmapped_array_desc_ptr, num_mipmap_levels));
+  HIP_RETURN(ihipMipmapArrayCreate(pHandle, pMipmappedArrayDesc, numMipmapLevels));
 }
 
-hipError_t hipMipmappedArrayDestroy(hipMipmappedArray_t mipmapped_array_ptr) {
-  HIP_INIT_API(hipMipmappedArrayDestroy, mipmapped_array_ptr);
+hipError_t hipMipmappedArrayDestroy(hipMipmappedArray_t hMipmappedArray) {
+  HIP_INIT_API(hipMipmappedArrayDestroy, hMipmappedArray);
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  HIP_RETURN(ihipMipmappedArrayDestroy(mipmapped_array_ptr));
+  HIP_RETURN(ihipMipmappedArrayDestroy(hMipmappedArray));
 }
 
-hipError_t hipMipmappedArrayGetLevel(hipArray_t* level_array_pptr,
-                                     hipMipmappedArray_t mipmapped_array_ptr,
-                                     unsigned int mip_level) {
-  HIP_INIT_API(hipMipmappedArrayGetLevel, level_array_pptr, mipmapped_array_ptr, mip_level);
+hipError_t hipMipmappedArrayGetLevel(hipArray_t* pLevelArray, hipMipmappedArray_t hMipMappedArray,
+                                     unsigned int level) {
+  HIP_INIT_API(hipMipmappedArrayGetLevel, pLevelArray, hMipMappedArray, level);
 
-  HIP_RETURN(ihipMipmappedArrayGetLevel(level_array_pptr, mipmapped_array_ptr, mip_level));
+  HIP_RETURN(ihipMipmappedArrayGetLevel(pLevelArray, hMipMappedArray, level));
 }
 
 hipError_t hipMipmappedArrayGetMemoryRequirements(hipArrayMemoryRequirements* memoryRequirements,

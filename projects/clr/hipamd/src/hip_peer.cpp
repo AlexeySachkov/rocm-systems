@@ -135,9 +135,9 @@ hipError_t hipDeviceGetP2PAttribute(int* value, hipDeviceP2PAttr attr, int srcDe
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipDeviceCanAccessPeer(int* canAccess, int deviceId, int peerDeviceId) {
-  HIP_INIT_API(hipDeviceCanAccessPeer, canAccess, deviceId, peerDeviceId);
-  HIP_RETURN(canAccessPeer(canAccess, deviceId, peerDeviceId));
+hipError_t hipDeviceCanAccessPeer(int* canAccessPeer, int deviceId, int peerDeviceId) {
+  HIP_INIT_API(hipDeviceCanAccessPeer, canAccessPeer, deviceId, peerDeviceId);
+  HIP_RETURN(hip::canAccessPeer(canAccessPeer, deviceId, peerDeviceId));
 }
 
 hipError_t hipDeviceDisablePeerAccess(int peerDeviceId) {
@@ -182,31 +182,31 @@ static void waitForPeerDevices(hip::Device* peerDevice, hip::Stream* copyStream)
   peerDevice->WaitActiveStreams(copyStream);
 }
 
-hipError_t hipMemcpyPeer(void* dst, int dstDevice, const void* src, int srcDevice,
+hipError_t hipMemcpyPeer(void* dst, int dstDeviceId, const void* src, int srcDeviceId,
                          size_t sizeBytes) {
-  HIP_INIT_API(hipMemcpyPeer, dst, dstDevice, src, srcDevice, sizeBytes);
+  HIP_INIT_API(hipMemcpyPeer, dst, dstDeviceId, src, srcDeviceId, sizeBytes);
   CHECK_STREAM_CAPTURING();
-  if (srcDevice >= static_cast<int>(g_devices.size()) ||
-      dstDevice >= static_cast<int>(g_devices.size()) || srcDevice < 0 || dstDevice < 0) {
+  if (srcDeviceId >= static_cast<int>(g_devices.size()) ||
+      dstDeviceId >= static_cast<int>(g_devices.size()) || srcDeviceId < 0 || dstDeviceId < 0) {
     HIP_RETURN(hipErrorInvalidDevice);
   }
 
   // Unlike hipMemcpyPeerAsync, hipMemcpyPeer is serialized with respect to all the pending
   // work on the current device, srcDevice and dstDevice.
   hip::Stream* copyStream = hip::getNullStream();
-  waitForPeerDevices(g_devices[srcDevice], copyStream);
-  waitForPeerDevices(g_devices[dstDevice], copyStream);
+  waitForPeerDevices(g_devices[srcDeviceId], copyStream);
+  waitForPeerDevices(g_devices[dstDeviceId], copyStream);
 
   HIP_RETURN(
       ihipMemcpy(dst, src, sizeBytes, hipMemcpyDeviceToDevice, *copyStream, true, false));
 }
 
-hipError_t hipMemcpyPeerAsync(void* dst, int dstDevice, const void* src, int srcDevice,
+hipError_t hipMemcpyPeerAsync(void* dst, int dstDeviceId, const void* src, int srcDevice,
                               size_t sizeBytes, hipStream_t stream) {
-  HIP_INIT_API(hipMemcpyPeerAsync, dst, dstDevice, src, srcDevice, sizeBytes, stream);
+  HIP_INIT_API(hipMemcpyPeerAsync, dst, dstDeviceId, src, srcDevice, sizeBytes, stream);
 
   if (srcDevice >= static_cast<int>(g_devices.size()) ||
-      dstDevice >= static_cast<int>(g_devices.size()) || srcDevice < 0 || dstDevice < 0) {
+      dstDeviceId >= static_cast<int>(g_devices.size()) || srcDevice < 0 || dstDeviceId < 0) {
     HIP_RETURN(hipErrorInvalidDevice);
   }
   getStreamPerThread(stream);

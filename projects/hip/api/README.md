@@ -16,7 +16,8 @@ projects/hip/
 ├── api/
 │   ├── hip_runtime_api.yaml        # top level: imports the files below, in order
 │   ├── hip_runtime_api/            # one file per doxygen group: GlobalDefs.yaml, Memory.yaml, ...
-│   └── dispatch/hip_api_trace.yaml # the dispatch tables (see "Dispatch tables")
+│   ├── dispatch/hip_api_trace.yaml # the dispatch tables (see "Dispatch tables")
+│   └── profiling/hip_api_ids.yaml  # the API callback IDs (see "Callback IDs")
 ├── cmake/HipApiHeaders.cmake       # build: regenerates the mirrors; HIP include tree
 └── tools/hipapigen/
     ├── hipapigen.py                # generator CLI
@@ -418,6 +419,32 @@ or change existing slots. The `HIP_ENFORCE_ABI` checks in clr's
 the layout: after adding slots, add their checks there. HRR derives its archive
 structs from the generated header; regenerate them too
 (`projects/hrr/tools/gen_hrr_api_args.py`).
+
+## Callback IDs
+
+`profiling/hip_api_ids.yaml` lists the HIP API callback IDs (`hip_api_id_t`),
+and generates clr's `hip/amd_detail/hip_prof_str.h`: for each traced API, its
+ID, name, argument struct (`hip_api_data_t`), the macro that fills the struct
+(`INIT_<api>_CB_ARGS_DATA`), and argument printers. Tools built on the HIP
+runtime's activity callbacks (roctracer, rocprofiler) use it. It is public,
+so it is checked in; clr builds regenerate it when the spec changes
+(`hip_prof_str_generate()`), and so does the `hipapigen-prof-str` pre-commit
+hook.
+
+```yaml
+dispatch: ../dispatch/hip_api_trace.yaml  # signatures: this spec's API and functions
+ids:
+  1: __hipPopCallConfiguration
+  2: __hipPushCallConfiguration
+  50:                          # reserved: the API was removed
+no_id:                         # reported with HIP_API_ID_NONE: not traced
+- hipBindTexture
+```
+
+IDs are ABI: never change or reuse one; give a new API the next ID. The
+implementation of a traced API names its parameters like the spec: the
+`INIT_<api>_CB_ARGS_DATA` macro, expanded by `HIP_INIT_API` in the
+implementation, reads them by name.
 
 ## Consuming the spec from other generators
 

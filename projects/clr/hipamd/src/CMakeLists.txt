@@ -231,58 +231,11 @@ option(USE_PROF_API "Enable roctracer integration" ON)
 if(USE_PROF_API)
   set(PROF_API_STR "${PROJECT_BINARY_DIR}/include/hip/amd_detail/hip_prof_str.h")
   set(PROF_API_STR_IN "${CMAKE_SOURCE_DIR}/hipamd/include/hip/amd_detail/hip_prof_str.h")
-  set(PROF_API_HDR "${HIP_COMMON_INCLUDE_DIR}/hip/hip_runtime_api.h")
-  # Included by hip_runtime_api.h: the declarations generated from the HIP API
-  # spec and the C++ wrappers.
-  set(PROF_API_HDR_GENERATED "${HIP_COMMON_INCLUDE_DIR}/hip/hip_runtime_api_types.h"
-                             "${HIP_COMMON_INCLUDE_DIR}/hip/hip_runtime_api_decls.h"
-                             "${HIP_COMMON_INCLUDE_DIR}/hip/hip_runtime_api_cxx.h")
-  set(PROF_GL_HDR "${CMAKE_SOURCE_DIR}/hipamd/include/hip/amd_detail/amd_hip_gl_interop.h")
-  set(PROF_API_DEPRECATED "${HIP_COMMON_INCLUDE_DIR}/hip/hip_deprecated.h")
-  set(PROF_API_SRC "${CMAKE_CURRENT_SOURCE_DIR}")
-  set(PROF_API_GEN "${CMAKE_CURRENT_SOURCE_DIR}/hip_prof_gen.py")
-  set(PROF_API_LOG "${PROJECT_BINARY_DIR}/hip_prof_gen.log.txt")
-  set(PROF_API_NEWHDR "${PROJECT_BINARY_DIR}/new_header.h")
-
-  execute_process(COMMAND ${Python3_EXECUTABLE} -c "import cxxheaderparser"
-                  RESULT_VARIABLE CXX_HEADER_PARSER
-                  OUTPUT_QUIET)
-
-  if(NOT ${CXX_HEADER_PARSER} EQUAL 0)
-    message(FATAL_ERROR "\
-    The \"cxxheaderparser\" Python3 package is not installed. \
-    Please install it using the following command: \"pip3 install cxxheaderparser\".\
-  ")
-  endif()
-
-
-  if(MSVC)
-    set(pp_out /P /Fi:${PROF_API_NEWHDR}.i)
-  else()
-    set(pp_out -E -o ${PROF_API_NEWHDR}.i)  # note: -E before input
-  endif()
-
-  add_custom_command(OUTPUT ${PROF_API_NEWHDR}.i
-    COMMAND ${CMAKE_COMMAND} -E cat ${PROF_API_HDR} ${PROF_GL_HDR} > ${PROF_API_NEWHDR}
-    COMMAND ${CMAKE_C_COMPILER}
-        "-D$<JOIN:$<TARGET_PROPERTY:amdhip64,COMPILE_DEFINITIONS>,;-D>"
-        "$<LIST:TRANSFORM,$<TARGET_PROPERTY:amdhip64,INCLUDE_DIRECTORIES>,PREPEND,-I>" # Directory name may contain spaces.
-        "-DHIP_INCLUDE_HIP_HIP_RUNTIME_PT_API_H=1"
-        $<TARGET_PROPERTY:amdhip64,COMPILE_OPTIONS>
-        ${pp_out} ${PROF_API_NEWHDR}
-    COMMAND_EXPAND_LISTS VERBATIM
-    IMPLICIT_DEPENDS C ${PROF_API_HDR} ${PROF_GL_HDR} ${PROF_API_DEPRECATED}
-    DEPENDS ${PROF_API_HDR} ${PROF_API_HDR_GENERATED} ${PROF_GL_HDR} ${PROF_API_DEPRECATED}
-    COMMENT "Generating new header from hip_runtime_api.h")
-
-  add_custom_command(OUTPUT ${PROF_API_STR}
-    COMMAND ${Python3_EXECUTABLE} ${PROF_API_GEN} -v -t --priv ${PROF_API_NEWHDR}.i ${PROF_API_SRC} ${PROF_API_STR_IN} ${PROF_API_STR}
-    DEPENDS ${PROF_API_STR_IN} ${PROF_API_NEWHDR}.i ${PROF_API_GEN}
-    COMMENT "Generating profiling primitives: ${PROF_API_STR}")
-
-  add_custom_target(gen-prof-api-str-header ALL
-    DEPENDS ${PROF_API_STR}
-    SOURCES ${PROF_API_NEWHDR}.i)
+  # hip_prof_str.h is generated from the HIP API callback ID spec; it is public,
+  # so it is checked in, and hip's CMake code regenerates it when a spec
+  # changes. The build uses and installs a copy in the build tree.
+  hip_prof_str_generate(HEADER "${PROF_API_STR_IN}")
+  configure_file("${PROF_API_STR_IN}" "${PROF_API_STR}" COPYONLY)
 
   set_target_properties(amdhip64 PROPERTIES PUBLIC_HEADER ${PROF_API_STR})
 
@@ -300,8 +253,6 @@ if(USE_PROF_API)
     target_include_directories(amdhip64 PUBLIC ${PROF_API_HEADER_DIR})
     message(STATUS "Profiling API: ${PROF_API_HEADER_DIR}")
   endif()
-
-  add_dependencies(amdhip64 gen-prof-api-str-header)
 endif()
 
 target_compile_definitions(amdhip64 PUBLIC USE_PROF_API=1)
