@@ -68,11 +68,38 @@ def api_functions(api: dict) -> dict[str, dict]:
     return out
 
 
+def per_thread_stream_variants(api: dict) -> list[dict]:
+    """The `<api>_spt` functions of the API functions marked `per_thread_stream`.
+
+    A variant is its API with the per-thread default stream: same parameters
+    and defaults, except that a stream that defaults to the legacy default
+    stream defaults to hipStreamPerThread.
+    """
+    out = []
+    for item, _ in spec.iter_items(api["items"]):
+        if item.get("per_thread_stream") is not True:
+            continue
+        params = {}
+        for name, p in (item.get("params") or {}).items():
+            p = dict(p)
+            if p["type"] == "hipStream_t" and "default" in p:
+                p["default"] = "hipStreamPerThread"
+            params[name] = p
+        variant = {
+            k: v
+            for k, v in item.items()
+            if k in ("return_type", "deprecated", "attributes")
+        }
+        out.append({"function": item["function"] + "_spt", **variant, "params": params})
+    return out
+
+
 def function_resolver(path: Path, data: dict):
     """resolve(name, where) -> the function of a dispatch table spec's API.
 
     Functions come from the API spec and the dispatch table spec's own
-    `functions`; `<api>_spt` has the signature of `<api>`.
+    `functions`, and the per-thread default stream variants (`<api>_spt`) of
+    the API functions marked `per_thread_stream`.
     """
     api = spec.load_spec(Path(path).parent / data["api"])
     known = api_functions(api)
@@ -82,13 +109,12 @@ def function_resolver(path: Path, data: dict):
             raise spec.SpecError(f"{path}: function {name} is declared by the API spec")
         spec.validate_items([{"function": name, **fn}], Path(path).name)
     functions = {**known, **{n: {"function": n, **f} for n, f in extra.items()}}
+    for fn in per_thread_stream_variants(api):
+        functions[fn["function"]] = fn
 
     def resolve(name: str, where: str) -> dict:
         if name in functions:
             return functions[name]
-        if name.endswith("_spt") and name[:-4] in functions:
-            # Per-thread default stream variant: the signature of its base API.
-            return {**functions[name[:-4]], "function": name}
         raise spec.SpecError(
             f"{where}: {name} is not declared by the API spec or in 'functions'"
         )

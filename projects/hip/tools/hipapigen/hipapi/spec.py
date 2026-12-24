@@ -22,6 +22,7 @@ from .docs import DOXYGEN_KEYS, REPEATABLE_KEYS
 # kind -> allowed keys (besides the kind key itself)
 ITEM_KINDS: dict[str, set[str]] = {
     "function": {
+        "per_thread_stream",
         "specifiers",
         "deprecated",
         "attributes",
@@ -192,6 +193,12 @@ def validate_items(items: list, where: str) -> None:
             _validate_docs(entity, loc)
         if kind == "function":
             _validate_params(item.get("params"), loc)
+            if "per_thread_stream" in item and (
+                item["per_thread_stream"] is not True or "body" in item
+            ):
+                raise SpecError(
+                    f"{loc}: per_thread_stream must be true, on an exported function"
+                )
         if kind in ("enum", "struct", "union"):
             if not isinstance(name, str):
                 raise SpecError(f"{loc}: a {kind} needs a name")

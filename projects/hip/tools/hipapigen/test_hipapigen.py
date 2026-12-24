@@ -16,7 +16,15 @@ TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 import verify_header  # noqa: E402
-from hipapi import api_trace, ctok, docs, emit_header, prof_str, spec  # noqa: E402
+from hipapi import (
+    api_trace,
+    ctok,
+    docs,
+    emit_header,
+    prof_str,
+    pt_api,
+    spec,
+)  # noqa: E402
 
 HIP_DIR = TOOL_DIR.parents[1]
 SPEC = HIP_DIR / "api" / "hip_runtime_api.yaml"
@@ -352,7 +360,8 @@ class ApiTraceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             api = {"items": [
                 {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
-                {"function": "hipA", "params": {"p": {"type": "int", "default": 1}}},
+                {"function": "hipA", "per_thread_stream": True,
+                 "params": {"p": {"type": "int", "default": 1}}},
                 {"function": "hipB_R1", "return_type": "const char*", "params": {}},
             ]}  # fmt: skip
             save_spec(Path(tmp) / "api.yaml", api)
@@ -434,6 +443,8 @@ class ApiTraceTest(unittest.TestCase):
                 }
             },
             {"T": {"version": "T", "major": 0, "steps": {0: {"hipA": {"impl": "x"}}}}},
+            # A per-thread default stream variant of an API without one.
+            {"T": {"version": "T", "major": 0, "steps": {0: {"hipB_R1_spt": None}}}},
             # entry_point without entry points, or with a different signature.
             {
                 "T": {
@@ -514,6 +525,44 @@ class ProfStrTest(unittest.TestCase):
         ):
             with self.assertRaises(spec.SpecError, msg=(ids, no_id)):
                 self._load(ids, no_id)
+
+
+class PerThreadStreamTest(unittest.TestCase):
+    """amd_hip_runtime_pt_api.h: the per-thread default stream variants."""
+
+    def test_header_is_up_to_date(self):
+        header = CLR_DIR / "include" / "hip" / "amd_detail" / "amd_hip_runtime_pt_api.h"
+        text = pt_api.generate(
+            spec.load_spec(SPEC), "projects/hip/api/hip_runtime_api.yaml"
+        )
+        self.assertEqual(text, header.read_text())
+
+    def test_generation(self):
+        api = {"items": [
+            {"group": "S", "title": "Streams", "items": [
+                {"function": "hipCopy", "per_thread_stream": True, "params": {
+                    "n": {"type": "size_t", "default": 0},
+                    "stream": {"type": "hipStream_t", "default": 0}}},
+                {"function": "hipOld", "per_thread_stream": True, "deprecated": True,
+                 "params": {"stream": {"type": "hipStream_t"}}},
+                {"function": "hipOther", "params": {"stream": {"type": "hipStream_t"}}},
+            ]},
+        ]}  # fmt: skip
+        text = pt_api.generate(api, "t")
+        self.assertIn("// Streams\n#define hipCopy __HIP_API_SPT(hipCopy)\n", text)
+        # The stream that defaults to the legacy default stream defaults to the
+        # per-thread one; other defaults are the API's.
+        self.assertIn(
+            "hipError_t hipCopy_spt(size_t n __dparm(0), hipStream_t stream __dparm(hipStreamPerThread));",
+            text,
+        )
+        self.assertIn(
+            "HIP_DEPRECATED(HIP_DEPRECATED_MSG)\nhipError_t hipOld_spt(hipStream_t stream);",
+            text,
+        )
+        self.assertNotIn("hipOther", text)
+        with self.assertRaises(spec.SpecError):
+            spec.validate_items([{"function": "f", "per_thread_stream": "yes"}], "t")
 
 
 class DeprecationTest(unittest.TestCase):

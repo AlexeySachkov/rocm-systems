@@ -62,6 +62,7 @@ repos:
             | ^runtimes/api-headers/include/hip/hip_runtime_api_(types|decls)\.h$
             | ^projects/clr/hipamd/include/hip/amd_detail/hip_api_trace\.hpp$
             | ^projects/clr/hipamd/include/hip/amd_detail/hip_prof_str\.h$
+            | ^projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api\.h$
 
   # gersemi: CMake formatter (replaces cmake-format and cmake-lint)
   - repo: https://github.com/BlankSpruce/gersemi
@@ -114,4 +115,12 @@ repos:
         additional_dependencies: ["pyyaml"]
         entry: python3 projects/hip/tools/hipapigen/hipapigen.py prof-str projects/hip/api/profiling/hip_api_ids.yaml --header projects/clr/hipamd/include/hip/amd_detail/hip_prof_str.h
         files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/include/hip/amd_detail/hip_prof_str\.h$)
+        pass_filenames: false
+      # clr's amd_hip_runtime_pt_api.h is generated from the HIP API spec.
+      - id: hipapigen-pt-api
+        name: hipapigen (generate clr's amd_hip_runtime_pt_api.h from projects/hip/api)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hip/tools/hipapigen/hipapigen.py pt-api projects/hip/api/hip_runtime_api.yaml --header projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api.h
+        files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api\.h$)
         pass_filenames: false

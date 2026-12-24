@@ -4917,8 +4917,8 @@
     {"name": "hipMemcpyFromArray_spt_enter", "api": "hipMemcpyFromArray_spt", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],
       "fields": [
         {"name": "dst", "role": "argument", "param": "dst", "type": "void *", "encoding": "Pointer", "capture": "scalars"},
-        {"name": "src", "role": "argument", "param": "src", "type": "hipArray_const_t", "encoding": "Pointer", "capture": "scalars"},
-        {"name": "wOffsetSrc", "role": "argument", "param": "wOffsetSrc", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
+        {"name": "srcArray", "role": "argument", "param": "srcArray", "type": "hipArray_const_t", "encoding": "Pointer", "capture": "scalars"},
+        {"name": "wOffset", "role": "argument", "param": "wOffset", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "hOffset", "role": "argument", "param": "hOffset", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "count", "role": "argument", "param": "count", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "kind", "role": "argument", "param": "kind", "type": "hipMemcpyKind", "encoding": "UInt32", "enum": "hipMemcpyKind", "capture": "scalars"}
@@ -4949,8 +4949,8 @@
         {"name": "dst", "role": "argument", "param": "dst", "type": "void *", "encoding": "Pointer", "capture": "scalars"},
         {"name": "dpitch", "role": "argument", "param": "dpitch", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "src", "role": "argument", "param": "src", "type": "hipArray_const_t", "encoding": "Pointer", "capture": "scalars"},
-        {"name": "wOffsetSrc", "role": "argument", "param": "wOffsetSrc", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
-        {"name": "hOffsetSrc", "role": "argument", "param": "hOffsetSrc", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
+        {"name": "wOffset", "role": "argument", "param": "wOffset", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
+        {"name": "hOffset", "role": "argument", "param": "hOffset", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "width", "role": "argument", "param": "width", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "height", "role": "argument", "param": "height", "type": "size_t", "encoding": "UInt64", "capture": "scalars"},
         {"name": "kind", "role": "argument", "param": "kind", "type": "hipMemcpyKind", "encoding": "UInt32", "enum": "hipMemcpyKind", "capture": "scalars"},
@@ -5057,12 +5057,12 @@
         {"name": "gridDim_x", "role": "argument", "param": "gridDim", "path": ["x"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
         {"name": "gridDim_y", "role": "argument", "param": "gridDim", "path": ["y"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
         {"name": "gridDim_z", "role": "argument", "param": "gridDim", "path": ["z"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
-        {"name": "blockDim_x", "role": "argument", "param": "blockDim", "path": ["x"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
-        {"name": "blockDim_y", "role": "argument", "param": "blockDim", "path": ["y"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
-        {"name": "blockDim_z", "role": "argument", "param": "blockDim", "path": ["z"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
+        {"name": "blockDimX_x", "role": "argument", "param": "blockDimX", "path": ["x"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
+        {"name": "blockDimX_y", "role": "argument", "param": "blockDimX", "path": ["y"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
+        {"name": "blockDimX_z", "role": "argument", "param": "blockDimX", "path": ["z"], "type": "uint32_t", "param_type": "dim3", "encoding": "UInt32", "capture": "scalars"},
         {"name": "kernelParams", "role": "argument", "param": "kernelParams", "type": "void **", "encoding": "Pointer", "capture": "scalars"},
         {"name": "sharedMemBytes", "role": "argument", "param": "sharedMemBytes", "type": "unsigned int", "encoding": "UInt32", "capture": "scalars"},
-        {"name": "hStream", "role": "argument", "param": "hStream", "type": "hipStream_t", "encoding": "Pointer", "capture": "scalars"}
+        {"name": "stream", "role": "argument", "param": "stream", "type": "hipStream_t", "encoding": "Pointer", "capture": "scalars"}
       ]},
     {"name": "hipLaunchCooperativeKernel_spt_exit", "api": "hipLaunchCooperativeKernel_spt", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
       "fields": [
@@ -5981,13 +5981,13 @@
         {"name": "symbol", "role": "argument", "param": "symbol", "type": "const char *", "encoding": "CountedString", "capped": true, "capture": "full"},
         {"name": "funcPtr", "role": "argument", "param": "funcPtr", "type": "void **", "encoding": "Pointer", "capture": "scalars"},
         {"name": "flags", "role": "argument", "param": "flags", "type": "unsigned long long", "encoding": "UInt64", "capture": "scalars"},
-        {"name": "status", "role": "argument", "param": "status", "type": "hipDriverEntryPointQueryResult *", "encoding": "Pointer", "capture": "scalars"}
+        {"name": "driverStatus", "role": "argument", "param": "driverStatus", "type": "hipDriverEntryPointQueryResult *", "encoding": "Pointer", "capture": "scalars"}
       ]},
     {"name": "hipGetDriverEntryPoint_spt_exit", "api": "hipGetDriverEntryPoint_spt", "table": "HipDispatchTable", "phase": "exit", "opcode": "stop", "level": "information", "keywords": ["API"],
       "fields": [
         {"name": "result", "role": "result", "param": "result", "type": "hipError_t", "encoding": "UInt32", "enum": "hipError_t", "capture": "none"},
         {"name": "funcPtr", "role": "output", "param": "funcPtr", "type": "void *", "param_type": "void **", "encoding": "Pointer", "capture": "full", "on_success": true},
-        {"name": "status", "role": "output", "param": "status", "type": "hipDriverEntryPointQueryResult", "param_type": "hipDriverEntryPointQueryResult *", "encoding": "UInt32", "enum": "hipDriverEntryPointQueryResult", "capture": "full", "on_success": true},
+        {"name": "driverStatus", "role": "output", "param": "driverStatus", "type": "hipDriverEntryPointQueryResult", "param_type": "hipDriverEntryPointQueryResult *", "encoding": "UInt32", "enum": "hipDriverEntryPointQueryResult", "capture": "full", "on_success": true},
         {"name": "exception", "role": "exception", "param": "exception", "type": "bool", "encoding": "Boolean", "capture": "none"}
       ]},
     {"name": "hipMemPrefetchAsync_v2_enter", "api": "hipMemPrefetchAsync_v2", "table": "HipDispatchTable", "phase": "enter", "opcode": "start", "level": "information", "keywords": ["API"],
