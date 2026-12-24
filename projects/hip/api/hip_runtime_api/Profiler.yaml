@@ -16,6 +16,7 @@ doxygen:
 items:
 # TODO - expand descriptions:
 - function: hipProfilerStart
+  export: hip_4.2
   deprecated: use roctracer/rocTX instead
   doc: Start recording of profiling information When using this API, start the profiler with profiling
     disabled. (--startdisabled)
@@ -24,6 +25,7 @@ items:
     - hipErrorNotSupported
     warning: hipProfilerStart API is deprecated, use roctracer/rocTX instead.
 - function: hipProfilerStop
+  export: hip_4.2
   deprecated: use roctracer/rocTX instead
   doc: Stop recording of profiling information When using this API, start the profiler with profiling
     disabled. (--startdisabled)

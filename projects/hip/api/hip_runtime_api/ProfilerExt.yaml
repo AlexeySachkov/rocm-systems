@@ -324,6 +324,7 @@ items:
     gpu:
       type: hipGpuActivityExt
 - function: hipProfilerEnableExt
+  export: hip_profiler_ext
   params:
     start_record_id:
       type: uint64_t*
@@ -352,6 +353,7 @@ items:
       active until the matching number of hipProfilerDisableExt() calls has been
       made.
 - function: hipProfilerDisableExt
+  export: hip_profiler_ext
   params:
     end_record_id:
       type: uint64_t*
@@ -373,6 +375,7 @@ items:
       function more times than hipProfilerEnableExt() has no effect once the
       counter is already zero.
 - function: hipProfilerGetRecordsExt
+  export: hip_profiler_ext
   params:
     chunks:
       type: const hipApiRecordExt* const**
@@ -431,6 +434,7 @@ items:
                          delivered in order.  records[i].chunk_id == chunk_id * kChunkSize + i.
       @param user_data   Opaque pointer supplied to hipProfilerRegisterChunkCallbackExt.
 - function: hipProfilerRegisterChunkCallbackExt
+  export: hip_profiler_ext
   params:
     cb:
       type: hipProfilerChunkCallback

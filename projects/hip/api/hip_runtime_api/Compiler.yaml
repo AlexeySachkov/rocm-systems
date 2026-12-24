@@ -14,6 +14,7 @@ doc: |-
   loaded, and to unregister them. Programs do not call them.
 items:
 - function: __hipRegisterFatBinary
+  export: hip_4.2
   return_type: void**
   params:
     data:
@@ -21,6 +22,7 @@ items:
       doc: The fat binary wrapper of the module.
   doc: Registers the device code of a module; returns its handle.
 - function: __hipRegisterFunction
+  export: hip_4.2
   return_type: void
   params:
     modules:
@@ -49,6 +51,7 @@ items:
       type: int*
   doc: Registers a kernel of a module.
 - function: __hipRegisterVar
+  export: hip_4.2
   return_type: void
   params:
     modules:
@@ -72,6 +75,7 @@ items:
       type: int
   doc: Registers a device variable of a module.
 - function: __hipRegisterSurface
+  export: hip_4.2
   return_type: void
   params:
     modules:
@@ -88,6 +92,7 @@ items:
       type: int
   doc: Registers a surface reference of a module.
 - function: __hipRegisterTexture
+  export: hip_4.2
   return_type: void
   params:
     modules:
@@ -106,6 +111,7 @@ items:
       type: int
   doc: Registers a texture reference of a module.
 - function: __hipRegisterManagedVar
+  export: hip_4.2
   return_type: void
   params:
     hipModule:
@@ -122,6 +128,7 @@ items:
       type: unsigned
   doc: Registers a managed variable of a module.
 - function: __hipUnregisterFatBinary
+  export: hip_4.2
   return_type: void
   params:
     modules:

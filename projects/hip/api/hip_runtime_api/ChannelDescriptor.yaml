@@ -13,6 +13,7 @@ doc: |-
   declaration.
 items:
 - function: hipCreateChannelDesc
+  export: hip_4.2
   return_type: hipChannelFormatDesc
   params:
     x:

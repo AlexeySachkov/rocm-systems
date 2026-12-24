@@ -25,6 +25,7 @@ functions:
   __hipTriggerReportDevices:
     return_type: void
   hipChooseDevice:
+    export: hip_4.2
     params:
       device:
         type: int*

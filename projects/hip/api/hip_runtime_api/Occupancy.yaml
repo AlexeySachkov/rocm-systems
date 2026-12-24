@@ -14,6 +14,7 @@ doxygen:
 items:
 # TODO - Match CUoccupancyB2DSize
 - function: hipModuleOccupancyMaxPotentialBlockSize
+  export: hip_4.2
   params:
     gridSize:
       type: int*
@@ -45,6 +46,7 @@ items:
       size gridDim x blockDim >= 2^32.
 # TODO - Match CUoccupancyB2DSize
 - function: hipModuleOccupancyMaxPotentialBlockSizeWithFlags
+  export: hip_4.2
   params:
     gridSize:
       type: int*
@@ -79,6 +81,7 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: hipModuleOccupancyMaxActiveBlocksPerMultiprocessor
+  export: hip_4.2
   params:
     numBlocks:
       type: int*
@@ -102,6 +105,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipModuleOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+  export: hip_4.2
   params:
     numBlocks:
       type: int*
@@ -129,6 +133,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipOccupancyMaxActiveBlocksPerMultiprocessor
+  export: hip_4.2
   params:
     numBlocks:
       type: int*
@@ -153,6 +158,7 @@ items:
     - hipErrorInvalidDeviceFunction
     - hipErrorInvalidValue
 - function: hipOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+  export: hip_4.2
   params:
     numBlocks:
       type: int*
@@ -182,6 +188,7 @@ items:
     - hipErrorInvalidDeviceFunction
     - hipErrorInvalidValue
 - function: hipOccupancyMaxPotentialBlockSize
+  export: hip_4.2
   params:
     gridSize:
       type: int*
@@ -212,6 +219,7 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: hipOccupancyAvailableDynamicSMemPerBlock
+  export: hip_7.2
   params:
     dynamicSmemSize:
       type: size_t*
@@ -240,6 +248,7 @@ items:
     ingroup: Occupancy Returns in \p *dynamicSmemSize the maximum size of dynamic shared memory / to allow
       numBlocks blocks per SM.
 - function: hipOccupancyMaxActiveClusters
+  export: hip_6.5
   params:
     numClusters:
       type: int*
@@ -261,6 +270,7 @@ items:
     - hipErrorInvalidClusterSize
     - hipErrorInvalidValue
 - function: hipOccupancyMaxPotentialClusterSize
+  export: hip_6.5
   params:
     clusterSize:
       type: int*

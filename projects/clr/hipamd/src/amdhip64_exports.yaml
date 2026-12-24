@@ -1,0 +1,27 @@
+# Copyright (c) Advanced Micro Devices, Inc., or its affiliates.
+#
+# SPDX-License-Identifier: MIT
+#
+# The symbols that the HIP runtime (libamdhip64) exports besides the HIP API,
+# by symbol version. The HIP API functions are exported in the version that
+# their spec gives (`export`, projects/hip/api); hipapigen.py exports generates
+# hip_hcc.map.in, the library's version script, from both. See
+# projects/hip/api/README.md (Exported symbols).
+#
+# Symbol versions are ABI: never move or remove a symbol. The hip_<major>.<minor>
+# versions inherit the previous one; another version names its parent.
+
+versions:
+  hip_4.2:
+    symbols:
+    - __hipOnError               # a debugger breakpoint for failed API calls
+    # The C++ overloads of hip_ext.h (extern "C++" patterns).
+    cxx:
+    - 'hipHccModuleLaunchKernel*'
+    - 'hipExtModuleLaunchKernel*'
+  hip_5.3:
+    symbols:
+    - hipRegisterTracerCallback  # the activity callbacks (hip_intercept.cpp)
+  # The built-in profiling extension (ProfilerExt.yaml) has a version of its own.
+  hip_profiler_ext:
+    parent: hip_7.2

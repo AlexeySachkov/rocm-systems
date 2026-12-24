@@ -10,6 +10,7 @@ section: Debugger
 doc: The build information of the runtime, for the debugger.
 items:
 - function: amd_dbgapi_get_build_name
+  export: hip_4.5
   return_type: const char*
   doc: Query the installed library build name.
   doxygen:
@@ -17,12 +18,14 @@ items:
       library.
     details: This function can be used even when the library is not initialized.
 - function: amd_dbgapi_get_git_hash
+  export: hip_4.5
   return_type: const char*
   doc: Query the installed library git hash.
   doxygen:
     returns: Returns git hash of the library.
     details: This function can be used even when the library is not initialized.
 - function: amd_dbgapi_get_build_id
+  export: hip_4.5
   return_type: size_t
   doc: Query the installed library build ID.
   doxygen:

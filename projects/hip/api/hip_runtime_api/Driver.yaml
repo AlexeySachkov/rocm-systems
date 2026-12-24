@@ -14,6 +14,7 @@ doxygen:
 items:
 # TODO-ctx - more description on error codes.
 - function: hipInit
+  export: hip_4.2
   params:
     flags:
       type: unsigned int
@@ -32,6 +33,7 @@ items:
       and child processes should initialize HIP independently after fork(). Inheriting HIP runtime state
       across fork() may lead to undefined behavior or initialization failures.
 - function: hipDriverGetVersion
+  export: hip_4.2
   params:
     driverVersion:
       type: int*
@@ -51,6 +53,7 @@ items:
       version and CUDA driver version.
     see: hipRuntimeGetVersion
 - function: hipRuntimeGetVersion
+  export: hip_4.2
   params:
     runtimeVersion:
       type: int*
@@ -66,6 +69,7 @@ items:
       is no mapping/correlation between HIP version and CUDA version.
     see: hipDriverGetVersion
 - function: hipDeviceGet
+  export: hip_4.2
   params:
     device:
       type: hipDevice_t*
@@ -81,6 +85,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceComputeCapability
+  export: hip_4.2
   params:
     major:
       type: int*
@@ -100,6 +105,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceGetName
+  export: hip_4.2
   params:
     name:
       type: char*
@@ -119,6 +125,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceGetUuid
+  export: hip_5.1
   params:
     uuid:
       type: hipUUID*
@@ -139,6 +146,7 @@ items:
     warning: This API is marked as Beta. While this feature is complete, it can change and might have
       outstanding issues.
 - function: hipDeviceGetLuid
+  export: hip_7.16
   params:
     luid:
       type: char*
@@ -166,6 +174,7 @@ items:
       matched with graphics APIs. The LUID is only valid on Windows; on other platforms this function
       returns #hipErrorNotSupported and does not modify @p luid or @p deviceNodeMask.
 - function: hipDeviceGetP2PAttribute
+  export: hip_4.2
   params:
     value:
       type: int*
@@ -189,6 +198,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceGetPCIBusId
+  export: hip_4.2
   params:
     pciBusId:
       type: char*
@@ -208,6 +218,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceGetByPCIBusId
+  export: hip_4.2
   params:
     device:
       type: int*
@@ -224,6 +235,7 @@ items:
     - hipErrorInvalidDevice
     - hipErrorInvalidValue
 - function: hipDeviceTotalMem
+  export: hip_4.2
   params:
     bytes:
       type: size_t*

@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipConfigureCall
+  export: hip_4.2
   params:
     gridDim:
       type: dim3
@@ -44,6 +45,7 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: hipSetupArgument
+  export: hip_4.2
   params:
     arg:
       type: const void*
@@ -64,6 +66,7 @@ items:
     - hipErrorNotInitialized
     - hipErrorInvalidValue
 - function: hipLaunchByPtr
+  export: hip_4.2
   params:
     func:
       type: const void*
@@ -76,6 +79,7 @@ items:
     - hipErrorNotInitialized
     - hipErrorInvalidValue
 - function: __hipPushCallConfiguration
+  export: hip_4.2
   params:
     gridDim:
       type: dim3
@@ -107,6 +111,7 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: __hipPopCallConfiguration
+  export: hip_4.2
   params:
     gridDim:
       type: dim3*
@@ -139,7 +144,9 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: hipLaunchKernel
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     function_address:
       type: const void*
@@ -176,7 +183,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipLaunchHostFunc
-  per_thread_stream: true
+  export: hip_5.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -213,6 +222,7 @@ items:
     warning: This API is marked as beta, meaning, while this is feature complete, it is still open to
       changes and may have outstanding issues.
 - function: hipDrvMemcpy2DUnaligned
+  export: hip_4.3
   params:
     pCopy:
       type: const hip_Memcpy2D*
@@ -224,6 +234,7 @@ items:
     - hipErrorInvalidValue
 # TODO: Move this to hip_ext.h
 - function: hipExtLaunchKernel
+  export: hip_4.2
   params:
     function_address:
       type: const void*

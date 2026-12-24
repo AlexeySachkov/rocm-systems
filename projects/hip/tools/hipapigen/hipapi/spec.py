@@ -22,6 +22,7 @@ from .docs import DOXYGEN_KEYS, REPEATABLE_KEYS
 # kind -> allowed keys (besides the kind key itself)
 ITEM_KINDS: dict[str, set[str]] = {
     "function": {
+        "export",
         "host_only",
         "per_thread_stream",
         "specifiers",
@@ -218,11 +219,16 @@ def validate_items(items: list, where: str) -> None:
             _validate_docs(entity, loc)
         if kind == "function":
             _validate_params(item.get("params"), loc)
+            pts = item.get("per_thread_stream")
             if "per_thread_stream" in item and (
-                item["per_thread_stream"] is not True or "body" in item
+                "body" in item
+                or not (
+                    pts is True or (isinstance(pts, dict) and set(pts) <= {"export"})
+                )
             ):
                 raise SpecError(
-                    f"{loc}: per_thread_stream must be true, on an exported function"
+                    f"{loc}: per_thread_stream must be true or {{export: <version>}}, on "
+                    "a function that is not inline"
                 )
         if "host_only" in item and item["host_only"] is not True:
             raise SpecError(f"{loc}: host_only must be true")

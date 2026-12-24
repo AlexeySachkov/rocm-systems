@@ -22,6 +22,7 @@ from hipapi import (
     ctok,
     docs,
     emit_header,
+    exports,
     prof_str,
     pt_api,
     spec,
@@ -583,6 +584,81 @@ class PerThreadStreamTest(unittest.TestCase):
         self.assertNotIn("hipOther", text)
         with self.assertRaises(spec.SpecError):
             spec.validate_items([{"function": "f", "per_thread_stream": "yes"}], "t")
+
+
+class ExportsTest(unittest.TestCase):
+    """hip_hcc.map.in from the specs (`export`) and clr's other exports."""
+
+    def test_map_is_up_to_date(self):
+        extra = CLR_DIR / "src" / "amdhip64_exports.yaml"
+        text = exports.generate_map(
+            exports.load(SPEC.parent / "dispatch" / "hip_api_trace.yaml", extra),
+            "projects/clr/hipamd/src/amdhip64_exports.yaml",
+        )
+        self.assertEqual(text, (CLR_DIR / "src" / "hip_hcc.map.in").read_text())
+
+    def test_every_api_function_is_exported(self):
+        api = spec.load_spec(SPEC)
+        for item, _ in spec.iter_items(api["items"]):
+            if "function" in item and "body" not in item:
+                self.assertIn("export", item, item["function"])
+
+    def _load(self, extra_yaml, b=None, pts=None, d_export=None):
+        b = {"export": "hip_2.0"} if b is None else b
+        pts = {"export": "hip_10.0"} if pts is None else pts
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_spec(root / "api.yaml", {"items": [
+                {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+                {"function": "hipA", "export": "hip_1.0", "per_thread_stream": pts},
+                {"function": "hipB", **b},
+            ]})  # fmt: skip
+            tables = {"T": {"version": "T", "major": 0, "entry_points": True,
+                            "steps": {0: {"hipA": None, "hipB": None, "hipD": None}}}}  # fmt: skip
+            functions = {"hipD": {"export": d_export} if d_export else {}}
+            (root / "d.yaml").write_text(
+                spec.dump_yaml(
+                    {"api": "api.yaml", "functions": functions, "tables": tables}
+                )
+            )
+            (root / "e.yaml").write_text("versions:\n" + extra_yaml)
+            return exports.load(root / "d.yaml", root / "e.yaml")
+
+    def test_generation(self):
+        versions = self._load(
+            "  hip_1.0:\n    symbols: [other]\n"
+            "  hip_ext:\n    parent: hip_1.0\n    symbols: [hipExt]\n"
+            "  hip_2.0:\n    cxx: ['hipD*']\n",
+        )
+        self.assertEqual(
+            [(v.name, v.parent) for v in versions],
+            [("hip_1.0", None), ("hip_ext", "hip_1.0"), ("hip_2.0", "hip_1.0"),
+             ("hip_10.0", "hip_2.0")],
+        )  # fmt: skip
+        text = exports.generate_map(versions, "t")
+        self.assertIn(
+            "hip_1.0 {\nglobal:\n    hipA;\n    other;\nlocal:\n    *;\n};\n", text
+        )
+        self.assertIn("local:\n    *;\n} hip_1.0;\n\nhip_2.0 {", text)
+        self.assertIn('    hipB;\n    extern "C++" {\n    hipD*;\n    };\n', text)
+        self.assertIn("hip_10.0 {\nglobal:\n    hipA_spt;\n", text)
+        self.assertTrue(text.endswith("} hip_2.0;\n"))
+        # A function of the dispatch table spec is exported if it has `export`.
+        versions = self._load("", d_export="hip_1.0")
+        self.assertIn("hipD", versions[0].symbols)
+
+    def test_errors(self):
+        for extra_yaml, kwargs in (
+            ("", {}),  # the entry point hipD is not exported
+            ("  hip_1.0:\n    symbols: [hipD]\n", {"b": {}}),  # hipB has no export
+            ("  hip_1.0:\n    symbols: [hipD]\n", {"pts": True}),  # nor hipA_spt
+            ("  hip_1.0:\n    symbols: [hipD, hipB]\n", {}),  # hipB in two versions
+            ("  hip_1.0:\n    parent: hip_0.9\n    symbols: [hipD]\n", {}),
+            ("  hip_ext:\n    symbols: [hipD]\n", {}),  # no parent
+            ("  hip_ext:\n    parent: hip_9\n    symbols: [hipD]\n", {}),
+        ):
+            with self.assertRaises(spec.SpecError, msg=(extra_yaml, kwargs)):
+                self._load(extra_yaml, **kwargs)
 
 
 class DeprecationTest(unittest.TestCase):

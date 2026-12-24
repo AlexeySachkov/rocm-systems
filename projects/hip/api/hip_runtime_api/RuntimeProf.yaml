@@ -44,6 +44,7 @@ items:
     kHipVdiFillMemory:
       value: 0x1207
 - function: hipGetCmdName
+  export: hip_4.2
   return_type: const char*
   params:
     id:

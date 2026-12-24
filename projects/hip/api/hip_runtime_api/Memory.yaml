@@ -18,6 +18,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipPointerSetAttribute
+  export: hip_4.2
   params:
     value:
       type: const void*
@@ -40,6 +41,7 @@ items:
     warning: This API is marked as Beta. While this feature is complete, it can change and might have
       outstanding issues.
 - function: hipPointerGetAttributes
+  export: hip_4.2
   params:
     attributes:
       type: hipPointerAttribute_t*
@@ -65,6 +67,7 @@ items:
     - The current behavior of this HIP API corresponds to the CUDA API before version 11.0.
     see: hipPointerGetAttribute
 - function: hipPointerGetAttribute
+  export: hip_5.0
   params:
     data:
       type: void*
@@ -88,6 +91,7 @@ items:
       outstanding issues.
     see: hipPointerGetAttributes
 - function: hipDrvPointerGetAttributes
+  export: hip_5.0
   params:
     numAttributes:
       type: unsigned int
@@ -122,6 +126,7 @@ items:
     ingroup: API
   items:
   - function: hipImportExternalSemaphore
+    export: hip_4.3
     params:
       extSem_out:
         type: hipExternalSemaphore_t*
@@ -139,6 +144,7 @@ items:
       - hipErrorInvalidValue
       note: This API is currently not supported on Linux.
   - function: hipSignalExternalSemaphoresAsync
+    export: hip_4.3
     params:
       extSemArray:
         type: const hipExternalSemaphore_t*
@@ -164,6 +170,7 @@ items:
       - hipErrorInvalidValue
       note: This API is currently not supported on Linux.
   - function: hipWaitExternalSemaphoresAsync
+    export: hip_4.3
     params:
       extSemArray:
         type: const hipExternalSemaphore_t*
@@ -189,6 +196,7 @@ items:
       - hipErrorInvalidValue
       note: This API is currently not supported on Linux.
   - function: hipDestroyExternalSemaphore
+    export: hip_4.3
     params:
       extSem:
         type: hipExternalSemaphore_t
@@ -203,6 +211,7 @@ items:
       - hipErrorInvalidValue
       note: This API is currently not supported on Linux.
   - function: hipImportExternalMemory
+    export: hip_4.3
     params:
       extMem_out:
         type: hipExternalMemory_t*
@@ -219,6 +228,7 @@ items:
       - hipErrorInvalidDevice
       - hipErrorInvalidValue
   - function: hipExternalMemoryGetMappedBuffer
+    export: hip_4.3
     params:
       devPtr:
         type: void**
@@ -239,6 +249,7 @@ items:
       - hipErrorInvalidDevice
       - hipErrorInvalidValue
   - function: hipDestroyExternalMemory
+    export: hip_4.3
     params:
       extMem:
         type: hipExternalMemory_t
@@ -251,6 +262,7 @@ items:
       - hipErrorInvalidDevice
       - hipErrorInvalidValue
   - function: hipExternalMemoryGetMappedMipmappedArray
+    export: hip_4.3
     params:
       mipmap:
         type: hipMipmappedArray_t*
@@ -273,6 +285,7 @@ items:
       details: Returned mipmapped array must be freed using hipFreeMipmappedArray.
       see: hipImportExternalMemory, hipDestroyExternalMemory, hipExternalMemoryGetMappedBuffer, hipFreeMipmappedArray
 - function: hipMalloc
+  export: hip_4.2
   params:
     ptr:
       type: void**
@@ -293,6 +306,7 @@ items:
     see: hipMallocPitch, hipFree, hipMallocArray, hipFreeArray, hipMalloc3D, hipMalloc3DArray, hipHostFree,
       hipHostMalloc
 - function: hipExtMallocWithFlags
+  export: hip_4.2
   params:
     ptr:
       type: void**
@@ -330,6 +344,7 @@ items:
     ingroup: Memory
   items:
   - function: hipMallocHost
+    export: hip_4.2
     deprecated: use hipHostMalloc instead
     params:
       ptr:
@@ -348,6 +363,7 @@ items:
       details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
       warning: This API is deprecated, use hipHostMalloc() instead
   - function: hipMemAllocHost
+    export: hip_4.2
     deprecated: use hipHostMalloc instead
     params:
       ptr:
@@ -366,6 +382,7 @@ items:
       details: If size is 0, no memory is allocated, *ptr returns nullptr, and hipSuccess is returned.
       warning: This API is deprecated, use hipHostMalloc() instead
 - function: hipHostMalloc
+  export: hip_4.2
   params:
     ptr:
       type: void**
@@ -413,6 +430,7 @@ items:
     ingroup: Memory
   items:
   - function: hipMallocManaged
+    export: hip_4.2
     params:
       dev_ptr:
         type: void**
@@ -444,6 +462,7 @@ items:
         If HMM is not supported, the function behaves the same as @p hipMallocHost .
       note: It is recommend to do the capability check before call this API.
   - function: hipMemPrefetchAsync
+    export: hip_4.2
     params:
       dev_ptr:
         type: const void*
@@ -469,6 +488,7 @@ items:
       - hipErrorInvalidValue
       note: This API is implemented on Linux and is under development on Microsoft Windows.
   - function: hipMemPrefetchAsync_v2
+    export: hip_7.1
     params:
       dev_ptr:
         type: const void*
@@ -498,6 +518,7 @@ items:
       - hipErrorInvalidValue
       note: This API is implemented on Linux and is under development on Microsoft Windows.
   - function: hipMemPrefetchBatchAsync
+    export: hip_7.2
     params:
       dev_ptrs:
         type: void**
@@ -538,6 +559,7 @@ items:
       - hipErrorInvalidValue
       note: This API is implemented on Linux and is under development on Microsoft Windows.
   - function: hipMemDiscardBatchAsync
+    export: hip_7.2
     params:
       dev_ptrs:
         type: void**
@@ -577,6 +599,7 @@ items:
       - Concurrent reads, writes, or prefetches to discarded ranges result in undefined behavior.
       see: hipMemPrefetchBatchAsync, hipMallocManaged
   - function: hipDrvMemDiscardBatchAsync
+    export: hip_7.2
     params:
       dptrs:
         type: hipDeviceptr_t*
@@ -610,6 +633,7 @@ items:
         indeterminate value.
       see: hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync, hipMallocManaged
   - function: hipMemDiscardAndPrefetchBatchAsync
+    export: hip_7.2
     params:
       dptrs:
         type: void**
@@ -663,6 +687,7 @@ items:
         indeterminate value.
       see: hipMemDiscardBatchAsync, hipMemPrefetchBatchAsync, hipMallocManaged
   - function: hipDrvMemDiscardAndPrefetchBatchAsync
+    export: hip_7.2
     params:
       dptrs:
         type: hipDeviceptr_t*
@@ -708,6 +733,7 @@ items:
   - if: (HIP_TARGET_API_VERSION >= 700 && HIP_TARGET_API_VERSION < 800) || defined(HIP_ABI_IMPL)
     then:
     - function: hipMemAdvise_v2
+      export: hip_7.1
       params:
         dev_ptr:
           type: const void*
@@ -742,6 +768,7 @@ items:
   - if: HIP_TARGET_API_VERSION < 800 || defined(HIP_ABI_IMPL)
     then:
     - function: hipMemAdvise
+      export: hip_4.2
       params:
         dev_ptr:
           type: const void*
@@ -776,6 +803,7 @@ items:
   - if: HIP_TARGET_API_VERSION >= 800 && !defined(HIP_ABI_IMPL)
     then:
     - function: hipMemAdvise_v2
+      export: hip_7.1
       params:
         dev_ptr:
           type: const void*
@@ -786,6 +814,7 @@ items:
         location:
           type: hipMemLocation
     - function: hipMemAdvise
+      export: hip_4.2
       specifiers:
       - static
       - inline
@@ -823,6 +852,7 @@ items:
         - Since 7.16, this API is an alias to the old hipMemAdvise_v2 API.
       body: return hipMemAdvise_v2(dev_ptr, count, advice, location);
   - function: hipMemRangeGetAttribute
+    export: hip_4.2
     params:
       data:
         type: void*
@@ -851,6 +881,7 @@ items:
       - hipErrorInvalidValue
       note: This API is implemented on Linux and is under development on Microsoft Windows.
   - function: hipMemRangeGetAttributes
+    export: hip_4.2
     params:
       data:
         type: void**
@@ -885,6 +916,7 @@ items:
       - hipErrorInvalidValue
       note: This API is implemented on Linux and is under development on Microsoft Windows.
   - function: hipStreamAttachMemAsync
+    export: hip_4.2
     params:
       stream:
         type: hipStream_t
@@ -934,6 +966,7 @@ items:
     ingroup: Memory
   items:
   - function: hipMallocAsync
+    export: hip_5.1
     params:
       dev_ptr:
         type: void**
@@ -972,6 +1005,7 @@ items:
       see: hipMallocFromPoolAsync, hipFreeAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
         hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipFreeAsync
+    export: hip_5.1
     params:
       dev_ptr:
         type: void*
@@ -999,6 +1033,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
         hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMemPoolTrimTo
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t
@@ -1028,6 +1063,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipDeviceSetMemPool,
         hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMemPoolSetAttribute
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t
@@ -1072,6 +1108,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
         hipDeviceSetMemPool, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMemPoolGetAttribute
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t
@@ -1116,6 +1153,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolTrimTo, hipDeviceSetMemPool,
         hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMemPoolSetAccess
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t
@@ -1140,6 +1178,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
         hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolGetAccess
   - function: hipMemPoolGetAccess
+    export: hip_5.1
     params:
       flags:
         type: hipMemAccessFlags*
@@ -1164,6 +1203,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolTrimTo,
         hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess
   - function: hipMemPoolCreate
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t*
@@ -1190,6 +1230,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolDestroy,
         hipMemPoolTrimTo, hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMemPoolDestroy
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t
@@ -1215,6 +1256,7 @@ items:
       see: hipMallocFromPoolAsync, hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolCreate
         hipMemPoolTrimTo, hipDeviceSetMemPool, hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
   - function: hipMallocFromPoolAsync
+    export: hip_5.1
     params:
       dev_ptr:
         type: void**
@@ -1258,6 +1300,7 @@ items:
       see: hipMallocAsync, hipFreeAsync, hipMemPoolGetAttribute, hipMemPoolCreate hipMemPoolTrimTo, hipDeviceSetMemPool,
         hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess,
   - function: hipMemPoolExportToShareableHandle
+    export: hip_5.1
     params:
       shared_handle:
         type: void*
@@ -1293,6 +1336,7 @@ items:
         outstanding issues.
       see: hipMemPoolImportFromShareableHandle
   - function: hipMemPoolImportFromShareableHandle
+    export: hip_5.1
     params:
       mem_pool:
         type: hipMemPool_t*
@@ -1323,6 +1367,7 @@ items:
         outstanding issues.
       see: hipMemPoolExportToShareableHandle
   - function: hipMemPoolExportPointer
+    export: hip_5.1
     params:
       export_data:
         type: hipMemPoolPtrExportData*
@@ -1346,6 +1391,7 @@ items:
         outstanding issues.
       see: hipMemPoolImportPointer
   - function: hipMemPoolImportPointer
+    export: hip_5.1
     params:
       dev_ptr:
         type: void**
@@ -1380,6 +1426,7 @@ items:
         outstanding issues.
       see: hipMemPoolExportPointer
   - function: hipMemSetMemPool
+    export: hip_7.2
     params:
       location:
         type: hipMemLocation*
@@ -1400,6 +1447,7 @@ items:
       - hipSuccess
       - hipErrorInvalidValue
   - function: hipMemGetMemPool
+    export: hip_7.2
     params:
       pool:
         type: hipMemPool_t*
@@ -1420,6 +1468,7 @@ items:
       - hipSuccess
       - hipErrorInvalidValue
   - function: hipMemGetDefaultMemPool
+    export: hip_7.15
     params:
       memPool:
         type: hipMemPool_t*
@@ -1441,6 +1490,7 @@ items:
       - hipSuccess
       - hipErrorInvalidValue
 - function: hipHostAlloc
+  export: hip_4.2
   params:
     ptr:
       type: void**
@@ -1471,6 +1521,7 @@ items:
       - #hipHostAllocUncached  Allocate the host memory on extended fine grained access system
                                memory pool
 - function: hipHostGetDevicePointer
+  export: hip_4.2
   params:
     devPtr:
       type: void**
@@ -1492,6 +1543,7 @@ items:
     - hipErrorOutOfMemory
     see: hipSetDeviceFlags, hipHostMalloc
 - function: hipHostGetFlags
+  export: hip_4.2
   params:
     flagsPtr:
       type: unsigned int*
@@ -1508,6 +1560,7 @@ items:
     - hipErrorInvalidValue
     see: hipHostMalloc
 - function: hipHostRegister
+  export: hip_4.2
   params:
     hostPtr:
       type: void*
@@ -1565,6 +1618,7 @@ items:
       such as LLM KV caches) with hipHostRegister.
     see: hipHostUnregister, hipHostGetFlags, hipHostGetDevicePointer
 - function: hipHostUnregister
+  export: hip_4.2
   params:
     hostPtr:
       type: void*
@@ -1575,6 +1629,7 @@ items:
     returns: Error code
     see: hipHostRegister
 - function: hipMallocPitch
+  export: hip_4.2
   params:
     ptr:
       type: void**
@@ -1601,6 +1656,7 @@ items:
     see: hipMalloc, hipFree, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
       hipHostMalloc
 - function: hipMemAllocPitch
+  export: hip_4.2
   params:
     dptr:
       type: hipDeviceptr_t*
@@ -1637,6 +1693,7 @@ items:
     see: hipMalloc, hipFree, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
       hipHostMalloc
 - function: hipFree
+  export: hip_4.2
   params:
     ptr:
       type: void*
@@ -1653,6 +1710,7 @@ items:
     see: hipMalloc, hipMallocPitch, hipMallocArray, hipFreeArray, hipHostFree, hipMalloc3D, hipMalloc3DArray,
       hipHostMalloc
 - function: hipFreeHost
+  export: hip_4.2
   params:
     ptr:
       type: void*
@@ -1666,6 +1724,7 @@ items:
     - code: hipErrorInvalidValue
       when: pointer is invalid, including device pointers allocated with hipMalloc
 - function: hipHostFree
+  export: hip_4.2
   params:
     ptr:
       type: void*
@@ -1683,7 +1742,9 @@ items:
       hipHostMalloc
     ingroup: MemoryD
 - function: hipMemcpy
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -1726,6 +1787,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyWithStream
+  export: hip_4.2
   params:
     dst:
       type: void*
@@ -1758,6 +1820,7 @@ items:
     - hipErrorContextIsDestroyed
     see: hipMemcpy, hipStreamCreate, hipStreamSynchronize, hipStreamDestroy, hipSetDevice, hipLaunchKernelGGL
 - function: hipMemcpyHtoD
+  export: hip_4.2
   params:
     dst:
       type: hipDeviceptr_t
@@ -1785,6 +1848,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyDtoH
+  export: hip_4.2
   params:
     dst:
       type: void*
@@ -1812,6 +1876,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyDtoD
+  export: hip_4.2
   params:
     dst:
       type: hipDeviceptr_t
@@ -1839,6 +1904,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyAtoD
+  export: hip_6.2
   params:
     dstDevice:
       type: hipDeviceptr_t
@@ -1870,6 +1936,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyDtoA
+  export: hip_6.2
   params:
     dstArray:
       type: hipArray_t
@@ -1901,6 +1968,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyAtoA
+  export: hip_6.2
   params:
     dstArray:
       type: hipArray_t
@@ -1936,6 +2004,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyHtoDAsync
+  export: hip_4.2
   params:
     dst:
       type: hipDeviceptr_t
@@ -1967,6 +2036,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyDtoHAsync
+  export: hip_4.2
   params:
     dst:
       type: void*
@@ -1998,6 +2068,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyDtoDAsync
+  export: hip_4.2
   params:
     dst:
       type: hipDeviceptr_t
@@ -2029,6 +2100,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyAtoHAsync
+  export: hip_6.2
   params:
     dstHost:
       type: void*
@@ -2064,6 +2136,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipMemcpyHtoAAsync
+  export: hip_6.2
   params:
     dstArray:
       type: hipArray_t
@@ -2099,6 +2172,7 @@ items:
       hipMemcpyHtoA, hipMemcpyHtoAAsync, hipMemcpyHtoDAsync, hipMemFree, hipMemFreeHost, hipMemGetAddressRange,
       hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer
 - function: hipModuleGetGlobal
+  export: hip_4.2
   params:
     dptr:
       type: hipDeviceptr_t*
@@ -2131,6 +2205,7 @@ items:
       If one of them is NULL, it is ignored and hipSuccess is returned.
     ingroup: Module
 - function: hipGetSymbolAddress
+  export: hip_4.2
   params:
     devPtr:
       type: void**
@@ -2147,6 +2222,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidSymbol
 - function: hipGetSymbolSize
+  export: hip_4.2
   params:
     size:
       type: size_t*
@@ -2162,7 +2238,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGetProcAddress
-  per_thread_stream: true
+  export: hip_6.1
+  per_thread_stream:
+    export: hip_7.2
   params:
     symbol:
       type: const char*
@@ -2195,7 +2273,9 @@ items:
     - hipErrorInvalidValue
     details: Returns hipSuccess if the returned pfn is addressed to the pointer of found driver function.
 - function: hipMemcpyToSymbol
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     symbol:
       type: const void*
@@ -2229,7 +2309,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemcpyToSymbolAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     symbol:
       type: const void*
@@ -2262,7 +2344,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemcpyFromSymbol
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -2292,7 +2376,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemcpyFromSymbolAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: void*
@@ -2325,7 +2411,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemcpyAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -2372,7 +2460,9 @@ items:
       hipMemcpyToArrayAsync, hipMemcpy2DToArrayAsync, hipMemcpyFromArrayAsync, hipMemcpy2DFromArrayAsync,
       hipMemcpyToSymbolAsync, hipMemcpyFromSymbolAsync
 - function: hipMemset
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -2394,6 +2484,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotInitialized
 - function: hipMemsetD8
+  export: hip_4.2
   params:
     dest:
       type: hipDeviceptr_t
@@ -2415,6 +2506,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotInitialized
 - function: hipMemsetD8Async
+  export: hip_4.2
   params:
     dest:
       type: hipDeviceptr_t
@@ -2446,6 +2538,7 @@ items:
       stream argument. If stream is non-zero, the operation may overlap with operations in other
       streams.
 - function: hipMemsetD16
+  export: hip_4.2
   params:
     dest:
       type: hipDeviceptr_t
@@ -2467,6 +2560,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotInitialized
 - function: hipMemsetD16Async
+  export: hip_4.2
   params:
     dest:
       type: hipDeviceptr_t
@@ -2498,6 +2592,7 @@ items:
       stream argument. If stream is non-zero, the operation may overlap with operations in other
       streams.
 - function: hipMemsetD32
+  export: hip_4.2
   params:
     dest:
       type: hipDeviceptr_t
@@ -2519,7 +2614,9 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotInitialized
 - function: hipMemsetAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: void*
@@ -2550,6 +2647,7 @@ items:
       stream argument. If stream is non-zero, the operation may overlap with operations in other
       streams.
 - function: hipMemsetD32Async
+  export: hip_4.2
   params:
     dst:
       type: hipDeviceptr_t
@@ -2580,7 +2678,9 @@ items:
       stream argument. If stream is non-zero, the operation may overlap with operations in other
       streams.
 - function: hipMemset2D
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -2608,7 +2708,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemset2DAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: void*
@@ -2641,7 +2743,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemset3D
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     pitchedDevPtr:
       type: hipPitchedPtr
@@ -2661,7 +2765,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemset3DAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     pitchedDevPtr:
       type: hipPitchedPtr
@@ -2686,6 +2792,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D8
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2714,6 +2821,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D8Async
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2747,6 +2855,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D16
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2776,6 +2885,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D16Async
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2810,6 +2920,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D32
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2839,6 +2950,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemsetD2D32Async
+  export: hip_7.1
   params:
     dst:
       type: hipDeviceptr_t
@@ -2873,6 +2985,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemGetInfo
+  export: hip_4.2
   params:
     free:
       type: size_t*
@@ -2895,6 +3008,7 @@ items:
     warning: On Windows, the free memory only accounts for memory allocated by this process and may be
       optimistic.
 - function: hipMemPtrGetInfo
+  export: hip_4.2
   params:
     ptr:
       type: void*
@@ -2911,6 +3025,7 @@ items:
     - hipErrorInvalidValue
     details: This function gets the allocated shared virtual memory size from memory pointer.
 - function: hipMallocArray
+  export: hip_4.2
   params:
     array:
       type: hipArray_t*
@@ -2941,6 +3056,7 @@ items:
     - hipErrorOutOfMemory
     see: hipMalloc, hipMallocPitch, hipFree, hipFreeArray, hipHostMalloc, hipHostFree
 - function: hipArrayCreate
+  export: hip_4.2
   params:
     pHandle:
       type: hipArray_t*
@@ -2958,6 +3074,7 @@ items:
     - hipErrorNotSupported
     see: hipMallocArray, hipArrayDestroy, hipFreeArray
 - function: hipArrayDestroy
+  export: hip_4.3
   params:
     array:
       type: hipArray_t
@@ -2970,6 +3087,7 @@ items:
     - hipErrorInvalidValue
     see: hipArrayCreate, hipArrayDestroy, hipFreeArray
 - function: hipArray3DCreate
+  export: hip_4.2
   params:
     array:
       type: hipArray_t*
@@ -2987,6 +3105,7 @@ items:
     - hipErrorNotSupported
     see: hipMallocArray, hipArrayDestroy, hipFreeArray
 - function: hipMalloc3D
+  export: hip_4.2
   params:
     pitchedDevPtr:
       type: hipPitchedPtr*
@@ -3004,6 +3123,7 @@ items:
     - hipErrorNotSupported
     see: hipMallocPitch, hipMemGetInfo, hipFree
 - function: hipFreeArray
+  export: hip_4.2
   params:
     array:
       type: hipArray_t
@@ -3017,6 +3137,7 @@ items:
     - hipErrorNotInitialized
     see: hipMalloc, hipMallocPitch, hipFree, hipMallocArray, hipHostMalloc, hipHostFree
 - function: hipMalloc3DArray
+  export: hip_4.2
   params:
     array:
       type: hipArray_t*
@@ -3041,6 +3162,7 @@ items:
     - hipErrorOutOfMemory
     see: hipMalloc, hipMallocPitch, hipFree, hipFreeArray, hipHostMalloc, hipHostFree
 - function: hipArrayGetInfo
+  export: hip_5.6
   params:
     desc:
       type: hipChannelFormatDesc*
@@ -3066,6 +3188,7 @@ items:
     - hipErrorInvalidHandle
     see: hipArrayGetDescriptor, hipArray3DGetDescriptor
 - function: hipArrayGetDescriptor
+  export: hip_5.6
   params:
     pArrayDescriptor:
       type: HIP_ARRAY_DESCRIPTOR*
@@ -3091,6 +3214,7 @@ items:
       hipMemFree, hipMemFreeHost, hipMemGetAddressRange, hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer,
       hipMemsetD8, hipMemsetD16, hipMemsetD32, hipArrayGetInfo
 - function: hipArray3DGetDescriptor
+  export: hip_5.6
   params:
     pArrayDescriptor:
       type: HIP_ARRAY3D_DESCRIPTOR*
@@ -3117,6 +3241,7 @@ items:
       hipMemFree, hipMemFreeHost, hipMemGetAddressRange, hipMemGetInfo, hipMemHostAlloc, hipMemHostGetDevicePointer,
       hipMemsetD8, hipMemsetD16, hipMemsetD32, hipArrayGetInfo
 - function: hipArrayGetPlane
+  export: hip_7.18
   params:
     pPlaneArray:
       type: hipArray_t*
@@ -3141,7 +3266,9 @@ items:
       to cuArrayGetPlane, which succeeds for an array created as multiplanar through the CUDA driver API.'
     see: hipArrayCreate, hipArray3DCreate, hipArrayDestroy
 - function: hipMemcpy2D
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -3198,6 +3325,7 @@ items:
       in undefined behavior.
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpyParam2D
+  export: hip_4.2
   params:
     pCopy:
       type: const hip_Memcpy2D*
@@ -3214,6 +3342,7 @@ items:
     see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol,
       hipMemcpyAsync
 - function: hipMemcpyParam2DAsync
+  export: hip_4.2
   params:
     pCopy:
       type: const hip_Memcpy2D*
@@ -3235,7 +3364,9 @@ items:
     see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol,
       hipMemcpyAsync
 - function: hipMemcpy2DAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: void*
@@ -3302,7 +3433,9 @@ items:
       use hipHostMalloc to allocate host memory that is transferred asynchronously.
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DToArray
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: hipArray_t
@@ -3346,7 +3479,9 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DToArrayAsync
-  per_thread_stream: true
+  export: hip_4.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: hipArray_t
@@ -3395,6 +3530,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DArrayToArray
+  export: hip_6.2
   params:
     dst:
       type: hipArray_t
@@ -3440,6 +3576,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpyToArray
+  export: hip_4.2
   deprecated: true
   params:
     dst:
@@ -3478,7 +3615,9 @@ items:
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
     ingroup: MemoryD
 - function: hipMemcpyFromArray
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   deprecated: true
   params:
     dst:
@@ -3517,7 +3656,9 @@ items:
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
     ingroup: MemoryD
 - function: hipMemcpy2DFromArray
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     dst:
       type: void*
@@ -3561,7 +3702,9 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DFromArrayAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     dst:
       type: void*
@@ -3610,6 +3753,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpyAtoH
+  export: hip_4.2
   params:
     dst:
       type: void*
@@ -3637,6 +3781,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpyHtoA
+  export: hip_4.2
   params:
     dstArray:
       type: hipArray_t
@@ -3664,7 +3809,9 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy3D
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     p:
       type: const struct hipMemcpy3DParms*
@@ -3680,7 +3827,9 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy3DAsync
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     p:
       type: const struct hipMemcpy3DParms*
@@ -3701,6 +3850,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipDrvMemcpy3D
+  export: hip_4.2
   params:
     pCopy:
       type: const HIP_MEMCPY3D*
@@ -3716,6 +3866,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipDrvMemcpy3DAsync
+  export: hip_4.2
   params:
     pCopy:
       type: const HIP_MEMCPY3D*
@@ -3735,6 +3886,7 @@ items:
     - hipErrorInvalidMemcpyDirection
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemGetAddressRange
+  export: hip_4.2
   params:
     pbase:
       type: hipDeviceptr_t*
@@ -3756,6 +3908,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipMemcpyBatchAsync
+  export: hip_7.1
   params:
     dsts:
       type: void**
@@ -3803,6 +3956,7 @@ items:
       On a capturing stream the batch is recorded as a single #hipGraphNodeTypeMemcpyBatch node
       instead of being performed; see #hipMemcpyBatchNodeParams.
 - function: hipExtMemcpyBatchAsync
+  export: hip_7.18
   params:
     dsts:
       type: void**
@@ -3875,6 +4029,7 @@ items:
     warning: This API is marked as Beta. While this feature is complete, it can change and might have
       outstanding issues.
 - function: hipMemcpy3DBatchAsync
+  export: hip_7.1
   params:
     numOps:
       type: size_t
@@ -3905,6 +4060,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipMemcpyWithAttributesAsync
+  export: hip_7.18
   params:
     dst:
       type: void*
@@ -3944,6 +4100,7 @@ items:
       managed memory or memory allocated outside HIP.
     see: hipMemcpy, hipMemcpyAsync, hipMemcpyBatchAsync, hipMemcpy3DWithAttributesAsync
 - function: hipMemcpy3DWithAttributesAsync
+  export: hip_7.18
   params:
     op:
       type: struct hipMemcpy3DBatchOp*
@@ -3971,6 +4128,7 @@ items:
       and @p stream specifies the stream to enqueue the operation in.
     see: hipMemcpy3DBatchAsync, hipMemcpyWithAttributesAsync
 - function: hipMemcpy3DPeer
+  export: hip_7.1
   params:
     p:
       type: hipMemcpy3DPeerParms*
@@ -3983,6 +4141,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidDevice
 - function: hipMemcpy3DPeerAsync
+  export: hip_7.1
   params:
     p:
       type: hipMemcpy3DPeerParms*
@@ -4000,6 +4159,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidDevice
 - function: hipMipmappedArrayGetMemoryRequirements
+  export: hip_7.2
   params:
     memoryRequirements:
       type: hipArrayMemoryRequirements*
@@ -4025,6 +4185,7 @@ items:
       mipmapped array. The returned value in hipArrayMemoryRequirements::alignment represents the
       alignment necessary for mapping the HIP mipmapped array.
 - function: hipArrayGetSparseProperties
+  export: hip_7.18
   params:
     sparseProperties:
       type: hipArraySparseProperties*
@@ -4043,6 +4204,7 @@ items:
     note: 'Sparse HIP arrays are not currently supported on AMD devices; This function always reports
       #hipErrorNotSupported for well-formed arguments.'
 - function: hipArrayGetMemoryRequirements
+  export: hip_7.18
   params:
     memoryRequirements:
       type: hipArrayMemoryRequirements*
