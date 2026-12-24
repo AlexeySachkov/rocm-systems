@@ -432,9 +432,23 @@ describes them, and generates:
   the `hipapigen-api-trace` pre-commit hook.
 - `hip_api_trace_tables.inc` (declarations of the `hip::` implementations and
   the `UpdateDispatchTable()` functions that fill the tables), which clr's
-  `hip_api_trace.cpp` includes. It is a build artifact: building `amdhip64`
-  generates it in the build tree (`hip_api_trace_add_source()`), so clr builds
-  need Python with PyYAML.
+  `hip_api_trace.cpp` includes.
+- `hip_api_entry_points.inc`, the exported HIP API functions, which clr's
+  `hip_table_interface.cpp` includes. Each calls its slot and turns C++
+  exceptions into the return value (`TRY`/`CATCH`, defined by
+  `hip_table_interface.cpp`):
+
+  ```cpp
+  HIP_PUBLIC_API hipError_t hipMalloc(void** ptr, size_t size) {
+    TRY;
+    return hip::GetHipDispatchTable()->hipMalloc_fn(ptr, size);
+    CATCH;
+  }
+  ```
+
+The `.inc` files are build artifacts: building `amdhip64` generates them in
+the build tree (`hip_api_trace_add_source()`), so clr builds need Python with
+PyYAML.
 
 ```yaml
 api: ../hip_runtime_api.yaml       # signatures come from this API spec
@@ -451,11 +465,13 @@ tables:
     doc: HIP API dispatch table
     version: HIP_RUNTIME_API_TABLE # -> HIP_RUNTIME_API_TABLE_{MAJOR,STEP}_VERSION
     major: 0
+    entry_points: true             # an exported function per slot calls it
     steps:                         # step -> slots, in ABI order
       0:
         hipApiName:
         hipChooseDevice:
           implementation: hipChooseDeviceR0600   # hip:: function that fills the slot
+          entry_point: hipChooseDeviceR0600      # exported function that calls it
         hipExtHostAlloc:
           implemented: false                     # the slot is null
       46:
@@ -464,7 +480,10 @@ tables:
 
 A slot is named after an API function; its type is that function's signature
 (no default arguments). `<api>_spt` slots take the signature of `<api>`.
-`STEP_VERSION` is the table's last step.
+`STEP_VERSION` is the table's last step. In tables with `entry_points: true`
+(the runtime and compiler tables, not the tools table), every implemented
+slot has an exported function of the same name that calls it, or the one
+named by `entry_point`, which must have the slot's signature.
 
 The tables are ABI: **only append slots, in a new step**; never reorder, remove
 or change existing slots. The `HIP_ENFORCE_ABI` checks in clr's

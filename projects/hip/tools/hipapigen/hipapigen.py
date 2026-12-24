@@ -140,8 +140,10 @@ def write_or_check(path: Path, text: str, check: bool, source: Path) -> bool:
 
 def cmd_api_trace(args: argparse.Namespace) -> int:
     """Generates clr's dispatch table files from the dispatch table spec."""
-    if not args.header and not args.source:
-        sys.stderr.write("error: api-trace needs --header and/or --source\n")
+    if not args.header and not args.source and not args.entry_points:
+        sys.stderr.write(
+            "error: api-trace needs --header, --source and/or --entry-points\n"
+        )
         return 2
     data, tables = api_trace.load(args.spec)
     name = spec_display_name(args.spec)
@@ -152,6 +154,9 @@ def cmd_api_trace(args: argparse.Namespace) -> int:
     if args.source:
         text = api_trace.generate_source(data, tables, name)
         ok &= write_or_check(args.source, text, args.check, args.spec)
+    if args.entry_points:
+        text = api_trace.generate_entry_points(data, tables, name)
+        ok &= write_or_check(args.entry_points, text, args.check, args.spec)
     return 0 if ok else 1
 
 
@@ -221,6 +226,12 @@ def main(argv: list[str]) -> int:
         "--source",
         type=Path,
         help="Output hip_api_trace_tables.inc (included by hip_api_trace.cpp; a build artifact)",
+    )
+    p.add_argument(
+        "--entry-points",
+        type=Path,
+        help="Output hip_api_entry_points.inc (included by hip_table_interface.cpp; a build "
+        "artifact)",
     )
     p.add_argument(
         "--check",
