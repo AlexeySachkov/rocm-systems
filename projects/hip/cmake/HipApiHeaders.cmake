@@ -21,12 +21,14 @@
 #   hip_api_trace_add_source(<target>)
 #   hip_prof_str_generate(HEADER <path>)
 #   hip_pt_api_generate(HEADER <path>)
+#   hip_exports_generate(MAP <path> EXTRA <path>)
 #
 # Regenerate clr's dispatch table header the same way, and generate the
 # dispatch table code and the exported entry points in the build tree when
 # <target> is built. Regenerate clr's hip_prof_str.h (HIP API callback IDs,
-# argument structs) and amd_hip_runtime_pt_api.h (per-thread default stream
-# variants of the API) the same way.
+# argument structs), amd_hip_runtime_pt_api.h (per-thread default stream
+# variants of the API) and hip_hcc.map.in (the version script of the exported
+# symbols) the same way.
 #
 #   hip_api_headers_generate([API_HEADERS_DIR <dir>])
 #
@@ -190,6 +192,31 @@ function(hip_pt_api_generate)
     OUTPUTS "${ARG_HEADER}"
     COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" pt-api "${spec}"
             --header "${ARG_HEADER}"
+  )
+endfunction()
+
+# Regenerates clr's hip_hcc.map.in (checked in), the version script of the
+# symbols libamdhip64 exports: the HIP API functions, in the versions their
+# spec gives (`export`), and the runtime's other exports (EXTRA, clr's
+# amdhip64_exports.yaml), when they or the generator changed; otherwise does
+# nothing.
+function(hip_exports_generate)
+  cmake_parse_arguments(PARSE_ARGV 0 ARG "" "MAP;EXTRA" "")
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  _hip_api_python(python "hip_hcc.map.in")
+  if(NOT python)
+    return()
+  endif()
+  set(spec "${hip_dir}/api/dispatch/hip_api_trace.yaml")
+  file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
+    "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
+  _hip_api_run_if_stale(
+    STAMP "hip_hcc.map.in"
+    DESCRIPTION "Generating ${ARG_MAP} from the HIP API specs and ${ARG_EXTRA}"
+    INPUTS ${inputs} "${ARG_EXTRA}"
+    OUTPUTS "${ARG_MAP}"
+    COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" exports "${spec}"
+            --extra "${ARG_EXTRA}" --map "${ARG_MAP}"
   )
 endfunction()
 

@@ -112,6 +112,7 @@ CUDA instead. Platform selection is not part of the spec (see
 
 ```yaml
 - function: hipMallocAsync
+  export: hip_5.1                  # the symbol version (see "Exported symbols")
   params:                          # name -> parameter, in declaration order
     dev_ptr:
       type: void**
@@ -129,7 +130,9 @@ CUDA instead. Platform selection is not part of the spec (see
     see: hipFreeAsync
 ```
 
-Optional function keys:
+Every function has `export`: the HIP API consists of the functions the HIP
+runtime exports, and `export` names the symbol version that exports it (see
+[Exported symbols](#exported-symbols)). Optional function keys:
 
 - `return_type`: defaults to `hipError_t`.
 - `deprecated`: see [Deprecation](#deprecation).
@@ -137,7 +140,8 @@ Optional function keys:
 - `body`: function body, for inline C wrappers such as versioned aliases
   (`hipGetDeviceProperties` -> `hipGetDevicePropertiesR0600`).
 - `attributes`: leading `__attribute__((...))` attributes.
-- `per_thread_stream: true`: the HIP runtime also implements `<api>_spt`, the
+- `per_thread_stream: {export: <version>}`: the HIP runtime also implements
+  and exports, in that symbol version, `<api>_spt`, the
   API on the per-thread default stream (hipStreamPerThread). Its parameters
   and defaults are the API's, except that a stream that defaults to the
   legacy default stream defaults to hipStreamPerThread. They are declared in
@@ -455,6 +459,41 @@ IDs are ABI: never change or reuse one; give a new API the next ID. The
 implementation of a traced API names its parameters like the spec: the
 `INIT_<api>_CB_ARGS_DATA` macro, expanded by `HIP_INIT_API` in the
 implementation, reads them by name.
+
+## Exported symbols
+
+The HIP runtime (libamdhip64) exports every function of the HIP API, in the
+symbol version that its spec gives (`export`); the per-thread variant of an
+API in the version that `per_thread_stream` gives; and the functions that the
+dispatch table spec declares (`functions`) that have `export`. The symbols it
+exports besides the API (`__hipOnError`, the `amd_dbgapi_*` build
+information, the C++ overloads of `hip_ext.h`, ...) are listed by clr, in
+`hipamd/src/amdhip64_exports.yaml`:
+
+```yaml
+versions:
+  hip_4.2:
+    symbols:
+    - __hipOnError
+    cxx:                         # extern "C++" patterns
+    - 'hipExtModuleLaunchKernel*'
+  hip_profiler_ext:
+    parent: hip_7.2              # a version that is not hip_<major>.<minor>
+    symbols:
+    - hipProfilerEnableExt
+```
+
+Both generate clr's `src/hip_hcc.map.in`, the library's GNU ld version
+script (`hipapigen.py exports`). clr builds regenerate it when they change
+(`hip_exports_generate()`), and so does the `hipapigen-exports` pre-commit
+hook. The `hip_<major>.<minor>` versions form a chain in numeric order, each
+inheriting the previous one.
+
+Symbol versions are ABI: never move or remove a symbol; export a new API in
+a new version. Every entry point of the dispatch tables (see
+[Dispatch tables](#dispatch-tables)) must be exported, by name or by a
+pattern; a symbol is exported once. Windows builds still use the
+hand-written `src/amdhip.def.in`.
 
 ## Consuming the spec from other generators
 

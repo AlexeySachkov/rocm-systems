@@ -124,3 +124,12 @@ repos:
         entry: python3 projects/hip/tools/hipapigen/hipapigen.py pt-api projects/hip/api/hip_runtime_api.yaml --header projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api.h
         files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api\.h$)
         pass_filenames: false
+      # clr's hip_hcc.map.in is generated from the HIP API specs (`export`) and
+      # clr's amdhip64_exports.yaml.
+      - id: hipapigen-exports
+        name: hipapigen (generate clr's hip_hcc.map.in from projects/hip/api)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hip/tools/hipapigen/hipapigen.py exports projects/hip/api/dispatch/hip_api_trace.yaml --extra projects/clr/hipamd/src/amdhip64_exports.yaml --map projects/clr/hipamd/src/hip_hcc.map.in
+        files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/src/(hip_hcc\.map\.in|amdhip64_exports\.yaml)$)
+        pass_filenames: false

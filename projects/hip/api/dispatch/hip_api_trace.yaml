@@ -16,11 +16,13 @@ versions:
     step: 0
 functions:
   __hipRegisterFatBinary:
+    export: hip_4.2
     return_type: void**
     params:
       data:
         type: const void*
   __hipRegisterFunction:
+    export: hip_4.2
     return_type: void
     params:
       modules:
@@ -44,6 +46,7 @@ functions:
       wSize:
         type: int*
   __hipRegisterManagedVar:
+    export: hip_4.2
     return_type: void
     params:
       hipModule:
@@ -59,6 +62,7 @@ functions:
       align:
         type: unsigned
   __hipRegisterSurface:
+    export: hip_4.2
     return_type: void
     params:
       modules:
@@ -74,6 +78,7 @@ functions:
       ext:
         type: int
   __hipRegisterTexture:
+    export: hip_4.2
     return_type: void
     params:
       modules:
@@ -91,6 +96,7 @@ functions:
       ext:
         type: int
   __hipRegisterVar:
+    export: hip_4.2
     return_type: void
     params:
       modules:
@@ -119,23 +125,27 @@ functions:
   __hipTriggerReportDevices:
     return_type: void
   __hipUnregisterFatBinary:
+    export: hip_4.2
     return_type: void
     params:
       modules:
         type: void**
   hipChooseDevice:
+    export: hip_4.2
     params:
       device:
         type: int*
       prop:
         type: const hipDeviceProp_tR0600*
   hipChooseDeviceR0000:
+    export: hip_4.2
     params:
       device:
         type: int*
       properties:
         type: const hipDeviceProp_tR0000*
   hipCreateChannelDesc:
+    export: hip_4.2
     return_type: hipChannelFormatDesc
     params:
       x:
@@ -157,6 +167,7 @@ functions:
       flags:
         type: unsigned int
   hipExtModuleLaunchKernel:
+    export: hip_4.2
     params:
       f:
         type: hipFunction_t
@@ -187,6 +198,7 @@ functions:
       flags:
         type: uint32_t
   hipGLGetDevices:
+    export: hip_4.3
     params:
       pHipDeviceCount:
         type: unsigned int*
@@ -197,12 +209,14 @@ functions:
       deviceList:
         type: hipGLDeviceList
   hipGetDevicePropertiesR0000:
+    export: hip_4.2
     params:
       prop:
         type: hipDeviceProp_tR0000*
       device:
         type: int
   hipGraphicsGLRegisterBuffer:
+    export: hip_4.3
     params:
       resource:
         type: hipGraphicsResource**
@@ -211,6 +225,7 @@ functions:
       flags:
         type: unsigned int
   hipGraphicsGLRegisterImage:
+    export: hip_4.5
     params:
       resource:
         type: hipGraphicsResource**

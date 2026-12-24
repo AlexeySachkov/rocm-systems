@@ -60,6 +60,9 @@ hip_api_trace_generate(
 # So is the header of the per-thread default stream variants of the API.
 hip_pt_api_generate(
   HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/hip/amd_detail/amd_hip_runtime_pt_api.h")
+# And the version script of the exported symbols.
+hip_exports_generate(MAP "${CMAKE_CURRENT_SOURCE_DIR}/src/hip_hcc.map.in"
+                     EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/src/amdhip64_exports.yaml")
 if(NOT HIP_COMMON_INCLUDE_DIR)
   hip_api_include_dir(HIP_COMMON_INCLUDE_DIR)
 endif()

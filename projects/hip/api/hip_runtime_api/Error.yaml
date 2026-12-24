@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipGetLastError
+  export: hip_4.2
   doc: 'Return last error returned by any HIP runtime API call and resets the stored error code to #hipSuccess'
   doxygen:
     returns: return code from last HIP called from the active host thread
@@ -21,6 +22,7 @@ items:
       thread, and then resets the saved error to #hipSuccess.
     see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipExtGetLastError
+  export: hip_6.0
   doc: 'Return last error returned by any HIP runtime API call and resets the stored error code to #hipSuccess'
   doxygen:
     returns: return code from last HIP called from the active host thread
@@ -29,6 +31,7 @@ items:
       thread, and then resets the saved error to #hipSuccess.
     see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipPeekAtLastError
+  export: hip_4.2
   doc: Return last error returned by any HIP runtime API call.
   doxygen:
     returns:
@@ -38,6 +41,7 @@ items:
       thread. Unlike hipGetLastError, this function does not reset the saved error code.
     see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipGetErrorName
+  export: hip_4.2
   return_type: const char*
   params:
     hip_error:
@@ -48,6 +52,7 @@ items:
     returns: const char pointer to the NULL-terminated error name
     see: hipGetErrorString, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipGetErrorString
+  export: hip_4.2
   return_type: const char*
   params:
     hipError:
@@ -58,6 +63,7 @@ items:
     returns: const char pointer to the NULL-terminated error string
     see: hipGetErrorName, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipDrvGetErrorName
+  export: hip_5.3
   params:
     hipError:
       type: hipError_t
@@ -74,6 +80,7 @@ items:
     - hipErrorInvalidValue
     see: hipGetErrorName, hipGetLastError, hipPeakAtLastError, hipError_t
 - function: hipDrvGetErrorString
+  export: hip_5.3
   params:
     hipError:
       type: hipError_t

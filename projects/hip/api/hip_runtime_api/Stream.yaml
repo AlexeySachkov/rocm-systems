@@ -17,6 +17,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipStreamCreate
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t*
@@ -36,6 +37,7 @@ items:
     see: hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamSynchronize, hipStreamWaitEvent,
       hipStreamDestroy
 - function: hipStreamCreateWithFlags
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t*
@@ -61,6 +63,7 @@ items:
       and #hipStreamNonBlocking.
     see: hipStreamCreate, hipStreamCreateWithPriority, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy.
 - function: hipStreamCreateWithPriority
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t*
@@ -93,6 +96,7 @@ items:
     warning: Stream priority is currently disabled to avoid queue-priority-related issues in KFD.
     see: hipStreamCreate, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy
 - function: hipDeviceGetStreamPriorityRange
+  export: hip_4.2
   params:
     leastPriority:
       type: int*
@@ -116,6 +120,7 @@ items:
       automatically clamped to within the valid range.
     warning: Stream priority is currently disabled to avoid queue-priority-related issues in KFD.
 - function: hipStreamDestroy
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t
@@ -137,7 +142,9 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamQuery, hipStreamWaitEvent,
       hipStreamSynchronize
 - function: hipStreamQuery
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     stream:
       type: hipStream_t
@@ -157,7 +164,9 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamSynchronize,
       hipStreamDestroy
 - function: hipStreamSynchronize
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     stream:
       type: hipStream_t
@@ -180,7 +189,9 @@ items:
       active or blocking.
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamDestroy
 - function: hipStreamWaitEvent
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     stream:
       type: hipStream_t
@@ -232,7 +243,9 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamSynchronize,
       hipStreamDestroy
 - function: hipStreamGetFlags
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     stream:
       type: hipStream_t
@@ -250,6 +263,7 @@ items:
     - hipErrorInvalidHandle
     see: hipStreamCreateWithFlags
 - function: hipStreamGetId
+  export: hip_7.1
   params:
     stream:
       type: hipStream_t
@@ -267,7 +281,9 @@ items:
     - hipErrorInvalidHandle
     see: hipStreamCreateWithFlags, hipStreamGetFlags, hipStreamCreateWithPriority, hipStreamGetPriority
 - function: hipStreamGetPriority
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     stream:
       type: hipStream_t
@@ -287,6 +303,7 @@ items:
       KFD.
     see: hipStreamCreateWithPriority
 - function: hipStreamGetDevice
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t
@@ -308,6 +325,7 @@ items:
     - hipErrorInvalidContext
     see: hipStreamCreate, hipStreamDestroy, hipDeviceGetStreamPriorityRange
 - function: hipExtStreamCreateWithCUMask
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t*
@@ -337,6 +355,7 @@ items:
       out-of-scope. To release the memory used by the stream, application must call hipStreamDestroy.
     see: hipStreamCreate, hipStreamSynchronize, hipStreamWaitEvent, hipStreamDestroy
 - function: hipExtStreamGetCUMask
+  export: hip_4.2
   params:
     stream:
       type: hipStream_t
@@ -363,7 +382,9 @@ items:
   type: void (*)(hipStream_t stream, hipError_t status, void* userData)
   doc: Stream CallBack struct
 - function: hipStreamAddCallback
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -392,6 +413,7 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamQuery, hipStreamSynchronize, hipStreamWaitEvent,
       hipStreamDestroy, hipStreamCreateWithPriority
 - function: hipStreamSetAttribute
+  export: hip_7.1
   params:
     stream:
       type: hipStream_t
@@ -412,6 +434,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidResourceHandle
 - function: hipStreamGetAttribute
+  export: hip_7.1
   params:
     stream:
       type: hipStream_t
@@ -432,6 +455,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidResourceHandle
 - function: hipStreamCopyAttributes
+  export: hip_7.2
   params:
     dst:
       type: hipStream_t

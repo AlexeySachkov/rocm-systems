@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipCreateTextureObject
+  export: hip_4.2
   params:
     pTexObject:
       type: hipTextureObject_t*
@@ -40,6 +41,7 @@ items:
     note: 3D linear filter isn't supported on GFX90A boards, on which the API @p hipCreateTextureObject
       will return hipErrorNotSupported.
 - function: hipDestroyTextureObject
+  export: hip_4.2
   params:
     textureObject:
       type: hipTextureObject_t
@@ -51,6 +53,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGetChannelDesc
+  export: hip_4.2
   params:
     desc:
       type: hipChannelFormatDesc*
@@ -66,6 +69,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGetTextureObjectResourceDesc
+  export: hip_4.2
   params:
     pResDesc:
       type: hipResourceDesc*
@@ -81,6 +85,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGetTextureObjectResourceViewDesc
+  export: hip_4.2
   params:
     pResViewDesc:
       type: struct hipResourceViewDesc*
@@ -96,6 +101,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGetTextureObjectTextureDesc
+  export: hip_4.2
   params:
     pTexDesc:
       type: hipTextureDesc*
@@ -111,6 +117,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipTexObjectCreate
+  export: hip_4.2
   params:
     pTexObject:
       type: hipTextureObject_t*
@@ -134,6 +141,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipTexObjectDestroy
+  export: hip_4.2
   params:
     texObject:
       type: hipTextureObject_t
@@ -145,6 +153,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipTexObjectGetResourceDesc
+  export: hip_4.2
   params:
     pResDesc:
       type: HIP_RESOURCE_DESC*
@@ -161,6 +170,7 @@ items:
     - hipErrorNotSupported
     - hipErrorInvalidValue
 - function: hipTexObjectGetResourceViewDesc
+  export: hip_4.2
   params:
     pResViewDesc:
       type: HIP_RESOURCE_VIEW_DESC*
@@ -177,6 +187,7 @@ items:
     - hipErrorNotSupported
     - hipErrorInvalidValue
 - function: hipTexObjectGetTextureDesc
+  export: hip_4.2
   params:
     pTexDesc:
       type: HIP_TEXTURE_DESC*
@@ -193,6 +204,7 @@ items:
     - hipErrorNotSupported
     - hipErrorInvalidValue
 - function: hipMallocMipmappedArray
+  export: hip_4.2
   params:
     mipmappedArray:
       type: hipMipmappedArray_t*
@@ -223,6 +235,7 @@ items:
     - hipErrorMemoryAllocation
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipFreeMipmappedArray
+  export: hip_4.2
   params:
     mipmappedArray:
       type: hipMipmappedArray_t
@@ -235,6 +248,7 @@ items:
     - hipErrorInvalidValue
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipGetMipmappedArrayLevel
+  export: hip_4.2
   params:
     levelArray:
       type: hipArray_t*
@@ -255,6 +269,7 @@ items:
     - hipErrorInvalidValue
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayCreate
+  export: hip_4.2
   params:
     pHandle:
       type: hipMipmappedArray_t*
@@ -276,6 +291,7 @@ items:
     - hipErrorInvalidValue
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayDestroy
+  export: hip_4.2
   params:
     hMipmappedArray:
       type: hipMipmappedArray_t
@@ -288,6 +304,7 @@ items:
     - hipErrorInvalidValue
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayGetLevel
+  export: hip_4.2
   params:
     pLevelArray:
       type: hipArray_t*
@@ -315,6 +332,7 @@ items:
     ingroup: Texture
   items:
   - function: hipBindTextureToMipmappedArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -335,6 +353,7 @@ items:
       - hipSuccess
       - hipErrorInvalidValue
   - function: hipGetTextureReference
+    export: hip_4.2
     deprecated: true
     params:
       texref:
@@ -352,6 +371,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefGetBorderColor
+    export: hip_4.2
     deprecated: true
     params:
       pBorderColor:
@@ -369,6 +389,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefGetArray
+    export: hip_4.2
     deprecated: true
     params:
       pArray:
@@ -386,6 +407,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetAddressMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -407,6 +429,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -428,6 +451,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -445,6 +469,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetFlags
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -462,6 +487,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetFormat
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -483,6 +509,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipBindTexture
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -514,6 +541,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipBindTexture2D
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -552,6 +580,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipBindTextureToArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -574,6 +603,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipGetTextureAlignmentOffset
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -592,6 +622,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipUnbindTexture
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -606,6 +637,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetAddress
+    export: hip_4.2
     deprecated: true
     params:
       dev_ptr:
@@ -624,6 +656,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetAddressMode
+    export: hip_4.2
     deprecated: true
     params:
       pam:
@@ -646,6 +679,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       pfm:
@@ -664,6 +698,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetFlags
+    export: hip_4.2
     deprecated: true
     params:
       pFlags:
@@ -682,6 +717,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetFormat
+    export: hip_4.2
     deprecated: true
     params:
       pFormat:
@@ -704,6 +740,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetMaxAnisotropy
+    export: hip_4.2
     deprecated: true
     params:
       pmaxAnsio:
@@ -721,6 +758,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetMipmapFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       pfm:
@@ -738,6 +776,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetMipmapLevelBias
+    export: hip_4.2
     deprecated: true
     params:
       pbias:
@@ -755,6 +794,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetMipmapLevelClamp
+    export: hip_4.2
     deprecated: true
     params:
       pminMipmapLevelClamp:
@@ -776,6 +816,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefGetMipMappedArray
+    export: hip_4.2
     deprecated: true
     params:
       pArray:
@@ -794,6 +835,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetAddress
+    export: hip_4.2
     deprecated: true
     params:
       ByteOffset:
@@ -819,6 +861,7 @@ items:
       - hipErrorInvalidValue
       warning: This API is deprecated.
   - function: hipTexRefSetAddress2D
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -845,6 +888,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetMaxAnisotropy
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -863,6 +907,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetBorderColor
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -881,6 +926,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetMipmapFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -899,6 +945,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetMipmapLevelBias
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -917,6 +964,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetMipmapLevelClamp
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -939,6 +987,7 @@ items:
       - hipErrorNotSupported
       warning: This API is deprecated.
   - function: hipTexRefSetMipmappedArray
+    export: hip_4.2
     deprecated: true
     params:
       texRef:

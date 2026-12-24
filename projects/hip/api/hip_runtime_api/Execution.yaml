@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipFuncSetAttribute
+  export: hip_4.2
   params:
     func:
       type: const void*
@@ -36,6 +37,7 @@ items:
       Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
       ignored on those architectures.
 - function: hipKernelSetAttribute
+  export: hip_7.2
   params:
     attrib:
       type: hipFunction_attribute
@@ -65,6 +67,7 @@ items:
     note: AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on
       those architectures.
 - function: hipKernelSetAttributeForDevice
+  export: hip_7.16
   params:
     kernel:
       type: hipKernel_t
@@ -105,6 +108,7 @@ items:
     note: On AMD devices, non-portable cluster size and cluster scheduling policy are stored for readback
       but may not affect dispatch.
 - function: hipKernelGetFunction
+  export: hip_7.2
   params:
     pFunc:
       type: hipFunction_t*
@@ -121,6 +125,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotFound
 - function: hipKernelSetCacheConfig
+  export: hip_7.18
   params:
     kernel:
       type: hipKernel_t
@@ -164,6 +169,7 @@ items:
       The call does nothing on devices whose carveout is fixed.
     see: hipKernelSetAttributeForDevice
 - function: hipFuncSetCacheConfig
+  export: hip_4.2
   params:
     func:
       type: const void*
@@ -181,6 +187,7 @@ items:
     note: AMD devices and some Nvidia GPUS do not support reconfigurable cache. This hint is ignored on
       those architectures.
 - function: hipFuncSetSharedMemConfig
+  export: hip_4.2
   params:
     func:
       type: const void*

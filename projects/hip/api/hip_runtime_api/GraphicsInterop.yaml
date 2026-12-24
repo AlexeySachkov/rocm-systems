@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipGraphicsMapResources
+  export: hip_4.3
   params:
     count:
       type: int
@@ -35,6 +36,7 @@ items:
     - hipErrorUnknown
     - hipErrorInvalidResourceHandle
 - function: hipGraphicsSubResourceGetMappedArray
+  export: hip_4.5
   params:
     array:
       type: hipArray_t*
@@ -59,6 +61,7 @@ items:
     - hipErrorInvalidValue
     note: In this API, the value of arrayIndex higher than zero is currently not supported.
 - function: hipGraphicsResourceGetMappedPointer
+  export: hip_4.3
   params:
     devPtr:
       type: void**
@@ -78,6 +81,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphicsUnmapResources
+  export: hip_4.3
   params:
     count:
       type: int
@@ -100,6 +104,7 @@ items:
     - hipErrorUnknown
     - hipErrorContextIsDestroyed
 - function: hipGraphicsUnregisterResource
+  export: hip_4.3
   params:
     resource:
       type: hipGraphicsResource_t
