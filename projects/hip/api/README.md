@@ -160,6 +160,15 @@ Optional function keys:
   (`hipGetDeviceProperties` -> `hipGetDevicePropertiesR0600`). Other inline
   helpers (`make_hipPos`, ...) are not API and are written by hand.
 - `attributes`: leading `__attribute__((...))` attributes.
+- `per_thread_stream: true`: the HIP runtime also implements `<api>_spt`, the
+  API on the per-thread default stream (hipStreamPerThread). Its parameters
+  and defaults are the API's, except that a stream that defaults to the
+  legacy default stream defaults to hipStreamPerThread. They are declared in
+  clr's generated `hip/amd_detail/amd_hip_runtime_pt_api.h`, which also maps
+  the API to its variant when the application defines
+  `HIP_API_PER_THREAD_DEFAULT_STREAM`; clr builds regenerate it when the spec
+  changes, and so does the `hipapigen-pt-api` pre-commit hook. The dispatch
+  table spec can only have `<api>_spt` slots for these APIs.
 
 `params` maps each parameter name to its `type` and optional `dir`,
 `default` and `doc`, in declaration order. Omit it for functions
@@ -469,7 +478,8 @@ HipDispatchTable:
 ```
 
 A slot's type is its function's signature (no default arguments); `<api>_spt`
-slots take the signature of `<api>`. An empty slot keeps the layout of a table
+slots are the per-thread default stream variants of the APIs marked
+`per_thread_stream` (see [Functions](#functions)). An empty slot keeps the layout of a table
 after its API was phased out: the API stays in the spec, in a file marked
 `phased_out: true` (`PhasedOut.yaml`), which no header declares and the
 runtime does not export. `HipToolsDispatchTable` (callbacks between the
