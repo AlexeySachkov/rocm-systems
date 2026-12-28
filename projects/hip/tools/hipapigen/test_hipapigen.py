@@ -386,9 +386,16 @@ class ApiTraceTest(unittest.TestCase):
         self.assertEqual(
             api_trace.generate_header(data, tables, name), header.read_text()
         )
-        # The dispatch table code is a build artifact; it must generate.
+        # The dispatch table code and the entry points are build artifacts; they
+        # must generate.
         source = api_trace.generate_source(data, tables, name)
         self.assertEqual(source.count("void UpdateDispatchTable("), len(tables))
+        entry = api_trace.generate_entry_points(data, tables, name)
+        self.assertIn(
+            "HIP_PUBLIC_API hipError_t hipMalloc(void** ptr, size_t size) {", entry
+        )
+        self.assertIn("HIP_PUBLIC_API hipError_t hipChooseDeviceR0600(", entry)
+        self.assertNotIn("__hipReportDevices", entry)  # tools table: no entry points
 
     def test_generation(self):
         data, tables = load_tables(
@@ -415,6 +422,32 @@ class ApiTraceTest(unittest.TestCase):
         self.assertIn("hipError_t hipA_spt(int p);", source)
         self.assertIn("table->hipB_fn = hip::hipB_R1;", source)
         self.assertIn("table->hipGone_fn = nullptr;", source)
+
+    def test_entry_points(self):
+        data, tables = load_tables(
+            "HipDispatchTable:\n- hipA\n- hipB:\n    implementation: hipB_R1\n"
+            "- hipGone:\n    empty: true\n"
+        )
+        entry = api_trace.generate_entry_points(data, tables, "t")
+        self.assertIn(
+            "HIP_PUBLIC_API hipError_t hipA(int p) {\n"
+            "  TRY;\n"
+            "  return hip::GetHipDispatchTable()->hipA_fn(p);\n"
+            "  CATCH;\n"
+            "}\n",
+            entry,
+        )
+        # The exported function that calls a slot is named after its implementation;
+        # other return types return a value on exceptions.
+        self.assertIn(
+            "HIP_PUBLIC_API const char* hipB_R1(void) {\n"
+            "  TRY;\n"
+            "  return hip::GetHipDispatchTable()->hipB_fn();\n"
+            "  CATCHRET(const char*);\n"
+            "}\n",
+            entry,
+        )
+        self.assertNotIn("hipGone", entry)  # empty slot
 
     def test_errors(self):
         for tables_yaml in (

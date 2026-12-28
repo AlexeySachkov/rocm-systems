@@ -9,8 +9,9 @@ ABI: slots are only ever appended. The dispatch table file lists the slots of
 each table, in order; the signatures come from the HIP API spec.
 
 Generates clr's hip_api_trace.hpp (version macros, slot typedefs, table
-structs) and hip_api_trace_tables.inc (declarations of the hip::
-implementations and the functions that fill the tables).
+structs), hip_api_trace_tables.inc (declarations of the hip::
+implementations and the functions that fill the tables) and
+hip_api_entry_points.inc (the exported API functions, which call the tables).
 """
 
 import os
@@ -36,14 +37,16 @@ class TableInfo:
     # need no versioning: the macros are frozen, for compatibility
     # (hip_api_trace.hpp is public).
     step: int
+    # The HIP runtime exports a function per (non-empty) slot that calls it.
+    entry_points: bool
 
 
 TABLES = {
     "HipCompilerDispatchTable": TableInfo(
-        "HIP_COMPILER_API_TABLE", "HIP Compiler dispatch table", 0
+        "HIP_COMPILER_API_TABLE", "HIP Compiler dispatch table", 0, entry_points=True
     ),
     "HipDispatchTable": TableInfo(
-        "HIP_RUNTIME_API_TABLE", "HIP API dispatch table", 46
+        "HIP_RUNTIME_API_TABLE", "HIP API dispatch table", 46, entry_points=True
     ),
 }
 # The versions of the set of dispatch table structs, from the hand-written
@@ -56,6 +59,8 @@ class Slot:
     def __init__(self, name: str, opts: dict, fn: dict | None, impl_fn: dict | None):
         self.name = name
         self.empty = bool(opts.get("empty"))
+        # The function that fills the slot; in tables with entry points, the
+        # exported function that calls it is named after it too.
         self.implementation = None if self.empty else opts.get("implementation", name)
         # Declares the slot type (the implementation's signature; for an empty
         # slot, its phased-out function's).
@@ -71,6 +76,7 @@ class Table:
         self.version = info.version
         self.major = 0
         self.step = info.step
+        self.entry_points = info.entry_points
         self.slots = slots
 
 
@@ -255,6 +261,40 @@ def generate_source(data: dict, tables: list[Table], spec_name: str) -> str:
             out.append(line)
         out += ["}", ""]
     out += ["}  // namespace", "}  // namespace hip"]
+    return "\n".join(out) + "\n"
+
+
+def generate_entry_points(data: dict, tables: list[Table], spec_name: str) -> str:
+    """The exported functions of the HIP API: each calls its dispatch table slot.
+
+    For the non-empty slots of the tables with entry points; the function is
+    named after the slot's implementation (hipChooseDeviceR0600 calls the
+    hipChooseDevice slot). TRY/CATCH/CATCHRET (defined by
+    hip_table_interface.cpp) turn exceptions into the API's return value.
+    """
+    out = [LICENSE, "", _banner(spec_name), ""]
+    out += [
+        "// Included by hip_table_interface.cpp: the exported HIP API functions, each calling its",
+        "// dispatch table slot.",
+    ]
+    for t in tables:
+        if not t.entry_points:
+            continue
+        out += ["", f"// {t.name}"]
+        for s in t.slots:
+            if s.implementation is None:
+                continue
+            fn = s.impl_function
+            ret = _return_type(fn)
+            args = [p["name"] for p in spec.params_of(fn)]
+            out.append("")
+            out += wrap_call(
+                f"HIP_PUBLIC_API {ret} {s.implementation}(", _params(fn), ") {"
+            )
+            out.append("  TRY;")
+            out += wrap_call(f"  return hip::Get{t.name}()->{s.name}_fn(", args, ");")
+            out.append("  CATCH;" if ret == "hipError_t" else f"  CATCHRET({ret});")
+            out.append("}")
     return "\n".join(out) + "\n"
 
 
