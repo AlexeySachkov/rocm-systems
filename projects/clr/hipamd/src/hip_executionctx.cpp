@@ -584,11 +584,11 @@ hipError_t hipDevResourceGenerateDesc(hipDevResourceDesc_t* phDesc, hipDevResour
 // ---------------------------------------------------------------------------
 // Context Lifecycle
 // ---------------------------------------------------------------------------
-hipError_t hipGreenCtxCreate(hipExecutionCtx_t* phCtx, hipDevResourceDesc_t desc,
-                              int device, unsigned int flags) {
-  HIP_INIT_API(hipGreenCtxCreate, phCtx, desc, device, flags);
+hipError_t hipGreenCtxCreate(hipExecutionCtx_t* ctx, hipDevResourceDesc_t desc, int device,
+                             unsigned int flags) {
+  HIP_INIT_API(hipGreenCtxCreate, ctx, desc, device, flags);
 
-  if (phCtx == nullptr || desc == nullptr || flags != 0) {
+  if (ctx == nullptr || desc == nullptr || flags != 0) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -621,7 +621,7 @@ hipError_t hipGreenCtxCreate(hipExecutionCtx_t* phCtx, hipDevResourceDesc_t desc
     g_devices[device]->release();
     HIP_RETURN(err);
   }
-  *phCtx = reinterpret_cast<hipExecutionCtx_t>(greenCtx);
+  *ctx = reinterpret_cast<hipExecutionCtx_t>(greenCtx);
   HIP_RETURN(hipSuccess);
 }
 

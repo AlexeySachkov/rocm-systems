@@ -62,13 +62,13 @@ const std::string& FunctionName(const hipFunction_t f) {
   return hip::asKernel(f)->name();
 }
 
-hipError_t hipModuleUnload(hipModule_t hmod) {
-  HIP_INIT_API(hipModuleUnload, hmod);
-  if (hmod == nullptr) {
+hipError_t hipModuleUnload(hipModule_t module) {
+  HIP_INIT_API(hipModuleUnload, module);
+  if (module == nullptr) {
     HIP_RETURN(hipErrorInvalidResourceHandle);
   }
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  HIP_RETURN(PlatformState::Instance().UnloadModule(hmod));
+  HIP_RETURN(PlatformState::Instance().UnloadModule(module));
 }
 hipError_t hipModuleLoadFatBinary(hipModule_t* module, const void* fatbin) {
   HIP_INIT_API(hipModuleLoadFatBinary, module, fatbin);
@@ -88,7 +88,7 @@ hipError_t hipModuleLoadData(hipModule_t* module, const void* image) {
 }
 
 hipError_t hipModuleLoadDataEx(hipModule_t* module, const void* image, unsigned int numOptions,
-                               hipJitOption* options, void** optionsValues) {
+                               hipJitOption* options, void** optionValues) {
   /* TODO: Pass options to Program */
   HIP_INIT_API(hipModuleLoadDataEx, module, image);
   HIP_RETURN(PlatformState::Instance().LoadModule(module, 0, image));
@@ -98,18 +98,18 @@ extern hipError_t __hipExtractCodeObjectFromFatBinary(
     const void* data, const std::vector<std::string>& devices,
     std::vector<std::pair<const void*, size_t>>& code_objs);
 
-hipError_t hipModuleGetFunction(hipFunction_t* hfunc, hipModule_t hmod, const char* name) {
-  HIP_INIT_API(hipModuleGetFunction, hfunc, hmod, name);
+hipError_t hipModuleGetFunction(hipFunction_t* function, hipModule_t module, const char* kname) {
+  HIP_INIT_API(hipModuleGetFunction, function, module, kname);
 
-  if (hfunc == nullptr || name == nullptr || strlen(name) == 0) {
+  if (function == nullptr || kname == nullptr || strlen(kname) == 0) {
     HIP_RETURN(hipErrorInvalidValue);
   }
-  if (hmod == nullptr) {
+  if (module == nullptr) {
     HIP_RETURN(hipErrorInvalidResourceHandle);
   }
 
-  if (hipSuccess != PlatformState::Instance().GetDynFunc(hfunc, hmod, name)) {
-    LogPrintfInfo("Cannot find the function: %s for module: 0x%x", name, hmod);
+  if (hipSuccess != PlatformState::Instance().GetDynFunc(function, module, kname)) {
+    LogPrintfInfo("Cannot find the function: %s for module: 0x%x", kname, module);
     hip::tls.last_command_error_ = hipErrorNotFound;
     return hipErrorNotFound;
   }
@@ -310,14 +310,14 @@ hipError_t hipFuncSetAttribute(const void* func, hipFuncAttribute attr, int valu
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipFuncSetCacheConfig(const void* func, hipFuncCache_t cacheConfig) {
-  HIP_INIT_API(hipFuncSetCacheConfig, cacheConfig);
+hipError_t hipFuncSetCacheConfig(const void* func, hipFuncCache_t config) {
+  HIP_INIT_API(hipFuncSetCacheConfig, config);
 
   if (func == nullptr) {
     HIP_RETURN(hipErrorInvalidDeviceFunction);
   }
-  if (cacheConfig != hipFuncCachePreferNone && cacheConfig != hipFuncCachePreferShared &&
-      cacheConfig != hipFuncCachePreferL1 && cacheConfig != hipFuncCachePreferEqual) {
+  if (config != hipFuncCachePreferNone && config != hipFuncCachePreferShared &&
+      config != hipFuncCachePreferL1 && config != hipFuncCachePreferEqual) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -328,7 +328,7 @@ hipError_t hipFuncSetCacheConfig(const void* func, hipFuncCache_t cacheConfig) {
     HIP_RETURN(status);
   }
   d_kernel->workGroupInfo()->groupMemCarveout_ =
-      amd::funcCacheToCarveoutPercent(static_cast<uint32_t>(cacheConfig));
+      amd::funcCacheToCarveoutPercent(static_cast<uint32_t>(config));
   d_kernel->workGroupInfo()->hasFuncPreferredShmemCarveout_ = true;
 
   HIP_RETURN(hipSuccess);
@@ -809,20 +809,20 @@ hipError_t ihipModuleLaunchKernel(hipFunction_t f, amd::LaunchParams& launch_par
 
 hipError_t hipModuleLaunchKernel(hipFunction_t f, uint32_t gridDimX, uint32_t gridDimY,
                                  uint32_t gridDimZ, uint32_t blockDimX, uint32_t blockDimY,
-                                 uint32_t blockDimZ, uint32_t sharedMemBytes, hipStream_t hStream,
+                                 uint32_t blockDimZ, uint32_t sharedMemBytes, hipStream_t stream,
                                  void** kernelParams, void** extra) {
   HIP_INIT_API(hipModuleLaunchKernel, f, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY,
-               blockDimZ, sharedMemBytes, hStream, kernelParams, extra);
+               blockDimZ, sharedMemBytes, stream, kernelParams, extra);
 
-  if (!hip::isValid(hStream)) {
+  if (!hip::isValid(stream)) {
     HIP_RETURN(hipErrorContextIsDestroyed);
   }
-  CHECK_STREAM_DETACHED_API(hStream);
+  CHECK_STREAM_DETACHED_API(stream);
 
-  int deviceId = hip::Stream::DeviceId(hStream);
+  int deviceId = hip::Stream::DeviceId(stream);
   const amd::Device* device = g_devices[deviceId]->devices()[0];
 
-  STREAM_CAPTURE(hipModuleLaunchKernel, hStream, f, gridDimX, gridDimY, gridDimZ, blockDimX,
+  STREAM_CAPTURE(hipModuleLaunchKernel, stream, f, gridDimX, gridDimY, gridDimZ, blockDimX,
                  blockDimY, blockDimZ, sharedMemBytes, kernelParams, extra);
 
   amd::HIPLaunchParams launch_params(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ,
@@ -846,8 +846,8 @@ hipError_t hipModuleLaunchKernel(hipFunction_t f, uint32_t gridDimX, uint32_t gr
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  HIP_RETURN(ihipModuleLaunchKernel(f, launch_params, hStream, kernelParams, extra, nullptr,
-                                    nullptr));
+  HIP_RETURN(
+      ihipModuleLaunchKernel(f, launch_params, stream, kernelParams, extra, nullptr, nullptr));
 }
 
 hipError_t hipExtModuleLaunchKernel(hipFunction_t f, uint32_t globalWorkSizeX,
@@ -902,20 +902,21 @@ hipError_t hipExtModuleLaunchKernel(hipFunction_t f, uint32_t globalWorkSizeX,
 
 hipError_t hipHccModuleLaunchKernel(hipFunction_t f, uint32_t globalWorkSizeX,
                                     uint32_t globalWorkSizeY, uint32_t globalWorkSizeZ,
-                                    uint32_t blockDimX, uint32_t blockDimY, uint32_t blockDimZ,
-                                    size_t sharedMemBytes, hipStream_t hStream, void** kernelParams,
-                                    void** extra, hipEvent_t startEvent, hipEvent_t stopEvent) {
+                                    uint32_t localWorkSizeX, uint32_t localWorkSizeY,
+                                    uint32_t localWorkSizeZ, size_t sharedMemBytes,
+                                    hipStream_t hStream, void** kernelParams, void** extra,
+                                    hipEvent_t startEvent, hipEvent_t stopEvent) {
   HIP_INIT_API(hipHccModuleLaunchKernel, f, globalWorkSizeX, globalWorkSizeY, globalWorkSizeZ,
-               blockDimX, blockDimY, blockDimZ, sharedMemBytes, hStream, kernelParams, extra,
-               startEvent, stopEvent);
+               localWorkSizeX, localWorkSizeY, localWorkSizeZ, sharedMemBytes, hStream,
+               kernelParams, extra, startEvent, stopEvent);
 
   CHECK_STREAM_DETACHED_API(hStream);
 
   int deviceId = hip::Stream::DeviceId(hStream);
   const amd::Device* device = g_devices[deviceId]->devices()[0];
-  amd::LaunchParams launch_params(globalWorkSizeX, globalWorkSizeY, globalWorkSizeZ, blockDimX,
-                                  blockDimY, blockDimZ, sharedMemBytes, *device, 1, 1, 1, 1, 1, 1,
-                                  false);
+  amd::LaunchParams launch_params(globalWorkSizeX, globalWorkSizeY, globalWorkSizeZ, localWorkSizeX,
+                                  localWorkSizeY, localWorkSizeZ, sharedMemBytes, *device, 1, 1, 1,
+                                  1, 1, 1, false);
 
   HIP_RETURN(ihipModuleLaunchKernel(f, launch_params, hStream, kernelParams, extra, startEvent,
                                     stopEvent));
@@ -1132,25 +1133,28 @@ hipError_t hipLaunchKernel_common(
                           nullptr, 0, clusterDim, clusterDimsSpecified, dynDataPrefetchConfig);
 }
 
-hipError_t hipLaunchKernel(const void* hostFunction, dim3 gridDim, dim3 blockDim, void** args,
-                           size_t sharedMemBytes, hipStream_t stream) {
-  HIP_INIT_API(hipLaunchKernel, hostFunction, gridDim, blockDim, args, sharedMemBytes, stream);
+hipError_t hipLaunchKernel(const void* function_address, dim3 numBlocks, dim3 dimBlocks,
+                           void** args, size_t sharedMemBytes, hipStream_t stream) {
+  HIP_INIT_API(hipLaunchKernel, function_address, numBlocks, dimBlocks, args, sharedMemBytes,
+               stream);
   HIP_RETURN_DURATION(
-      hipLaunchKernel_common(hostFunction, gridDim, blockDim, args, sharedMemBytes, stream));
+      hipLaunchKernel_common(function_address, numBlocks, dimBlocks, args, sharedMemBytes, stream));
 }
 
-hipError_t hipLaunchKernel_spt(const void* hostFunction, dim3 gridDim, dim3 blockDim, void** args,
-                               size_t sharedMemBytes, hipStream_t stream) {
-  HIP_INIT_API(hipLaunchKernel, hostFunction, gridDim, blockDim, args, sharedMemBytes, stream);
+hipError_t hipLaunchKernel_spt(const void* function_address, dim3 numBlocks, dim3 dimBlocks,
+                               void** args, size_t sharedMemBytes, hipStream_t stream) {
+  HIP_INIT_API(hipLaunchKernel, function_address, numBlocks, dimBlocks, args, sharedMemBytes,
+               stream);
   PER_THREAD_DEFAULT_STREAM(stream);
-  HIP_RETURN(hipLaunchKernel_common(hostFunction, gridDim, blockDim, args, sharedMemBytes, stream));
+  HIP_RETURN(
+      hipLaunchKernel_common(function_address, numBlocks, dimBlocks, args, sharedMemBytes, stream));
 }
 
-hipError_t hipExtLaunchKernel(const void* hostFunction, dim3 gridDim, dim3 blockDim, void** args,
-                              size_t sharedMemBytes, hipStream_t stream, hipEvent_t startEvent,
-                              hipEvent_t stopEvent, int flags) {
-  HIP_INIT_API(hipExtLaunchKernel, hostFunction, gridDim, blockDim, args, sharedMemBytes, stream,
-               startEvent, stopEvent, flags);
+hipError_t hipExtLaunchKernel(const void* function_address, dim3 numBlocks, dim3 dimBlocks,
+                              void** args, size_t sharedMemBytes, hipStream_t stream,
+                              hipEvent_t startEvent, hipEvent_t stopEvent, int flags) {
+  HIP_INIT_API(hipExtLaunchKernel, function_address, numBlocks, dimBlocks, args, sharedMemBytes,
+               stream, startEvent, stopEvent, flags);
 
 
   if (!hip::isValid(stream) || !hip::isValid(startEvent) || !hip::isValid(stopEvent)) {
@@ -1158,9 +1162,9 @@ hipError_t hipExtLaunchKernel(const void* hostFunction, dim3 gridDim, dim3 block
   }
   CHECK_STREAM_DETACHED_API(stream);
 
-  STREAM_CAPTURE(hipExtLaunchKernel, stream, hostFunction, gridDim, blockDim, args, sharedMemBytes,
-                 startEvent, stopEvent, flags);
-  HIP_RETURN(ihipLaunchKernel(hostFunction, gridDim, blockDim, args, sharedMemBytes, stream,
+  STREAM_CAPTURE(hipExtLaunchKernel, stream, function_address, numBlocks, dimBlocks, args,
+                 sharedMemBytes, startEvent, stopEvent, flags);
+  HIP_RETURN(ihipLaunchKernel(function_address, numBlocks, dimBlocks, args, sharedMemBytes, stream,
                               startEvent, stopEvent, flags));
 }
 
@@ -1203,21 +1207,21 @@ hipError_t hipLaunchCooperativeKernel_common(const void* f, dim3 gridDim, dim3 b
                                 nullptr, nullptr, 0, amd::NDRangeKernelCommand::CooperativeGroups);
 }
 
-hipError_t hipLaunchCooperativeKernel(const void* f, dim3 gridDim, dim3 blockDim,
+hipError_t hipLaunchCooperativeKernel(const void* f, dim3 gridDim, dim3 blockDimX,
                                       void** kernelParams, uint32_t sharedMemBytes,
-                                      hipStream_t hStream) {
-  HIP_INIT_API(hipLaunchCooperativeKernel, f, gridDim, blockDim, sharedMemBytes, hStream);
-  HIP_RETURN(hipLaunchCooperativeKernel_common(f, gridDim, blockDim, kernelParams, sharedMemBytes,
-                                               hStream));
+                                      hipStream_t stream) {
+  HIP_INIT_API(hipLaunchCooperativeKernel, f, gridDim, blockDimX, sharedMemBytes, stream);
+  HIP_RETURN(hipLaunchCooperativeKernel_common(f, gridDim, blockDimX, kernelParams, sharedMemBytes,
+                                               stream));
 }
 
-hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDim,
+hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDimX,
                                           void** kernelParams, uint32_t sharedMemBytes,
-                                          hipStream_t hStream) {
-  HIP_INIT_API(hipLaunchCooperativeKernel, f, gridDim, blockDim, sharedMemBytes, hStream);
-  PER_THREAD_DEFAULT_STREAM(hStream);
-  HIP_RETURN(hipLaunchCooperativeKernel_common(f, gridDim, blockDim, kernelParams, sharedMemBytes,
-                                               hStream));
+                                          hipStream_t stream) {
+  HIP_INIT_API(hipLaunchCooperativeKernel, f, gridDim, blockDimX, sharedMemBytes, stream);
+  PER_THREAD_DEFAULT_STREAM(stream);
+  HIP_RETURN(hipLaunchCooperativeKernel_common(f, gridDim, blockDimX, kernelParams, sharedMemBytes,
+                                               stream));
 }
 
 hipError_t ihipLaunchCooperativeKernelMultiDevice(hipLaunchParams* launchParamsList, int numDevices,
@@ -1343,21 +1347,19 @@ hipError_t hipModuleGetTexRef(textureReference** texRef, hipModule_t hmod, const
 }
 
 
-hipError_t hipLinkAddData(hipLinkState_t hip_link_state, hipJitInputType input_type, void* image,
-                          size_t image_size, const char* name, unsigned int num_options,
-                          hipJitOption* options_ptr, void** option_values) {
-  HIP_INIT_API(hipLinkAddData, hip_link_state, image, image_size, name, num_options, options_ptr,
-               option_values);
+hipError_t hipLinkAddData(hipLinkState_t state, hipJitInputType type, void* data, size_t size,
+                          const char* name, unsigned int numOptions, hipJitOption* options,
+                          void** optionValues) {
+  HIP_INIT_API(hipLinkAddData, state, data, size, name, numOptions, options, optionValues);
 
-  if (image == nullptr || image_size <= 0) {
+  if (data == nullptr || size <= 0) {
     HIP_RETURN(hipErrorInvalidImage);
   }
 
-  if (input_type == hipJitInputCubin || input_type == hipJitInputPtx ||
-      input_type == hipJitInputFatBinary || input_type == hipJitInputObject ||
-      input_type == hipJitInputLibrary || input_type == hipJitInputNvvm ||
-      input_type == hipJitInputLLVMBitcode || input_type == hipJitInputLLVMBundledBitcode ||
-      input_type == hipJitInputLLVMArchivesOfBundledBitcode) {
+  if (type == hipJitInputCubin || type == hipJitInputPtx || type == hipJitInputFatBinary ||
+      type == hipJitInputObject || type == hipJitInputLibrary || type == hipJitInputNvvm ||
+      type == hipJitInputLLVMBitcode || type == hipJitInputLLVMBundledBitcode ||
+      type == hipJitInputLLVMArchivesOfBundledBitcode) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -1366,65 +1368,62 @@ hipError_t hipLinkAddData(hipLinkState_t hip_link_state, hipJitInputType input_t
     input_name = name;
   }
 
-  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(hip_link_state);
+  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(state);
 
   if (!LinkProgram::isLinkerValid(hip_link_prog_ptr)) {
     HIP_RETURN(hipErrorInvalidHandle);
   }
 
-  if (!hip_link_prog_ptr->AddLinkerData(image, image_size, input_name, input_type)) {
+  if (!hip_link_prog_ptr->AddLinkerData(data, size, input_name, type)) {
     HIP_RETURN(hipErrorInvalidConfiguration);
   }
 
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLinkAddFile(hipLinkState_t hip_link_state, hipJitInputType input_type,
-                          const char* file_path, unsigned int num_options,
-                          hipJitOption* options_ptr, void** option_values) {
-  HIP_INIT_API(hipLinkAddFile, hip_link_state, input_type, file_path, num_options, options_ptr,
-               option_values);
+hipError_t hipLinkAddFile(hipLinkState_t state, hipJitInputType type, const char* path,
+                          unsigned int numOptions, hipJitOption* options, void** optionValues) {
+  HIP_INIT_API(hipLinkAddFile, state, type, path, numOptions, options, optionValues);
 
-  if (hip_link_state == nullptr) {
+  if (state == nullptr) {
     HIP_RETURN(hipErrorInvalidHandle);
   }
 
-  if (input_type == hipJitInputCubin || input_type == hipJitInputPtx ||
-      input_type == hipJitInputFatBinary || input_type == hipJitInputObject ||
-      input_type == hipJitInputLibrary || input_type == hipJitInputNvvm ||
-      input_type == hipJitInputLLVMBitcode || input_type == hipJitInputLLVMBundledBitcode ||
-      input_type == hipJitInputLLVMArchivesOfBundledBitcode) {
+  if (type == hipJitInputCubin || type == hipJitInputPtx || type == hipJitInputFatBinary ||
+      type == hipJitInputObject || type == hipJitInputLibrary || type == hipJitInputNvvm ||
+      type == hipJitInputLLVMBitcode || type == hipJitInputLLVMBundledBitcode ||
+      type == hipJitInputLLVMArchivesOfBundledBitcode) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(hip_link_state);
+  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(state);
 
   if (!LinkProgram::isLinkerValid(hip_link_prog_ptr)) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  if (!hip_link_prog_ptr->AddLinkerFile(std::string(file_path), input_type)) {
+  if (!hip_link_prog_ptr->AddLinkerFile(std::string(path), type)) {
     HIP_RETURN(hipErrorInvalidConfiguration);
   }
 
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLinkCreate(unsigned int num_options, hipJitOption* options_ptr,
-                         void** options_vals_pptr, hipLinkState_t* hip_link_state_ptr) {
-  HIP_INIT_API(hipLinkCreate, num_options, options_ptr, options_vals_pptr, hip_link_state_ptr);
+hipError_t hipLinkCreate(unsigned int numOptions, hipJitOption* options, void** optionValues,
+                         hipLinkState_t* stateOut) {
+  HIP_INIT_API(hipLinkCreate, numOptions, options, optionValues, stateOut);
 
-  if (hip_link_state_ptr == nullptr) {
+  if (stateOut == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  if (num_options != 0) {
-    if (options_ptr == nullptr || options_vals_pptr == nullptr) {
+  if (numOptions != 0) {
+    if (options == nullptr || optionValues == nullptr) {
       HIP_RETURN(hipErrorInvalidValue);
     }
 
-    for (uint32_t i = 0; i < num_options; ++i) {
-      switch (options_ptr[i]) {
+    for (uint32_t i = 0; i < numOptions; ++i) {
+      switch (options[i]) {
         // CUDA only options
         case hipJitOptionMaxRegisters:
         case hipJitOptionThreadsPerBlock:
@@ -1466,39 +1465,39 @@ hipError_t hipLinkCreate(unsigned int num_options, hipJitOption* options_ptr,
 
   std::string name("LinkerProgram");
   LinkProgram* hip_link_prog_ptr = new LinkProgram(name);
-  if (!hip_link_prog_ptr->AddLinkerOptions(num_options, options_ptr, options_vals_pptr)) {
+  if (!hip_link_prog_ptr->AddLinkerOptions(numOptions, options, optionValues)) {
     HIP_RETURN(hipErrorInvalidConfiguration);
   }
 
-  *hip_link_state_ptr = reinterpret_cast<hipLinkState_t>(hip_link_prog_ptr);
+  *stateOut = reinterpret_cast<hipLinkState_t>(hip_link_prog_ptr);
 
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLinkComplete(hipLinkState_t hip_link_state, void** bin_out, size_t* size_out) {
-  HIP_INIT_API(hipLinkComplete, hip_link_state, bin_out, size_out);
+hipError_t hipLinkComplete(hipLinkState_t state, void** hipBinOut, size_t* sizeOut) {
+  HIP_INIT_API(hipLinkComplete, state, hipBinOut, sizeOut);
 
-  if (bin_out == nullptr || size_out == nullptr) {
+  if (hipBinOut == nullptr || sizeOut == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(hip_link_state);
+  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(state);
 
   if (!LinkProgram::isLinkerValid(hip_link_prog_ptr)) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  if (!hip_link_prog_ptr->LinkComplete(bin_out, size_out)) {
+  if (!hip_link_prog_ptr->LinkComplete(hipBinOut, sizeOut)) {
     HIP_RETURN(hipErrorInvalidConfiguration);
   }
 
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLinkDestroy(hipLinkState_t hip_link_state) {
-  HIP_INIT_API(hipLinkDestroy, hip_link_state);
+hipError_t hipLinkDestroy(hipLinkState_t state) {
+  HIP_INIT_API(hipLinkDestroy, state);
 
-  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(hip_link_state);
+  LinkProgram* hip_link_prog_ptr = reinterpret_cast<LinkProgram*>(state);
 
   if (!LinkProgram::isLinkerValid(hip_link_prog_ptr)) {
     HIP_RETURN(hipErrorInvalidValue);
@@ -1631,9 +1630,9 @@ hipError_t hipLaunchKernelExC(const hipLaunchConfig_t* config, const void* fPtr,
       dynDataPrefetchConfig.isEnabled() ? &dynDataPrefetchConfig : nullptr));
 }
 
-hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f,
-                                void** kernelParams, void** extra) {
-  HIP_INIT_API(hipDrvLaunchKernelEx, config, f, kernelParams, extra);
+hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f, void** params,
+                                void** extra) {
+  HIP_INIT_API(hipDrvLaunchKernelEx, config, f, params, extra);
   if (f == nullptr) {
     HIP_RETURN(hipErrorInvalidResourceHandle);
   }
@@ -1648,7 +1647,7 @@ hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f
   }
   CHECK_STREAM_DETACHED_API(hStream);
 
-  STREAM_CAPTURE(hipDrvLaunchKernelEx, hStream, config, f, kernelParams, extra);
+  STREAM_CAPTURE(hipDrvLaunchKernelEx, hStream, config, f, params, extra);
 
   int drvDeviceId = hip::Stream::DeviceId(hStream);
   const amd::Device* drvDevice = g_devices[drvDeviceId]->devices()[0];
@@ -1661,8 +1660,8 @@ hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f
   }
 
   if (config->numAttrs == 0) {
-    HIP_RETURN(ihipModuleLaunchKernel(f, launch_params, hStream, kernelParams, extra,
-                                      nullptr, nullptr, 0));
+    HIP_RETURN(
+        ihipModuleLaunchKernel(f, launch_params, hStream, params, extra, nullptr, nullptr, 0));
   }
 
   const auto& devInfo = drvDevice->info();
@@ -1675,8 +1674,8 @@ hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f
     switch (attr.id) {
       case hipLaunchAttributeCooperative: {
         if (attr.value.cooperative != 0) {
-          HIP_RETURN(ihipModuleLaunchKernel(f, launch_params, hStream, kernelParams,
-                                            extra, nullptr, nullptr, 0,
+          HIP_RETURN(ihipModuleLaunchKernel(f, launch_params, hStream, params, extra, nullptr,
+                                            nullptr, 0,
                                             amd::NDRangeKernelCommand::CooperativeGroups));
         }
         break;
@@ -1722,8 +1721,8 @@ hipError_t hipDrvLaunchKernelEx(const HIP_LAUNCH_CONFIG* config, hipFunction_t f
       config->blockDimZ, config->sharedMemBytes, *drvDevice, 0, 0, 0, clusterDim.x, clusterDim.y,
       clusterDim.z, clusterDimsSpecified);
 
-  HIP_RETURN(ihipModuleLaunchKernel(f, launch_params_cluster, hStream, kernelParams, extra, nullptr,
-                                    nullptr, 0, 0, 0, 0, 0, 0, 0,
-                                    dynDataPrefetchConfig.isEnabled() ? &dynDataPrefetchConfig : nullptr));
+  HIP_RETURN(ihipModuleLaunchKernel(
+      f, launch_params_cluster, hStream, params, extra, nullptr, nullptr, 0, 0, 0, 0, 0, 0, 0,
+      dynDataPrefetchConfig.isEnabled() ? &dynDataPrefetchConfig : nullptr));
 }
 }  // namespace hip

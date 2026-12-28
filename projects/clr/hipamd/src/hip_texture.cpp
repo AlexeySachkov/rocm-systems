@@ -977,10 +977,10 @@ hipError_t hipTexRefGetArray(hipArray_t* pArray, const textureReference* texRef)
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipTexRefSetArray(textureReference* texRef, hipArray_const_t array, unsigned int flags) {
-  HIP_INIT_API(hipTexRefSetArray, texRef, array, flags);
+hipError_t hipTexRefSetArray(textureReference* tex, hipArray_const_t array, unsigned int flags) {
+  HIP_INIT_API(hipTexRefSetArray, tex, array, flags);
 
-  if ((texRef == nullptr) || (array == nullptr)) {
+  if ((tex == nullptr) || (array == nullptr)) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -991,45 +991,45 @@ hipError_t hipTexRefSetArray(textureReference* texRef, hipArray_const_t array, u
   hipDeviceptr_t refDevPtr = nullptr;
   size_t refDevSize = 0;
 
-  HIP_RETURN_ONFAIL(PlatformState::Instance().GetDynTexGlobalVar(texRef, &refDevPtr, &refDevSize));
+  HIP_RETURN_ONFAIL(PlatformState::Instance().GetDynTexGlobalVar(tex, &refDevPtr, &refDevSize));
   assert(refDevSize == sizeof(textureReference));
 
   // Any previous address or HIP array state associated with the texture reference is superseded by
   // this function. Any memory previously bound to hTexRef is unbound. No need to check for errors.
-  hipError_t err = ihipDestroyTextureObject(texRef->textureObject);
+  hipError_t err = ihipDestroyTextureObject(tex->textureObject);
   if (err != hipSuccess) {
     HIP_RETURN(err);
   }
 
   // If flag = HIP_TRSA_OVERRIDE_FORMAT,
   // Override the texref format with a format inferred from the array
-  texRef->format = array->Format;
-  texRef->numChannels = array->NumChannels;
+  tex->format = array->Format;
+  tex->numChannels = array->NumChannels;
 
   hipResourceDesc resDesc = {};
   resDesc.resType = hipResourceTypeArray;
   resDesc.res.array.array = const_cast<hipArray_t>(array);
 
-  hipTextureDesc texDesc = hip::getTextureDesc(texRef);
+  hipTextureDesc texDesc = hip::getTextureDesc(tex);
 
   hipResourceViewFormat format =
-      hip::getResourceViewFormat(hip::getChannelFormatDesc(texRef->numChannels, texRef->format));
+      hip::getResourceViewFormat(hip::getChannelFormatDesc(tex->numChannels, tex->format));
   hipResourceViewDesc resViewDesc = hip::getResourceViewDesc(array, format);
 
-  err = ihipCreateTextureObject(&texRef->textureObject, &resDesc, &texDesc, &resViewDesc);
+  err = ihipCreateTextureObject(&tex->textureObject, &resDesc, &texDesc, &resViewDesc);
   if (err != hipSuccess) {
     HIP_RETURN(err);
   }
   // Copy to device.
   hip::Stream* stream = hip::getNullStream();
-  HIP_RETURN(ihipMemcpy(refDevPtr, texRef, refDevSize, hipMemcpyHostToDevice, *stream));
+  HIP_RETURN(ihipMemcpy(refDevPtr, tex, refDevSize, hipMemcpyHostToDevice, *stream));
 }
 
-hipError_t hipTexRefGetAddress(hipDeviceptr_t* dptr, const textureReference* texRef) {
+hipError_t hipTexRefGetAddress(hipDeviceptr_t* dev_ptr, const textureReference* texRef) {
   // TODO overload operator<<(ostream&, textureReference&).
-  HIP_INIT_API(hipTexRefGetAddress, dptr, texRef);
+  HIP_INIT_API(hipTexRefGetAddress, dev_ptr, texRef);
 
-  if ((dptr == nullptr) || (texRef == nullptr)) {
+  if ((dev_ptr == nullptr) || (texRef == nullptr)) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -1051,10 +1051,10 @@ hipError_t hipTexRefGetAddress(hipDeviceptr_t* dptr, const textureReference* tex
       HIP_RETURN(hipErrorInvalidValue);
     }
     case hipResourceTypeLinear:
-      *dptr = resDesc.res.linear.devPtr;
+      *dev_ptr = resDesc.res.linear.devPtr;
       break;
     case hipResourceTypePitch2D:
-      *dptr = resDesc.res.pitch2D.devPtr;
+      *dev_ptr = resDesc.res.pitch2D.devPtr;
       break;
   }
 

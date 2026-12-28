@@ -114,36 +114,23 @@ For guidance on building HIP using TheRock, see the build documentation included
 
    After you run the ``make install`` command, HIP is installed to ``<ROCM_PATH>`` by default, or ``$PWD/install/hip`` while ``INSTALL_PREFIX`` is defined.
 
-#. Generate a profiling header after adding/changing a HIP API.
+#. Generate the profiling header after adding or changing a HIP API.
 
-   When you add or change a HIP API, you may need to generate a new ``hip_prof_str.h`` header.
-   This header is used by ROCm tools to track HIP APIs, such as ``rocprofiler`` and ``roctracer``.
-
-   To generate the header after your change, use the ``hip_prof_gen.py`` tool located in
-   ``hipamd/src``.
-
-   Usage:
-
-   .. code-block:: shell
-
-      hip_prof_gen.py [-v] <input HIP API .h file> <patched srcs path> <previous output> [<output>]
-
-   Flags:
-
-   * ``-v``: Verbose messages
-   * ``-r``: Process source directory recursively
-   * ``-t``: API types matching check
-   * ``--priv``: Private API check
-   * ``-e``: On error exit mode
-   * ``-p``: ``HIP_INIT_API`` macro patching mode
-
-   Example usage:
+   ``hip_prof_str.h`` holds the callback ID, the argument struct and the argument printer of every
+   traced HIP API; ROCm tools such as ``rocprofiler`` and ``roctracer`` use it. It is generated
+   from the HIP API specs: the callback IDs are in ``projects/hip/api/profiling/hip_api_ids.yaml``
+   (give a new API the next ID; never change or reuse one), the signatures come from the HIP API
+   spec. CLR builds regenerate it when a spec changes; to regenerate it by hand, run from the
+   ``rocm-systems`` root:
 
    .. code-block:: shell
 
-      hip_prof_gen.py -v -p -t --priv <rocm-systems>/runtimes/api-headers/include/hip/hip_runtime_api_decls.h \
-      <hipamd>/src <hipamd>/include/hip/amd_detail/hip_prof_str.h \
-      <hipamd>/include/hip/amd_detail/hip_prof_str.h.new
+      python3 projects/hip/tools/hipapigen/hipapigen.py prof-str \
+          projects/hip/api/profiling/hip_api_ids.yaml \
+          --header projects/clr/hipamd/include/hip/amd_detail/hip_prof_str.h
+
+   The implementation of a traced API must name its parameters like the HIP API spec: the
+   ``INIT_<api>_CB_ARGS_DATA`` macros that ``HIP_INIT_API`` expands use these names.
 
 Build HIP tests
 =================================================
