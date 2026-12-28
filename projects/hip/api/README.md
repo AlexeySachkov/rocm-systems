@@ -439,9 +439,23 @@ ABI order, and nothing else; the signatures come from the API spec
   the `hipapigen-api-trace` pre-commit hook.
 - `hip_api_trace_tables.inc` (declarations of the `hip::` implementations and
   the `UpdateDispatchTable()` functions that fill the tables), which clr's
-  `hip_api_trace.cpp` includes. It is a build artifact: building `amdhip64`
-  generates it in the build tree (`hip_api_trace_add_source()`), so clr builds
-  need Python with PyYAML.
+  `hip_api_trace.cpp` includes.
+- `hip_api_entry_points.inc`, the exported HIP API functions, which clr's
+  `hip_table_interface.cpp` includes. Each calls its slot and turns C++
+  exceptions into the return value (`TRY`/`CATCH`, defined by
+  `hip_table_interface.cpp`):
+
+  ```cpp
+  HIP_PUBLIC_API hipError_t hipMalloc(void** ptr, size_t size) {
+    TRY;
+    return hip::GetHipDispatchTable()->hipMalloc_fn(ptr, size);
+    CATCH;
+  }
+  ```
+
+The `.inc` files are build artifacts: building `amdhip64` generates them in
+the build tree (`hip_api_trace_add_source()`), so clr builds need Python with
+PyYAML.
 
 ```yaml
 HipDispatchTable:
@@ -461,6 +475,11 @@ runtime does not export. `HipToolsDispatchTable` (callbacks between the
 runtime and the tools, which are not API functions) is written by hand in
 clr's `hip/amd_detail/hip_api_trace_extra.hpp`, which the generated header
 includes.
+
+Every slot of the runtime and compiler tables but an empty one has an exported
+function that calls it, named after the function implementing the slot:
+`hipChooseDeviceR0600` calls the `hipChooseDevice` slot. (The tools table has
+no entry points.)
 
 Tables have no versions of their own: tools are generated from the same specs
 (see `docs/rfcs/hip-api-spec.md`), and check a slot's offset against the
