@@ -126,8 +126,9 @@ if(BUILD_SHARED_LIBS)
     set_target_properties(amdhip64 PROPERTIES
       CXX_VISIBILITY_PRESET hidden
       VISIBILITY_INLINES_HIDDEN ON)
-    target_link_libraries(amdhip64 PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_LIST_DIR}/hip_hcc.map.in")
-    set_target_properties(amdhip64 PROPERTIES LINK_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/hip_hcc.map.in")
+    # Generated from the HIP API specs (hip_exports_generate() in ../CMakeLists.txt).
+    target_link_libraries(amdhip64 PRIVATE "-Wl,--version-script=${HIP_VERSION_SCRIPT}")
+    set_target_properties(amdhip64 PROPERTIES LINK_DEPENDS "${HIP_VERSION_SCRIPT}")
   endif()
 endif()
 

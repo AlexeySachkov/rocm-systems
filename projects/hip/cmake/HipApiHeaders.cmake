@@ -21,12 +21,15 @@
 #   hip_api_trace_add_source(<target>)
 #   hip_prof_str_generate(HEADER <path>)
 #   hip_pt_api_generate(HEADER <path>)
+#   hip_exports_generate(MAP <path> EXTRA <path>)
 #
 # Regenerate clr's dispatch table header the same way, and generate the
 # dispatch table code and the exported entry points in the build tree when
 # <target> is built. Regenerate clr's hip_prof_str.h (HIP API callback IDs,
 # argument structs) and amd_hip_runtime_pt_api.h (per-thread default stream
-# variants of the API) the same way.
+# variants of the API) the same way. Generate the version script of the
+# exported symbols (MAP, in the build tree: it is not installed, so it is not
+# checked in) at configure time.
 #
 #   hip_rocprofiler_generate(INCLUDE_DIR <dir>)
 #   hip_rocprofiler_add_sources(<target>)
@@ -238,6 +241,39 @@ function(hip_pt_api_generate)
     OUTPUTS "${ARG_HEADER}"
     COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" pt-api "${spec}"
             --header "${ARG_HEADER}"
+  )
+endfunction()
+
+# Generates MAP, in the build tree, the version script of the symbols
+# libamdhip64 exports: the HIP API functions, in the versions their spec gives
+# (`export`), and the runtime's other exports (EXTRA, clr's
+# amdhip64_exports.yaml), at configure time, again when they or the generator
+# changed. It is not installed, so it is not checked in. Requires Python 3
+# with PyYAML.
+function(hip_exports_generate)
+  cmake_parse_arguments(PARSE_ARGV 0 ARG "" "MAP;EXTRA" "")
+  get_filename_component(hip_dir "${_HIP_API_DIR}" ABSOLUTE)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -c "import yaml"
+    RESULT_VARIABLE yaml_missing
+    OUTPUT_QUIET ERROR_QUIET
+  )
+  if(yaml_missing)
+    message(FATAL_ERROR "The version script of the HIP runtime is generated from the HIP API "
+                        "specs, which requires PyYAML for ${Python3_EXECUTABLE}: pip install pyyaml")
+  endif()
+  set(python "${Python3_EXECUTABLE}")
+  set(spec "${hip_dir}/api/dispatch/hip_api_trace.yaml")
+  file(GLOB_RECURSE inputs CONFIGURE_DEPENDS
+    "${hip_dir}/api/*.yaml" "${hip_dir}/tools/hipapigen/*.py")
+  _hip_api_run_if_stale(
+    STAMP "hip_hcc.map"
+    DESCRIPTION "Generating ${ARG_MAP} from the HIP API specs and ${ARG_EXTRA}"
+    INPUTS ${inputs} "${ARG_EXTRA}"
+    OUTPUTS "${ARG_MAP}"
+    COMMAND "${python}" "${hip_dir}/tools/hipapigen/hipapigen.py" exports "${spec}"
+            --extra "${ARG_EXTRA}" --map "${ARG_MAP}"
   )
 endfunction()
 

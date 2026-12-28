@@ -15,7 +15,9 @@ doxygen:
   ingroup: API
 items:
 - function: hipStreamBeginCapture
-  per_thread_stream: true
+  export: hip_4.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -31,6 +33,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipStreamBeginCaptureToGraph
+  export: hip_6.1
   params:
     stream:
       type: hipStream_t
@@ -66,7 +69,9 @@ items:
       as nullptr. This API is marked as beta, meaning, while this is feature complete, it is still open
       to changes and may have outstanding issues.
 - function: hipStreamEndCapture
-  per_thread_stream: true
+  export: hip_4.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -84,7 +89,9 @@ items:
     - hipErrorStreamCaptureInvalidated
     - hipErrorStreamCaptureUnjoined
 - function: hipStreamGetCaptureInfo
-  per_thread_stream: true
+  export: hip_4.5
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -104,7 +111,9 @@ items:
     - hipSuccess
     - hipErrorStreamCaptureImplicit
 - function: hipStreamGetCaptureInfo_v2
-  per_thread_stream: true
+  export: hip_4.5
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -141,7 +150,9 @@ items:
     - hipErrorInvalidValue
     - hipErrorStreamCaptureImplicit
 - function: hipStreamIsCapturing
-  per_thread_stream: true
+  export: hip_4.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     stream:
       type: hipStream_t
@@ -158,6 +169,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorStreamCaptureImplicit
 - function: hipStreamUpdateCaptureDependencies
+  export: hip_4.5
   params:
     stream:
       type: hipStream_t
@@ -184,6 +196,7 @@ items:
     - hipErrorIllegalState
     - hipErrorStreamCaptureInvalidated
 - function: hipThreadExchangeStreamCaptureMode
+  export: hip_5.0
   params:
     mode:
       type: hipStreamCaptureMode*
@@ -195,6 +208,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphCreate
+  export: hip_4.3
   params:
     pGraph:
       type: hipGraph_t*
@@ -211,6 +225,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorMemoryAllocation
 - function: hipGraphDestroy
+  export: hip_4.3
   params:
     graph:
       type: hipGraph_t
@@ -222,6 +237,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddDependencies
+  export: hip_4.4
   params:
     graph:
       type: hipGraph_t
@@ -245,6 +261,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphRemoveDependencies
+  export: hip_4.5
   params:
     graph:
       type: hipGraph_t
@@ -268,6 +285,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphGetEdges
+  export: hip_4.5
   params:
     graph:
       type: hipGraph_t
@@ -296,6 +314,7 @@ items:
       number of edges, the remaining entries in from and to will be set to NULL, and the number of
       edges actually returned will be written to numEdges.
 - function: hipGraphGetNodes
+  export: hip_4.4
   params:
     graph:
       type: hipGraph_t
@@ -320,6 +339,7 @@ items:
       nodes, the remaining entries in nodes will be set to NULL, and the number of nodes actually
       obtained will be returned in numNodes.
 - function: hipGraphGetRootNodes
+  export: hip_4.4
   params:
     graph:
       type: hipGraph_t
@@ -344,6 +364,7 @@ items:
       than the actual number of root nodes, the remaining entries in pRootNodes will be set to NULL,
       and the number of nodes actually obtained will be returned in pNumRootNodes.
 - function: hipGraphNodeGetDependencies
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -368,6 +389,7 @@ items:
       higher than the actual number of dependencies, the remaining entries in pDependencies will be set
       to NULL, and the number of nodes actually obtained will be returned in pNumDependencies.
 - function: hipGraphNodeGetDependentNodes
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -393,6 +415,7 @@ items:
       pDependentNodes will be set to NULL, and the number of nodes actually obtained will be returned
       in pNumDependentNodes.
 - function: hipGraphNodeGetType
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -408,6 +431,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphNodeGetLocalId
+  export: hip_7.18
   params:
     node:
       type: hipGraphNode_t
@@ -427,6 +451,7 @@ items:
       Returns the node ID of @p node in @p nodeId. The value matches the node ID reported by
       #hipGraphDebugDotPrint. The local node ID and graph ID together uniquely identify the node.
 - function: hipGraphNodeGetToolsId
+  export: hip_7.18
   params:
     node:
       type: hipGraphNode_t
@@ -443,6 +468,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorNotSupported
 - function: hipGraphGetId
+  export: hip_7.18
   params:
     graph:
       type: hipGraph_t
@@ -462,6 +488,7 @@ items:
       Returns the ID of @p graph in @p graphId. The value matches the graph ID reported by
       #hipGraphDebugDotPrint.
 - function: hipGraphExecGetId
+  export: hip_7.18
   params:
     graphExec:
       type: hipGraphExec_t
@@ -479,6 +506,7 @@ items:
     - hipErrorNotSupported
     details: Returns the ID of @p graphExec in @p graphId.
 - function: hipGraphDestroyNode
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -490,6 +518,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphClone
+  export: hip_4.5
   params:
     pGraphClone:
       type: hipGraph_t*
@@ -506,6 +535,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorMemoryAllocation
 - function: hipGraphNodeFindInClone
+  export: hip_4.5
   params:
     pNode:
       type: hipGraphNode_t*
@@ -525,6 +555,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphInstantiate
+  export: hip_4.3
   params:
     pGraphExec:
       type: hipGraphExec_t*
@@ -553,6 +584,7 @@ items:
     - hipSuccess
     - hipErrorOutOfMemory
 - function: hipGraphInstantiateWithFlags
+  export: hip_4.5
   params:
     pGraphExec:
       type: hipGraphExec_t*
@@ -573,6 +605,7 @@ items:
     - hipErrorInvalidValue
     warning: This API does not support any of flag and is behaving as hipGraphInstantiate.
 - function: hipGraphInstantiateWithParams
+  export: hip_6.1
   params:
     pGraphExec:
       type: hipGraphExec_t*
@@ -592,7 +625,9 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphLaunch
-  per_thread_stream: true
+  export: hip_4.3
+  per_thread_stream:
+    export: hip_5.3
   params:
     graphExec:
       type: hipGraphExec_t
@@ -608,6 +643,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphUpload
+  export: hip_5.3
   params:
     graphExec:
       type: hipGraphExec_t
@@ -623,6 +659,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddNode
+  export: hip_5.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -650,6 +687,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecGetFlags
+  export: hip_6.2
   params:
     graphExec:
       type: hipGraphExec_t
@@ -665,6 +703,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphNodeSetParams
+  export: hip_6.2
   params:
     node:
       type: hipGraphNode_t
@@ -682,6 +721,7 @@ items:
     - hipErrorInvalidDeviceFunction
     - hipErrorNotSupported
 - function: hipGraphNodeGetParams
+  export: hip_7.18
   params:
     node:
       type: hipGraphNode_t
@@ -705,6 +745,7 @@ items:
       #hipGraphNodeParams and return #hipErrorNotSupported.
     note: Not yet available on the NVIDIA backend.
 - function: hipGraphExecNodeSetParams
+  export: hip_6.2
   params:
     graphExec:
       type: hipGraphExec_t
@@ -726,6 +767,7 @@ items:
     - hipErrorInvalidDeviceFunction
     - hipErrorNotSupported
 - function: hipGraphExecDestroy
+  export: hip_4.3
   params:
     graphExec:
       type: hipGraphExec_t
@@ -737,6 +779,7 @@ items:
     - hipSuccess
 # Check whether an executable graph can be updated with a graph and perform the update if possible.
 - function: hipGraphExecUpdate
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -760,6 +803,7 @@ items:
     - hipSuccess
     - hipErrorGraphExecUpdateFailure
 - function: hipGraphAddKernelNode
+  export: hip_4.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -788,6 +832,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidDeviceFunction
 - function: hipGraphKernelNodeGetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -803,6 +848,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphKernelNodeSetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -818,6 +864,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecKernelNodeSetParams
+  export: hip_4.4
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -837,6 +884,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphAddMemcpyNode
+  export: hip_5.6
   params:
     phGraphNode:
       type: hipGraphNode_t*
@@ -868,6 +916,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemcpyNode
+  export: hip_4.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -895,6 +944,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemcpyNodeGetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -910,6 +960,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemcpyNodeSetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -925,6 +976,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphKernelNodeSetAttribute
+  export: hip_5.0
   params:
     hNode:
       type: hipGraphNode_t
@@ -944,6 +996,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphKernelNodeGetAttribute
+  export: hip_5.0
   params:
     hNode:
       type: hipGraphNode_t
@@ -963,6 +1016,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecMemcpyNodeSetParams
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -982,6 +1036,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemcpyNode1D
+  export: hip_4.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1021,6 +1076,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemcpyNodeSetParams1D
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1048,6 +1104,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecMemcpyNodeSetParams1D
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1079,6 +1136,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemcpyNodeFromSymbol
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1122,6 +1180,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemcpyNodeSetParamsFromSymbol
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1153,6 +1212,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecMemcpyNodeSetParamsFromSymbol
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1190,6 +1250,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemcpyNodeToSymbol
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1233,6 +1294,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemcpyNodeSetParamsToSymbol
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1264,6 +1326,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecMemcpyNodeSetParamsToSymbol
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1299,6 +1362,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemsetNode
+  export: hip_4.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1326,6 +1390,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemsetNodeGetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -1341,6 +1406,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemsetNodeSetParams
+  export: hip_4.4
   params:
     node:
       type: hipGraphNode_t
@@ -1356,6 +1422,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecMemsetNodeSetParams
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1375,6 +1442,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddHostNode
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1402,6 +1470,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphHostNodeGetParams
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1417,6 +1486,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphHostNodeSetParams
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1432,6 +1502,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecHostNodeSetParams
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1451,6 +1522,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddChildGraphNode
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1478,6 +1550,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphChildGraphNodeGetGraph
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1493,6 +1566,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecChildGraphNodeSetParams
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1512,6 +1586,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddEmptyNode
+  export: hip_4.4
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1535,6 +1610,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddEventRecordNode
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1562,6 +1638,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphEventRecordNodeGetEvent
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1577,6 +1654,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphEventRecordNodeSetEvent
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1592,6 +1670,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecEventRecordNodeSetEvent
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1611,6 +1690,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddEventWaitNode
+  export: hip_4.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1638,6 +1718,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphEventWaitNodeGetEvent
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1653,6 +1734,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphEventWaitNodeSetEvent
+  export: hip_4.5
   params:
     node:
       type: hipGraphNode_t
@@ -1668,6 +1750,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecEventWaitNodeSetEvent
+  export: hip_4.5
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1687,6 +1770,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemAllocNode
+  export: hip_5.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1714,6 +1798,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemAllocNodeGetParams
+  export: hip_5.5
   params:
     node:
       type: hipGraphNode_t
@@ -1729,6 +1814,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddMemFreeNode
+  export: hip_5.5
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -1756,6 +1842,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphMemFreeNodeGetParams
+  export: hip_5.5
   params:
     node:
       type: hipGraphNode_t
@@ -1771,6 +1858,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDeviceGetGraphMemAttribute
+  export: hip_4.5
   params:
     device:
       type: int
@@ -1790,6 +1878,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceSetGraphMemAttribute
+  export: hip_4.5
   params:
     device:
       type: int
@@ -1809,6 +1898,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipDeviceGraphMemTrim
+  export: hip_4.5
   params:
     device:
       type: int
@@ -1820,6 +1910,7 @@ items:
     - hipSuccess
     - hipErrorInvalidDevice
 - function: hipUserObjectCreate
+  export: hip_5.3
   params:
     object_out:
       type: hipUserObject_t*
@@ -1847,6 +1938,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipUserObjectRelease
+  export: hip_5.3
   params:
     object:
       type: hipUserObject_t
@@ -1863,6 +1955,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipUserObjectRetain
+  export: hip_5.3
   params:
     object:
       type: hipUserObject_t
@@ -1879,6 +1972,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphRetainUserObject
+  export: hip_5.3
   params:
     graph:
       type: hipGraph_t
@@ -1904,6 +1998,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphReleaseUserObject
+  export: hip_5.3
   params:
     graph:
       type: hipGraph_t
@@ -1924,6 +2019,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphDebugDotPrint
+  export: hip_5.3
   params:
     graph:
       type: hipGraph_t
@@ -1944,6 +2040,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorOperatingSystem
 - function: hipGraphKernelNodeCopyAttributes
+  export: hip_5.3
   params:
     hSrc:
       type: hipGraphNode_t
@@ -1962,6 +2059,7 @@ items:
       Copies attributes from source node to destination node.
       Both node must have the same context.
 - function: hipGraphNodeSetEnabled
+  export: hip_5.3
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -1991,6 +2089,7 @@ items:
       hNode must not have been removed from the original graph.
     note: Currently only kernel, memset and memcpy nodes are supported.
 - function: hipGraphNodeGetEnabled
+  export: hip_5.3
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -2018,6 +2117,7 @@ items:
       hNode must not have been removed from the original graph.
     note: Currently only kernel, memset and memcpy nodes are supported.
 - function: hipGraphAddExternalSemaphoresWaitNode
+  export: hip_5.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -2045,6 +2145,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphAddExternalSemaphoresSignalNode
+  export: hip_5.3
   params:
     pGraphNode:
       type: hipGraphNode_t*
@@ -2072,6 +2173,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExternalSemaphoresSignalNodeSetParams
+  export: hip_5.3
   params:
     hNode:
       type: hipGraphNode_t
@@ -2087,6 +2189,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExternalSemaphoresWaitNodeSetParams
+  export: hip_5.3
   params:
     hNode:
       type: hipGraphNode_t
@@ -2102,6 +2205,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExternalSemaphoresSignalNodeGetParams
+  export: hip_5.3
   params:
     hNode:
       type: hipGraphNode_t
@@ -2117,6 +2221,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExternalSemaphoresWaitNodeGetParams
+  export: hip_5.3
   params:
     hNode:
       type: hipGraphNode_t
@@ -2132,6 +2237,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecExternalSemaphoresSignalNodeSetParams
+  export: hip_5.3
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -2151,6 +2257,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipGraphExecExternalSemaphoresWaitNodeSetParams
+  export: hip_5.3
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -2170,6 +2277,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphMemcpyNodeGetParams
+  export: hip_6.0
   params:
     hNode:
       type: hipGraphNode_t
@@ -2185,6 +2293,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphMemcpyNodeSetParams
+  export: hip_6.0
   params:
     hNode:
       type: hipGraphNode_t
@@ -2200,6 +2309,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphAddMemsetNode
+  export: hip_5.6
   params:
     phGraphNode:
       type: hipGraphNode_t*
@@ -2231,6 +2341,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphAddMemFreeNode
+  export: hip_6.2
   params:
     phGraphNode:
       type: hipGraphNode_t*
@@ -2258,6 +2369,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphExecMemcpyNodeSetParams
+  export: hip_6.2
   params:
     hGraphExec:
       type: hipGraphExec_t
@@ -2281,6 +2393,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDrvGraphExecMemsetNodeSetParams
+  export: hip_6.2
   params:
     hGraphExec:
       type: hipGraphExec_t

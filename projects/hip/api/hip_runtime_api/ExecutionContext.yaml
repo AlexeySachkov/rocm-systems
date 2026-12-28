@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipDeviceGetDevResource
+  export: hip_7.14
   params:
     device:
       type: hipDevice_t
@@ -34,6 +35,7 @@ items:
     - hipErrorInvalidResourceType
     - hipErrorInvalidDevice
 - function: hipDevSmResourceSplitByCount
+  export: hip_7.14
   params:
     result:
       type: hipDevResource*
@@ -69,6 +71,7 @@ items:
     - hipErrorInvalidDevice
     - hipErrorNotSupported
 - function: hipDevSmResourceSplit
+  export: hip_7.14
   params:
     result:
       type: hipDevResource*
@@ -105,6 +108,7 @@ items:
     - hipErrorInvalidResourceConfiguration
     - hipErrorInvalidDevice
 - function: hipDevResourceGenerateDesc
+  export: hip_7.14
   params:
     phDesc:
       type: hipDevResourceDesc_t*
@@ -126,6 +130,7 @@ items:
     - hipErrorInvalidResourceType
     - hipErrorInvalidDevice
 - function: hipGreenCtxCreate
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t*
@@ -151,6 +156,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidDevice
 - function: hipExecutionCtxDestroy
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t
@@ -162,6 +168,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipDeviceGetExecutionCtx
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t*
@@ -179,6 +186,7 @@ items:
     - hipErrorInvalidDevice
     - hipErrorOutOfMemory
 - function: hipExecutionCtxStreamCreate
+  export: hip_7.14
   params:
     stream:
       type: hipStream_t*
@@ -203,6 +211,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorOutOfMemory
 - function: hipExecutionCtxGetDevResource
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t
@@ -222,6 +231,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipExecutionCtxGetDevice
+  export: hip_7.14
   params:
     device:
       type: int*
@@ -237,6 +247,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipExecutionCtxGetId
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t
@@ -252,6 +263,7 @@ items:
     - hipSuccess
     - hipErrorInvalidValue
 - function: hipStreamGetDevResource
+  export: hip_7.14
   params:
     hStream:
       type: hipStream_t
@@ -273,6 +285,7 @@ items:
     - hipErrorInvalidResourceType
     - hipErrorInvalidHandle
 - function: hipExecutionCtxRecordEvent
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t
@@ -289,6 +302,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidHandle
 - function: hipExecutionCtxSynchronize
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t
@@ -301,6 +315,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidHandle
 - function: hipExecutionCtxWaitEvent
+  export: hip_7.14
   params:
     ctx:
       type: hipExecutionCtx_t

@@ -1123,6 +1123,7 @@ items:
     reserved:
       type: unsigned int[16]
 - function: __hipGetPCH
+  export: hip_4.2
   return_type: void
   params:
     pch:

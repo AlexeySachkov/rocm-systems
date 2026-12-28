@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipDeviceSynchronize
+  export: hip_4.2
   doc: Waits on all active streams on current device
   doxygen:
     returns:
@@ -22,6 +23,7 @@ items:
       with streams associated with the device. HIP does not support multiple blocking modes (yet!).
     see: hipSetDevice, hipDeviceReset
 - function: hipDeviceReset
+  export: hip_4.2
   doc: The state of current device is discarded and updated to a fresh state.
   doxygen:
     returns:
@@ -32,6 +34,7 @@ items:
       associated with the current device.
     see: hipDeviceSynchronize
 - function: hipSetDevice
+  export: hip_4.2
   params:
     deviceId:
       type: int
@@ -67,6 +70,7 @@ items:
       standard device.
     see: '#hipGetDevice, #hipGetDeviceCount'
 - function: hipSetValidDevices
+  export: hip_6.2
   params:
     device_arr:
       type: int*
@@ -85,6 +89,7 @@ items:
     see: '#hipGetDevice, #hipGetDeviceCount, #hipSetDevice, hipGetDeviceProperties, #hipSetDeviceFlags,
       hipChooseDevice'
 - function: hipGetDevice
+  export: hip_4.2
   params:
     deviceId:
       type: int*
@@ -102,6 +107,7 @@ items:
       hipGetDevice returns in * @p device the default device for the calling host thread.
     see: hipSetDevice, hipGetDevicesizeBytes
 - function: hipGetDeviceCount
+  export: hip_4.2
   params:
     count:
       type: int*
@@ -117,6 +123,7 @@ items:
       are no such devices, then @ref hipGetDeviceCount will return #hipErrorNoDevice. If 1 or more
       devices can be found, then hipGetDeviceCount returns #hipSuccess.
 - function: hipDeviceGetAttribute
+  export: hip_4.2
   params:
     pi:
       type: int*
@@ -137,6 +144,7 @@ items:
     - hipErrorInvalidDevice
     - hipErrorInvalidValue
 - function: hipDeviceFlushGPUDirectRDMAWrites
+  export: hip_7.18
   params:
     target:
       type: enum hipFlushGPUDirectRDMAWritesTarget
@@ -166,6 +174,7 @@ items:
       returns #hipErrorNotSupported when that bitmask does not contain
       #hipFlushGPUDirectRDMAWritesOptionHost.
 - function: hipDeviceGetExecAffinitySupport
+  export: hip_7.18
   params:
     pi:
       type: int*
@@ -197,6 +206,7 @@ items:
       GPU_ENABLE_WGP_MODE=0 makes those devices report CU granularity instead. gfx9 and
       gfx12.5 and later always report CU granularity, regardless of that variable.
 - function: hipDeviceGetDefaultMemPool
+  export: hip_5.1
   params:
     mem_pool:
       type: hipMemPool_t*
@@ -218,6 +228,7 @@ items:
     see: hipDeviceGetDefaultMemPool, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
       hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
 - function: hipDeviceSetMemPool
+  export: hip_5.1
   params:
     device:
       type: int
@@ -245,6 +256,7 @@ items:
     see: hipDeviceGetDefaultMemPool, hipMallocAsync, hipMemPoolTrimTo, hipMemPoolGetAttribute, hipDeviceSetMemPool,
       hipMemPoolSetAttribute, hipMemPoolSetAccess, hipMemPoolGetAccess
 - function: hipDeviceGetMemPool
+  export: hip_5.1
   params:
     mem_pool:
       type: hipMemPool_t*
@@ -274,12 +286,14 @@ items:
 - if: HIP_TARGET_API_VERSION >= 600
   then:
   - function: hipGetDevicePropertiesR0600
+    export: hip_6.0
     params:
       prop:
         type: hipDeviceProp_tR0600*
       deviceId:
         type: int
   - function: hipGetDeviceProperties
+    export: hip_4.2
     specifiers:
     - static
     - inline
@@ -304,6 +318,7 @@ items:
       - HIP-Clang always returns 0 for l2CacheSize
     body: return hipGetDevicePropertiesR0600(prop, deviceId);
 - function: hipDeviceGetTexture1DLinearMaxWidth
+  export: hip_4.2
   params:
     max_width:
       type: size_t*
@@ -329,6 +344,7 @@ items:
       limitations of the device.
     see: hipDeviceGetAttribute, hipMalloc, hipTexRefSetAddressMode
 - function: hipDeviceSetCacheConfig
+  export: hip_4.2
   params:
     cacheConfig:
       type: hipFuncCache_t
@@ -344,6 +360,7 @@ items:
       Note: On AMD devices with a configurable LDS carveout, this is a hint used for kernels without a
       per-function preference. It is ignored on devices whose carveout is fixed.
 - function: hipDeviceGetCacheConfig
+  export: hip_4.2
   params:
     cacheConfig:
       type: hipFuncCache_t*
@@ -358,6 +375,7 @@ items:
     note: Returns the value set by hipDeviceSetCacheConfig() on AMD devices with a configurable LDS carveout,
       and hipFuncCachePreferNone on devices whose carveout is fixed.
 - function: hipDeviceGetLimit
+  export: hip_4.2
   params:
     pValue:
       type: size_t*
@@ -379,6 +397,7 @@ items:
       #hipLimitPersistingL2CacheSize. Any other input as default, the function will return
       #hipErrorUnsupportedLimit.
 - function: hipDeviceSetLimit
+  export: hip_5.3
   params:
     limit:
       type: enum hipLimit_t
@@ -409,6 +428,7 @@ items:
 
       Any other input as default, the funtion will return hipErrorUnsupportedLimit.
 - function: hipDeviceGetSharedMemConfig
+  export: hip_4.2
   params:
     pConfig:
       type: hipSharedMemConfig*
@@ -424,6 +444,7 @@ items:
       Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
       ignored on those architectures.
 - function: hipGetDeviceFlags
+  export: hip_4.2
   params:
     flags:
       type: unsigned int*
@@ -436,6 +457,7 @@ items:
     - hipErrorInvalidDevice
     - hipErrorInvalidValue
 - function: hipDeviceSetSharedMemConfig
+  export: hip_4.2
   params:
     config:
       type: hipSharedMemConfig
@@ -451,6 +473,7 @@ items:
       Note: AMD devices and some Nvidia GPUS do not support shared cache banking, and the hint is
       ignored on those architectures.
 - function: hipSetDeviceFlags
+  export: hip_4.2
   params:
     flags:
       type: unsigned
@@ -488,12 +511,14 @@ items:
 - if: HIP_TARGET_API_VERSION >= 600
   then:
   - function: hipChooseDeviceR0600
+    export: hip_6.0
     params:
       device:
         type: int*
       prop:
         type: const hipDeviceProp_tR0600*
   - function: hipChooseDevice
+    export: hip_4.2
     specifiers:
     - static
     - inline
@@ -513,6 +538,7 @@ items:
       - hipErrorInvalidValue
     body: return hipChooseDeviceR0600(device, prop);
 - function: hipInitDevice
+  export: hip_7.16
   params:
     device:
       type: int
@@ -544,6 +570,7 @@ items:
       created.
     see: hipSetDevice, hipSetDeviceFlags
 - function: hipExtGetLinkTypeAndHopCount
+  export: hip_4.2
   params:
     device1:
       type: int
@@ -569,6 +596,7 @@ items:
     details: Queries and returns the HSA link type and the hop count between the two specified devices.
 # TODO: implement IPC apis
 - function: hipIpcGetMemHandle
+  export: hip_4.2
   params:
     handle:
       type: hipIpcMemHandle_t*
@@ -595,6 +623,7 @@ items:
       new memory.
     note: This IPC memory related feature API on Windows may behave differently from Linux.
 - function: hipIpcOpenMemHandle
+  export: hip_4.2
   params:
     devPtr:
       type: void**
@@ -636,6 +665,7 @@ items:
       no guarantee that the same device poiter will be returned in @p *devPtr. This is diffrent from CUDA.
     - This IPC memory related feature API on Windows may behave differently from Linux.
 - function: hipIpcCloseMemHandle
+  export: hip_4.2
   params:
     devPtr:
       type: void*
@@ -655,6 +685,7 @@ items:
       last mapping using them.
     note: This IPC memory related feature API on Windows may behave differently from Linux.
 - function: hipIpcGetEventHandle
+  export: hip_4.2
   params:
     handle:
       type: hipIpcEventHandle_t*
@@ -677,6 +708,7 @@ items:
       hipEventDestroy will result in undefined behavior.
     note: This IPC event related feature API is currently applicable on Linux.
 - function: hipIpcOpenEventHandle
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t*

@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipEventCreateWithFlags
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t*
@@ -44,6 +45,7 @@ items:
     - hipErrorOutOfMemory
     see: hipEventCreate, hipEventSynchronize, hipEventDestroy, hipEventElapsedTime
 - function: hipEventCreate
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t*
@@ -60,6 +62,7 @@ items:
     see: hipEventCreateWithFlags, hipEventRecord, hipEventQuery, hipEventSynchronize, hipEventDestroy,
       hipEventElapsedTime
 - function: hipEventRecordWithFlags
+  export: hip_6.4
   params:
     event:
       type: hipEvent_t
@@ -112,7 +115,9 @@ items:
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventDestroy,
       hipEventElapsedTime
 - function: hipEventRecord
-  per_thread_stream: true
+  export: hip_4.2
+  per_thread_stream:
+    export: hip_5.2
   params:
     event:
       type: hipEvent_t
@@ -155,6 +160,7 @@ items:
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventDestroy,
       hipEventElapsedTime
 - function: hipEventDestroy
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t
@@ -177,6 +183,7 @@ items:
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize, hipEventRecord,
       hipEventElapsedTime
 - function: hipEventSynchronize
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t
@@ -198,6 +205,7 @@ items:
        event is captured.
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventDestroy, hipEventRecord, hipEventElapsedTime
 - function: hipEventElapsedTime
+  export: hip_4.2
   params:
     ms:
       type: float*
@@ -245,6 +253,7 @@ items:
       traces.
     see: hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventDestroy, hipEventRecord, hipEventSynchronize
 - function: hipEventQuery
+  export: hip_4.2
   params:
     event:
       type: hipEvent_t

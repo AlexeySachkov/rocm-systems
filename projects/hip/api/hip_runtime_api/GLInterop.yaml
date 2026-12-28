@@ -36,6 +36,7 @@ items:
     ingroup: API
   items:
   - function: hipGLGetDevices
+    export: hip_4.3
     params:
       pHipDeviceCount:
         type: unsigned int*
@@ -62,6 +63,7 @@ items:
       - hipErrorInvalidValue
       - hipErrorNotSupported
   - function: hipGraphicsGLRegisterBuffer
+    export: hip_4.3
     params:
       resource:
         type: hipGraphicsResource**
@@ -83,6 +85,7 @@ items:
       - hipErrorUnknown
       - hipErrorInvalidResourceHandle
   - function: hipGraphicsGLRegisterImage
+    export: hip_4.5
     params:
       resource:
         type: hipGraphicsResource**

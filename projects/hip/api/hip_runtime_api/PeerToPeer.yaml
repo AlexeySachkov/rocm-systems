@@ -13,6 +13,7 @@ doxygen:
   ingroup: API
 items:
 - function: hipDeviceCanAccessPeer
+  export: hip_4.2
   params:
     canAccessPeer:
       type: int*
@@ -45,6 +46,7 @@ items:
 
       Returns #hipErrorInvalidDevice if deviceId or peerDeviceId are not valid devices
 - function: hipDeviceEnablePeerAccess
+  export: hip_4.2
   params:
     peerDeviceId:
       type: int
@@ -68,6 +70,7 @@ items:
       peer device will remain accessible from the current device, until the access is disabled using
       hipDeviceDisablePeerAccess or device is reset using hipDeviceReset.
 - function: hipDeviceDisablePeerAccess
+  export: hip_4.2
   params:
     peerDeviceId:
       type: int
@@ -82,6 +85,7 @@ items:
       If direct access to memory allocations on peer device has not been enabled yet from the current
       device, it returns #hipErrorPeerAccessNotEnabled.
 - function: hipMemcpyPeer
+  export: hip_4.2
   params:
     dst:
       type: void*
@@ -110,6 +114,7 @@ items:
     - hipErrorInvalidValue
     - hipErrorInvalidDevice
 - function: hipMemcpyPeerAsync
+  export: hip_4.2
   params:
     dst:
       type: void*

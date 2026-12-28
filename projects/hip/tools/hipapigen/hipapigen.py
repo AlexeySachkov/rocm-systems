@@ -43,6 +43,12 @@ Examples (from the repository root):
         projects/hip/api/hip_runtime_api.yaml \\
         --header projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api.h
 
+    # Write the version script of the exported symbols (clr builds generate it
+    # in their build tree)
+    python3 projects/hip/tools/hipapigen/hipapigen.py exports \\
+        projects/hip/api/dispatch/hip_api_trace.yaml \\
+        --extra projects/clr/hipamd/src/amdhip64_exports.yaml --map <build>/hip_hcc.map
+
     # Print the API list (name, signature, guarding conditions)
     python3 projects/hip/tools/hipapigen/hipapigen.py list projects/hip/api/hip_runtime_api.yaml
 """
@@ -57,6 +63,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hipapi import (
     api_trace,
     emit_header,
+    exports,
     prof_str,
     pt_api,
     rocprofiler,
@@ -220,6 +227,13 @@ def cmd_pt_api(args: argparse.Namespace) -> int:
     return 0 if write_or_check(args.header, text, args.check, args.spec) else 1
 
 
+def cmd_exports(args: argparse.Namespace) -> int:
+    """Generates the HIP runtime's version script: the HIP API and its other exports."""
+    versions = exports.load(args.spec, args.extra)
+    text = exports.generate_map(versions, spec_display_name(args.extra))
+    return 0 if write_or_check(args.map, text, args.check, args.spec) else 1
+
+
 def cmd_list(args: argparse.Namespace) -> int:
     """Lists the functions of the API: a minimal example of a non-header generator."""
     api = spec.load_spec(args.spec)
@@ -358,6 +372,32 @@ def main(argv: list[str]) -> int:
         help="Do not write; exit 1 if the output differs from the generated one",
     )
     p.set_defaults(func=cmd_pt_api)
+
+    p = sub.add_parser(
+        "exports",
+        help="Generate the version script of the HIP runtime (hip_hcc.map) from the "
+        "HIP API specs",
+    )
+    p.add_argument(
+        "spec",
+        type=Path,
+        help="Dispatch table spec (api/dispatch/*.yaml), with the API spec it uses",
+    )
+    p.add_argument(
+        "--extra",
+        type=Path,
+        required=True,
+        help="The runtime's exports besides the API (clr's amdhip64_exports.yaml)",
+    )
+    p.add_argument(
+        "--map", type=Path, required=True, help="Output version script (hip_hcc.map)"
+    )
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="Do not write; exit 1 if the output differs from the generated one",
+    )
+    p.set_defaults(func=cmd_exports)
 
     p = sub.add_parser("list", help="List the functions defined by a spec")
     p.add_argument("spec", type=Path, help="Top-level YAML spec file")

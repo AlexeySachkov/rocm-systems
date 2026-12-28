@@ -95,11 +95,13 @@ def per_thread_stream_variants(api: dict) -> list[dict]:
 
     A variant is its API with the per-thread default stream: same parameters
     and defaults, except that a stream that defaults to the legacy default
-    stream defaults to hipStreamPerThread.
+    stream defaults to hipStreamPerThread. It is exported in the version that
+    `per_thread_stream` gives (`export`).
     """
     out = []
     for item, _ in spec.iter_items(api["items"]):
-        if item.get("per_thread_stream") is not True:
+        pts = item.get("per_thread_stream")
+        if not pts:
             continue
         params = {}
         for name, p in (item.get("params") or {}).items():
@@ -112,8 +114,21 @@ def per_thread_stream_variants(api: dict) -> list[dict]:
             for k, v in item.items()
             if k in ("return_type", "deprecated", "attributes")
         }
+        if isinstance(pts, dict) and "export" in pts:
+            variant["export"] = pts["export"]
         out.append({"function": item["function"] + "_spt", **variant, "params": params})
     return out
+
+
+def phased_out_functions(api: dict) -> set[str]:
+    """The functions of the `phased_out` files of an API spec."""
+    return {
+        it["function"]
+        for f in api["files"]
+        if f["phased_out"]
+        for it, _ in spec.iter_items([f["item"]])
+        if "function" in it
+    }
 
 
 def function_resolver(api: dict):
@@ -151,13 +166,7 @@ def load(path: Path, api_path: Path | None = None) -> tuple[dict, list[Table]]:
         )
     api = spec.load_spec(api_path)
     resolve = function_resolver(api)
-    phased_out = {
-        it["function"]
-        for f in api["files"]
-        if f["phased_out"]
-        for it, _ in spec.iter_items([f["item"]])
-        if "function" in it
-    }
+    phased_out = phased_out_functions(api)
 
     tables = []
     seen: set[str] = set()

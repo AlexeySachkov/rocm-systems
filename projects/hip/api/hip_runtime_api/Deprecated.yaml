@@ -186,12 +186,14 @@ items:
       type: int
       doc: Device accesses pageable memory via the host's page tables
 - function: hipGetDevicePropertiesR0000
+  export: hip_4.2
   params:
     prop:
       type: hipDeviceProp_tR0000*
     device:
       type: int
 - function: hipChooseDeviceR0000
+  export: hip_4.2
   params:
     device:
       type: int*
