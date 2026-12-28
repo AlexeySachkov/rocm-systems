@@ -31,6 +31,15 @@ foreach(_hrr_hip_dir IN LISTS HRR_HIP_INCLUDE_DIRS)
   include_directories(BEFORE "$<$<COMPILE_LANGUAGE:CXX>:${_hrr_hip_dir}>")
 endforeach()
 
+# The HIP API specs that HRR's generated sources come from
+# (tools/gen_hrr_api_args.py): include/hrr/hrr_api_args.h, checked in because
+# it is installed, is regenerated when they change; the playback handlers are
+# generated in the build tree.
+set(HRR_HIP_API_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../hip" CACHE PATH
+    "The HIP project (projects/hip), whose API specs HRR's sources are generated from")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/HrrCodegen.cmake")
+hrr_api_args_generate(HIP_DIR "${HRR_HIP_API_DIR}")
+
 # Shared HRR archive wire format (header-only public interface).
 add_library(hrr_api_args INTERFACE)
 add_library(hrr::api_args ALIAS hrr_api_args)

@@ -89,6 +89,7 @@ Locate the binary: `find <hrr-build> -name hrr-playback -type f`
 | `HRR_BUILD_TESTS` | `OFF` | Build the HRR unit tests |
 | `HRR_BUILD_INTEGRATION_TESTS` | `OFF` | Build the GPU capture/replay integration tests (requires `HRR_BUILD_PLAYBACK`) |
 | `HRR_ENABLE_WERROR` | `OFF` | Build the HRR targets with `-Wall -Werror` (Linux, GCC/Clang only). Off by default. |
+| `HRR_HIP_API_DIR` | `../hip` | The HIP project whose API specs the generated sources come from (needs Python with PyYAML) |
 
 Details: [DESIGN.md § Build System](DESIGN.md#build-system).
 

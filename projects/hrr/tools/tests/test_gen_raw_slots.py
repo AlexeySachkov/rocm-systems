@@ -27,7 +27,6 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent
 GEN = TOOLS / "gen_hrr_api_args.py"
-COMMITTED_PLAYBACK = TOOLS.parent / "playback" / "hip_playback_generated.cpp"
 MANUAL_PLAYBACK = TOOLS.parent / "playback" / "hip_playback.cpp"
 
 # `(Type)a->field`: a cast applied directly to a field of the recorded struct.
@@ -124,10 +123,6 @@ class RawSlotRule(unittest.TestCase):
     def test_regenerated_handlers_have_no_raw_pointer_or_handle_cast(self):
         bad = raw_slot_casts(self.playback)
         self.assertEqual(bad, [], "generated playback casts an archive field to a pointer/handle: %r" % bad[:10])
-
-    def test_committed_handlers_have_no_raw_pointer_or_handle_cast(self):
-        bad = raw_slot_casts(COMMITTED_PLAYBACK.read_text())
-        self.assertEqual(bad, [], "committed hip_playback_generated.cpp casts an archive field to a pointer/handle: %r" % bad[:10])
 
     def test_manual_handlers_do_not_use_a_recorded_field_as_an_address(self):
         bad = manual_slot_casts(MANUAL_PLAYBACK.read_text())

@@ -3,12 +3,13 @@
 # SPDX-License-Identifier: MIT
 """The checked-in generated files match what their generators produce.
 
-hrr_api_args.h, hip_playback_generated.cpp and hip_capture_generated.cpp come
-from gen_hrr_api_args.py, and tests/integration/hrr_api_matrix_expectations.h
-comes from derive_manifest.py + check_matrix.py --emit-cxx. A change to the
-generator, to a manual handler set or to hip_api_trace.hpp that does not
-regenerate them leaves a tree that builds and passes the default suite while the
-API matrix and the dispatch tables disagree about what an API does at replay.
+hrr_api_args.h (installed, so checked in) comes from gen_hrr_api_args.py, and
+tests/integration/hrr_api_matrix_expectations.h comes from derive_manifest.py +
+check_matrix.py --emit-cxx. A change to the generator, to a manual handler set
+or to the HIP API specs that does not regenerate them leaves a tree that builds
+and passes the default suite while the API matrix and the dispatch tables
+disagree about what an API does at replay. (hip_capture_generated.cpp and
+hip_playback_generated.cpp are build artifacts, generated in the build trees.)
 
 This regenerates each into a scratch directory and compares it with the
 checked-in copy. Nothing is written into the tree. The matrix half needs PyYAML,
@@ -26,7 +27,6 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent
 HRR = TOOLS.parent
-CLR_GENERATED = HRR.parent / "clr" / "hipamd" / "src" / "hrr" / "hip_capture_generated.cpp"
 MATRIX = TOOLS / "api-matrix"
 EXPECTATIONS = HRR / "tests" / "integration" / "hrr_api_matrix_expectations.h"
 
@@ -63,15 +63,9 @@ class GeneratedFilesCurrent(unittest.TestCase):
                   "--output-capture", out / "capture.cpp",
                   "--output-playback", out / "playback.cpp"])
             hint = "run projects/hrr/tools/gen_hrr_api_args.py"
-            stale = [d for d in (
-                _diff("include/hrr/hrr_api_args.h", HRR / "include" / "hrr" / "hrr_api_args.h",
-                      out / "hrr_api_args.h", hint),
-                _diff("playback/hip_playback_generated.cpp", HRR / "playback" / "hip_playback_generated.cpp",
-                      out / "playback.cpp", hint),
-                _diff("clr/hipamd/src/hrr/hip_capture_generated.cpp", CLR_GENERATED,
-                      out / "capture.cpp", hint),
-            ) if d]
-            self.assertEqual(stale, [], "\n\n".join(stale))
+            stale = _diff("include/hrr/hrr_api_args.h", HRR / "include" / "hrr" / "hrr_api_args.h",
+                          out / "hrr_api_args.h", hint)
+            self.assertIsNone(stale, stale)
 
     @unittest.skipUnless(HAVE_YAML, "PyYAML is required for the matrix tools")
     def test_api_matrix_header_matches_the_derived_manifest(self):

@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """
 gen_hrr_api_args.py — Generate hrr_api_args.h, hip_capture_generated.cpp,
-                      and hip_playback_generated.cpp from hip_api_trace.hpp.
+                      and hip_playback_generated.cpp from the HIP API specs.
 
 Usage:
-    python gen_hrr_api_args.py [--input HIP_API_TRACE_HPP]
-                               [--public-header HIP_RUNTIME_API_H ...]
+    python gen_hrr_api_args.py [--hip-dir HIP_PROJECT_DIR]
                                [--output-header HRR_API_ARGS_H]
                                [--output-capture HIP_CAPTURE_GENERATED_CPP]
                                [--output-playback HIP_PLAYBACK_GENERATED_CPP]
 
+The APIs, in hrr_api_id_t order, are the slots of the HIP dispatch tables
+(projects/hip/api/dispatch/hip_api_trace.yaml); their signatures, and the
+public declarations that playback calls, come from the HIP API spec
+(projects/hip/api/hip_runtime_api.yaml). Both are read with the HIP API
+generator's library (projects/hip/tools/hipapigen).
+
 Defaults (paths relative to this script at projects/hrr/tools/):
-    input            : ../../clr/hipamd/include/hip/amd_detail/hip_api_trace.hpp
-    public-header    : ../../../runtimes/api-headers/include/hip/hip_runtime_api_types.h
-                       ../../../runtimes/api-headers/include/hip/hip_runtime_api_decls.h
+    hip-dir          : ../../hip
     output-header    : ../include/hrr/hrr_api_args.h
-    output-capture   : ../../clr/hipamd/src/hrr/hip_capture_generated.cpp
-    output-playback  : ../playback/hip_playback_generated.cpp
+
+hrr_api_args.h is installed, so it is checked in. The capture and playback
+sources are build artifacts: amdhip64 and hrr-playback generate them in their
+build trees, and they are written only when requested.
 
 hrr_api_args.h
 --------------
@@ -911,7 +916,7 @@ NOOP_PLAYBACK_APIS: Set[str] = {
     "hipGraphReleaseUserObject",
     "hipGraphBatchMemOpNodeGetParams",
     "hipDrvGraphMemcpyNodeGetParams",
-    # Category 16: present in the internal dispatch table (hip_api_trace.hpp) but
+    # Category 16: present in the internal dispatch table (hip_api_trace.yaml) but
     # NOT declared in the public HIP runtime headers the playback tool builds
     # against (hip::host / find_package(hip)). hip_playback_generated.cpp calls
     # the real API by its bare symbol name, so a direct call to an undeclared
@@ -1132,7 +1137,7 @@ EXTRA_FIELDS: Dict[str, List[Tuple[str, str, str]]] = {
 
 @dataclass(frozen=True)
 class Deref:
-    param: str            # parameter name in the hip_api_trace.hpp typedef
+    param: str            # parameter name in the HIP API spec
     ctype: str            # pointee type, e.g. "hipMemAllocationProp"
     size: int             # inline bytes per element; static_assert'd against sizeof(ctype)
     direction: str = "in"  # "in" | "out" | "inout"
@@ -1701,282 +1706,69 @@ class ApiEntry:
 
 
 # ---------------------------------------------------------------------------
-# Low-level text extraction
+# The HIP API, from its specs
 # ---------------------------------------------------------------------------
+# The dispatch table spec (projects/hip/api/dispatch/hip_api_trace.yaml) lists
+# the slots of each table in their append-only ABI order, which is what
+# hrr_api_id_t needs: the IDs are written into every captured event, so an ID
+# that shifts silently re-interprets existing archives. A slot's signature is
+# its function's in the HIP API spec. Both are read through the HIP API
+# generator's library (projects/hip/tools/hipapigen/hipapi).
 
-def _strip_comments(text: str) -> str:
-    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.DOTALL)
-    text = re.sub(r'//[^\n]*', ' ', text)
-    return text
+def default_hip_dir() -> Path:
+    """projects/hip of this repository."""
+    return Path(__file__).resolve().parents[2] / "hip"
 
 
-def _extract_balanced_parens(text: str, start: int) -> Tuple[int, str]:
+def _hipapi(hip_dir: Path):
+    """The hipapi package of the HIP project at hip_dir."""
+    tool_dir = str(Path(hip_dir).resolve() / "tools" / "hipapigen")
+    if tool_dir not in sys.path:
+        sys.path.insert(0, tool_dir)
+    import hipapi.api_trace
+    import hipapi.spec
+    return hipapi
+
+
+def dispatch_spec_path(hip_dir: Path) -> Path:
+    return Path(hip_dir) / "api" / "dispatch" / "hip_api_trace.yaml"
+
+
+def api_spec_path(hip_dir: Path) -> Path:
+    return Path(hip_dir) / "api" / "hip_runtime_api.yaml"
+
+
+def _spec_type(raw: str) -> str:
+    """A spec type as the HRR tables spell it: `T*`, single spaces."""
+    t = re.sub(r'\s+', ' ', raw).strip()
+    return re.sub(r'\s*\*', '*', t)
+
+
+def load_hip_api(hip_dir: Path) -> List[ApiEntry]:
+    """One entry per dispatch table slot: runtime table, then compiler table.
+
+    Runtime first: compiler-first put every runtime ID at a
+    compiler-table-size offset, so one new HipCompilerDispatchTable member
+    would renumber all 500+ runtime IDs. A new HipDispatchTable member still
+    shifts the compiler-ID tail (playback no-ops); that is cheaper than
+    shifting the IDs written into every captured event.
     """
-    Starting at text[start] which must be '(', return (end_idx, inner_text)
-    where end_idx is the index AFTER the closing ')'.
-    """
-    assert text[start] == '('
-    depth = 0
-    i = start
-    while i < len(text):
-        if text[i] == '(':
-            depth += 1
-        elif text[i] == ')':
-            depth -= 1
-            if depth == 0:
-                return i + 1, text[start + 1:i]
-        i += 1
-    raise ValueError(f"Unbalanced parens starting at {start}")
-
-
-def find_typedef_for(text: str, typedef_name: str) -> Optional[str]:
-    """
-    Find the full text of   typedef ... (*typedef_name)(...)  ;
-    by locating `(*typedef_name)` then parsing balanced parens.
-    Returns the full typedef string or None.
-    """
-    needle = f"(*{typedef_name})"
-    idx = text.find(needle)
-    if idx == -1:
-        return None
-
-    # Walk backward to find 'typedef'
-    before = text[:idx]
-    typedef_start = before.rfind('typedef')
-    if typedef_start == -1:
-        return None
-
-    # Now parse: after needle comes the params in parens, then optional whitespace and ';'
-    after_needle = idx + len(needle)
-    # skip whitespace
-    i = after_needle
-    while i < len(text) and text[i].isspace():
-        i += 1
-    if i >= len(text) or text[i] != '(':
-        return None
-    end, _inner = _extract_balanced_parens(text, i)
-    # find the semicolon
-    j = end
-    while j < len(text) and text[j] != ';':
-        j += 1
-    full = text[typedef_start:j + 1]
-    return full
-
-
-def _split_params(s: str) -> List[str]:
-    """Split comma-separated params respecting nested parens."""
-    result = []
-    depth = 0
-    current: List[str] = []
-    for ch in s:
-        if ch in '(<':
-            depth += 1
-        elif ch in ')>':
-            depth -= 1
-        if ch == ',' and depth == 0:
-            result.append(''.join(current).strip())
-            current = []
-        else:
-            current.append(ch)
-    if ''.join(current).strip():
-        result.append(''.join(current).strip())
-    return result
-
-
-def _parse_param(raw: str) -> Optional[Param]:
-    """Parse one parameter like 'const void* devPtr' or 'size_t size'."""
-    raw = raw.strip()
-    if not raw or raw == '...':
-        return None
-    # Array [] -> pointer *
-    raw = re.sub(r'\[.*?\]', '*', raw)
-
-    # Collapse whitespace
-    raw = re.sub(r'\s+', ' ', raw)
-
-    # If the last token is a valid identifier and not a type keyword, it's the name.
-    m = re.match(r'^(.*?)\s*(\**)([a-zA-Z_]\w*)$', raw)
-    if m:
-        type_prefix = m.group(1).strip()
-        stars        = m.group(2)
-        potential_name = m.group(3)
-        # Heuristic: if the type_prefix is non-empty and not just a closing bracket,
-        # treat potential_name as the variable name.
-        if type_prefix:
-            full_type = (type_prefix + stars).strip()
-            return Param(raw_type=full_type, name=potential_name)
-        else:
-            # Only one token: it's both the type and has no name
-            return Param(raw_type=raw, name='')
-
-    return Param(raw_type=raw, name='')
-
-
-def _parse_typedef_text(full_text: str, func_name: str) -> Optional[ApiEntry]:
-    """
-    Parse a complete typedef string into an ApiEntry.
-    full_text looks like:
-        typedef hipError_t (*t_hipMalloc)(void** ptr, size_t size);
-    """
-    # Extract return type: everything between 'typedef' and '(*'
-    m = re.match(r'typedef\s+(.+?)\s*\(\s*\*', full_text, re.DOTALL)
-    if not m:
-        return None
-    ret_type = re.sub(r'\s+', ' ', m.group(1)).strip()
-
-    # Extract params: content of the second paren group
-    # Find '(*tname)' then the next '('
-    needle = f"(*t_{func_name})"
-    idx = full_text.find(needle)
-    if idx == -1:
-        # compiler stubs have t___name
-        needle2 = f"(*t__{func_name})"
-        idx = full_text.find(needle2)
-        if idx == -1:
-            return None
-
-    after = idx + len(needle if idx == full_text.find(needle) else needle2)
-    i = after
-    while i < len(full_text) and full_text[i].isspace():
-        i += 1
-    if full_text[i] != '(':
-        return None
-    _, params_text = _extract_balanced_parens(full_text, i)
-
-    params_text = params_text.strip()
-    params: List[Param] = []
-    if params_text and params_text != 'void':
-        for raw_p in _split_params(params_text):
-            p = _parse_param(raw_p)
-            if p:
-                params.append(p)
-
-    table = "compiler" if func_name.startswith("_hip") else "runtime"
-    return ApiEntry(name=func_name, ret_type=ret_type, params=params, table=table)
-
-
-# ---------------------------------------------------------------------------
-# Main parse entry point
-# ---------------------------------------------------------------------------
-
-# Compiler API names in dispatch table order
-_COMPILER_APIS = [
-    "__hipPopCallConfiguration",
-    "__hipPushCallConfiguration",
-    "__hipRegisterFatBinary",
-    "__hipRegisterFunction",
-    "__hipRegisterManagedVar",
-    "__hipRegisterSurface",
-    "__hipRegisterTexture",
-    "__hipRegisterVar",
-    "__hipUnregisterFatBinary",
-]
-
-
-def _dispatch_table_slots(text: str, struct_name: str) -> List[Tuple[str, bool]]:
-    """(func_name, reserved) in dispatch-table member declaration order.
-
-    hip_api_trace.hpp mandates that new members are appended to the end of a
-    dispatch table and that existing ones are never re-ordered or removed (a
-    retired slot becomes a nulled void*), because anything else breaks the ABI.
-    That makes member order append-only, which is what hrr_api_id_t needs: the
-    IDs are written into every captured event, so an ID that shifts silently
-    re-interprets existing archives. Typedef declaration order carries no such
-    guarantee — it is maintained roughly alphabetically, so a new API lands in
-    the middle and pushes every later ID up by one.
-
-    A member may span two lines when the typedef name is long, so the type and
-    the member name are matched across whitespace rather than within one line.
-    Both `t_hipFoo hipFoo_fn;` and a retired `void* hipFoo_fn;` occupy a slot;
-    the latter is returned with reserved=True.
-    """
-    m = re.search(r'struct\s+' + struct_name + r'\s*\{(.*?)\n\}\s*;', text, re.S)
-    if not m:
-        return []
-    slots: List[Tuple[str, bool]] = []
-    # t_hipFoo hipFoo_fn;  or  void* hipFoo_fn;  (possibly split across lines)
-    for tm in re.finditer(
-            r'^\s*(?:t_(\w+)\s+(\w+)|void\s*\*\s*(\w+))\s*;', m.group(1), re.M):
-        if tm.group(1) is not None:
-            slots.append((tm.group(1), False))
-        else:
-            member = tm.group(3)
-            name = member[:-3] if member.endswith('_fn') else member
-            slots.append((name, True))
-    return slots
-
-
-def parse_hip_api_trace(path: Path) -> List[ApiEntry]:
-    text = path.read_text(encoding='utf-8')
-    # hip_api_trace.hpp includes the hand-written slots that are not HIP API
-    # functions (empty slots' types, HipToolsDispatchTable) from this header.
-    extra = path.parent / "hip_api_trace_extra.hpp"
-    if extra.exists():
-        text = extra.read_text(encoding='utf-8') + "\n" + text
-    text = _strip_comments(text)
-
+    hipapi = _hipapi(hip_dir)
+    _, tables = hipapi.api_trace.load(dispatch_spec_path(hip_dir))
+    by_name = {t.name: t for t in tables}
     entries: List[ApiEntry] = []
-
-    def reserve(func_name: str, table: str, why: str) -> None:
-        print(f"WARNING: {why} for {func_name}; reserving ID so later slots "
-              f"do not shift", file=sys.stderr)
-        entries.append(ApiEntry(name=func_name, ret_type="void", params=[],
-                                table=table, reserved=True, reserved_reason=why))
-
-    def add_entry(func_name: str, table: str, reserved: bool = False) -> None:
-        if reserved:
-            reserve(func_name, table, "retired void* dispatch slot")
-            return
-        typedef_name = "t_" + func_name   # e.g. t___hipRegisterFatBinary
-        full = find_typedef_for(text, typedef_name)
-        if not full:
-            reserve(func_name, table, "typedef not found")
-            return
-        entry = _parse_typedef_text(full, func_name)
-        if not entry:
-            reserve(func_name, table, "failed to parse typedef")
-            return
-        entry.table = table
-        entries.append(entry)
-
-    # Runtime first. Compiler-first put every runtime ID at a
-    # compiler-table-size offset, so one new HipCompilerDispatchTable member
-    # renumbered all 500+ runtime IDs — the opposite of the append-only scheme
-    # this function exists to implement. A new HipDispatchTable member still
-    # shifts the compiler-ID tail (playback no-ops); that is cheaper than
-    # shifting the IDs written into every captured event.
-    runtime_slots = _dispatch_table_slots(text, "HipDispatchTable")
-    if not runtime_slots:
-        sys.exit("ERROR: HipDispatchTable missing or has no dispatch slots in "
-                 "hip_api_trace.hpp; refusing to invent hrr_api_id_t order")
-
-    compiler_slots = _dispatch_table_slots(text, "HipCompilerDispatchTable")
-    if not compiler_slots:
-        print("WARNING: HipCompilerDispatchTable missing or empty; "
-              "using built-in compiler API list", file=sys.stderr)
-        compiler_slots = [(n, False) for n in _COMPILER_APIS]
-
-    for func_name, reserved in runtime_slots:
-        add_entry(func_name, "runtime", reserved=reserved)
-    for func_name, reserved in compiler_slots:
-        add_entry(func_name, "compiler", reserved=reserved)
-
-    # A t_hipXxx typedef with no member in HipDispatchTable has no append-only
-    # position to take an ID from. None exist today; if one appears, it is still
-    # captured rather than dropped, and it goes last so the table-ordered IDs
-    # ahead of it keep their values.
-    in_table = {n for n, _ in runtime_slots} | {n for n, _ in compiler_slots}
-    stray_pattern = re.compile(r'\(\s*\*\s*t_(hip\w+)\s*\)')
-    seen = set()
-    for m in stray_pattern.finditer(text):
-        func_name = m.group(1)
-        if func_name in in_table or func_name in seen:
-            continue
-        seen.add(func_name)
-        print(f"WARNING: {func_name} has no HipDispatchTable member; "
-              f"appending it after the table-ordered APIs", file=sys.stderr)
-        add_entry(func_name, "runtime")
-
+    for table_name, table in (("HipDispatchTable", "runtime"),
+                              ("HipCompilerDispatchTable", "compiler")):
+        if table_name not in by_name:
+            sys.exit(f"ERROR: {table_name} is not in the dispatch table spec; "
+                     "refusing to invent hrr_api_id_t order")
+        for slot in by_name[table_name].slots:
+            fn = slot.function
+            params = [Param(raw_type=_spec_type(p["type"]), name=p["name"])
+                      for p in hipapi.spec.params_of(fn)]
+            entries.append(ApiEntry(name=slot.name,
+                                    ret_type=_spec_type(fn.get("return_type", "hipError_t")),
+                                    params=params, table=table))
     return entries
 
 
@@ -3071,7 +2863,7 @@ _ALLOC_FREE_APIS: Dict[str, str] = {
 }
 
 # APIs that destroy handles: API name -> (handle param name in struct, handle type)
-# Param names MUST match the actual typedef parameter names in hip_api_trace.hpp.
+# Param names MUST match the parameter names in the HIP API spec.
 _HANDLE_DESTROY_APIS: Dict[str, Tuple[str, str]] = {
     'hipStreamDestroy':        ('stream',        'hipStream_t'),
     'hipEventDestroy':         ('event',         'hipEvent_t'),
@@ -3089,7 +2881,7 @@ _HANDLE_DESTROY_APIS: Dict[str, Tuple[str, str]] = {
 }
 
 # APIs that create handles: API name -> list of (output param name, handle type)
-# The param name MUST match the actual parameter name in the hip_api_trace.hpp typedef.
+# The param name MUST match the parameter name in the HIP API spec.
 _HANDLE_CREATE_APIS: Dict[str, List[Tuple[str, str]]] = {
     # Stream / event — in MANUAL_PLAYBACK_APIS; entries here only for completeness
     'hipStreamCreate':              [('stream',      'hipStream_t')],
@@ -3108,7 +2900,7 @@ _HANDLE_CREATE_APIS: Dict[str, List[Tuple[str, str]]] = {
     # dropped and hipLinkComplete / hipLinkDestroy were passed the capturing
     # process's pointer, which is why both failed however good the inputs were.
     'hipLinkCreate':                [('stateOut',     'hipLinkState_t')],
-    # Arrays — param names from hip_api_trace.hpp
+    # Arrays — param names from the HIP API spec
     'hipArrayCreate':               [('pHandle',      'hipArray_t')],
     'hipArray3DCreate':             [('array',        'hipArray_t')],
     'hipMallocArray':               [('array',        'hipArray_t')],
@@ -3206,7 +2998,7 @@ _POST_CALL_EXTRA: Dict[str, List[str]] = {
 # ---------------------------------------------------------------------------
 # Playback calls the PUBLIC HIP API by name; capture goes through the dispatch
 # table. Those are two different declarations, and they are allowed to diverge:
-# hip_api_trace.hpp is append-only ABI, while hip_runtime_api.h re-declares an
+# the dispatch table is append-only ABI, while hip_runtime_api.h re-declares an
 # API with a new signature under a HIP_TARGET_API_VERSION guard.
 #
 # validate_playback_signatures() refuses to generate when the two disagree, so
@@ -3954,47 +3746,38 @@ def generate_playback_cpp(entries: List[ApiEntry]) -> str:
 # ---------------------------------------------------------------------------
 # Public API signature validation
 # ---------------------------------------------------------------------------
-# Capture goes through the dispatch table, so hip_api_trace.hpp is the correct
+# Capture goes through the dispatch table, so a slot's type is the correct
 # source for capture casts. Playback does NOT call the table — it calls the
 # public API by name. Deriving playback casts from the table is therefore only
 # sound while the two declarations agree, and they are not required to: the
-# table is append-only ABI, while hip_runtime_api.h may re-declare an API with
-# a different signature under a HIP_TARGET_API_VERSION guard (hipMemAdvise gained
-# a hipMemLocation parameter in HIP 8.0 this way).
+# table is append-only ABI, while the API may be re-declared with a different
+# signature under a HIP_TARGET_API_VERSION condition (hipMemAdvise gained a
+# hipMemLocation parameter in HIP 8.0 this way), and a slot may be filled by a
+# versioned implementation (hipChooseDevice by hipChooseDeviceR0600).
 #
-# This pass parses the public header and refuses to generate when a playback
-# cast would disagree with the function it is passed to.
+# This pass reads the public declarations from the HIP API spec and refuses to
+# generate when a playback cast would disagree with the function it is passed to.
 
 
 @dataclass
 class PublicDecl:
-    """One non-template declaration of a public HIP API."""
+    """One declaration of a public HIP API."""
     types:   Tuple[str, ...]
-    guarded: bool          # inside a HIP_TARGET_API_VERSION / HIP_ABI_IMPL #if
-    line:    int
+    guarded: bool          # under a HIP_TARGET_API_VERSION / HIP_ABI_IMPL condition
+    where:   str           # the spec file that declares it
 
 
-def _strip_comments_keep_lines(text: str) -> str:
-    """Strip comments while preserving line numbering."""
-    def blank(m: 're.Match[str]') -> str:
-        return re.sub(r'[^\n]', ' ', m.group(0))
-    text = re.sub(r'/\*.*?\*/', blank, text, flags=re.DOTALL)
-    text = re.sub(r'//[^\n]*', blank, text)
-    return text
-
-
-def _collect_typedef_aliases(text: str) -> Dict[str, str]:
-    """Simple `typedef <existing> <alias>;` pairs, resolved transitively.
+def _typedef_aliases(items) -> Dict[str, str]:
+    """Simple `typedef: <alias>, type: <existing>` pairs, resolved transitively.
 
     Lets hipDeviceProp_tR0600 (dispatch table) compare equal to
-    hipDeviceProp_t (public header) while they remain the same type.
+    hipDeviceProp_t (public API) while they remain the same type.
     """
     alias: Dict[str, str] = {}
-    for m in re.finditer(r'\btypedef\s+([A-Za-z_][A-Za-z0-9_]*)\s+'
-                         r'([A-Za-z_][A-Za-z0-9_]*)\s*;', text):
-        existing, name = m.group(1), m.group(2)
-        if existing != name:
-            alias[name] = existing
+    for item in items:
+        if "typedef" in item and re.fullmatch(r'[A-Za-z_]\w*', str(item.get("type", ""))):
+            if item["type"] != item["typedef"]:
+                alias[item["typedef"]] = item["type"]
     resolved: Dict[str, str] = {}
     for name in alias:
         seen, cur = {name}, alias[name]
@@ -4006,106 +3789,41 @@ def _collect_typedef_aliases(text: str) -> Dict[str, str]:
 
 
 def _norm_type(raw: str, aliases: Dict[str, str]) -> str:
-    """Canonical spelling of a parameter type, names and defaults removed."""
-    t = re.sub(r'__dparm\s*\([^)]*\)', '', raw).split('=')[0]
-    t = re.sub(r'\s+', ' ', t).strip()
-    t = t.replace('*', ' * ').replace('&', ' & ')
+    """Canonical spelling of a parameter type."""
+    t = raw.replace('*', ' * ').replace('&', ' & ')
     t = re.sub(r'\s+', ' ', t).strip()
     return ' '.join(aliases.get(tok, tok) for tok in t.split())
 
 
-def _param_types(inner: str, aliases: Dict[str, str]) -> Optional[Tuple[str, ...]]:
-    inner = inner.strip()
-    if not inner or inner == 'void':
-        return ()
-    out: List[str] = []
-    for raw in _split_params(inner):
-        prm = _parse_param(re.sub(r'__dparm\s*\([^)]*\)', '', raw).split('=')[0])
-        if prm is None:
-            return None
-        out.append(_norm_type(prm.raw_type, aliases))
-    return tuple(out)
-
-
-def _version_guard_stack(text: str) -> Dict[int, List[str]]:
-    """line number -> enclosing version/ABI-dependent #if conditions."""
-    stack: List[str] = []
-    per_line: Dict[int, List[str]] = {}
-    for lineno, line in enumerate(text.splitlines(), 1):
-        s = line.strip()
-        if re.match(r'#\s*if', s):
-            stack.append(s)
-        elif re.match(r'#\s*el(se|if)', s):
-            if stack:
-                stack[-1] = s
-        elif re.match(r'#\s*endif', s):
-            if stack:
-                stack.pop()
-        per_line[lineno] = [g for g in stack
-                            if 'API_VERSION' in g or 'ABI_IMPL' in g]
-    return per_line
-
-
-def _public_typedef_aliases(paths: List[Path]) -> Dict[str, str]:
-    return _collect_typedef_aliases("\n".join(
-        _strip_comments_keep_lines(p.read_text(errors='replace')) for p in paths))
-
-
-def parse_public_api_signatures(paths: List[Path]) -> Dict[str, List[PublicDecl]]:
-    """Parse the public headers for the public declaration of each hip* API.
-
-    Template overloads are skipped: they coexist with the C declaration rather
-    than replacing it, so they never change which function a C-typed call
-    resolves to.
-    """
-    aliases = _public_typedef_aliases(paths)
+def load_public_api(hip_dir: Path) -> Tuple[Dict[str, List[PublicDecl]], Dict[str, str]]:
+    """The public declarations of each HIP API function, and the type aliases."""
+    hipapi = _hipapi(hip_dir)
+    api = hipapi.spec.load_spec(api_spec_path(hip_dir))
+    items = [(item, conds) for item, conds in hipapi.spec.iter_items(api["items"])]
+    aliases = _typedef_aliases(item for item, _ in items)
     decls: Dict[str, List[PublicDecl]] = {}
-    for path in paths:
-        _parse_public_decls(path, aliases, decls)
-    return decls
-
-
-def _parse_public_decls(path: Path, aliases: Dict[str, str],
-                        decls: Dict[str, List[PublicDecl]]) -> None:
-    text    = _strip_comments_keep_lines(path.read_text(errors='replace'))
-    guards  = _version_guard_stack(text)
-
-    def line_of(pos: int) -> int:
-        return text.count('\n', 0, pos) + 1
-
-    pattern = (r'\b(?:hipError_t|void|int|unsigned|hip[A-Za-z0-9_]+_t)'
-               r'\s+\*?\s*(hip[A-Za-z0-9_]+)\s*\(')
-    for m in re.finditer(pattern, text):
-        name = m.group(1)
-        # Skip template overloads: look back to the end of the previous
-        # statement / preprocessor line for a `template` introducer.
-        back = text[max(0, m.start() - 400):m.start()]
-        cut  = max(back.rfind(';'), back.rfind('}'), back.rfind('#'))
-        if 'template' in back[cut + 1:]:
-            continue
-        try:
-            _end, inner = _extract_balanced_parens(text, text.index('(', m.start(1)))
-        except ValueError:
-            continue
-        types = _param_types(inner, aliases)
-        if types is None:
-            continue
-        ln = line_of(m.start())
-        decls.setdefault(name, []).append(
-            PublicDecl(types=types, guarded=bool(guards.get(ln)), line=ln))
+    for f in api["files"]:
+        for item, conds in hipapi.spec.iter_items([f["item"]]):
+            if "function" not in item:
+                continue
+            types = tuple(_norm_type(prm["type"], aliases)
+                          for prm in hipapi.spec.params_of(item))
+            guarded = any('API_VERSION' in c or 'ABI_IMPL' in c for c in conds)
+            decls.setdefault(item["function"], []).append(
+                PublicDecl(types=types, guarded=guarded, where=Path(f["path"]).name))
+    return decls, aliases
 
 
 def validate_playback_signatures(entries: List[ApiEntry],
                                  public: Dict[str, List[PublicDecl]],
-                                 public_paths: List[Path], silent: bool = False) -> None:
+                                 aliases: Dict[str, str],
+                                 silent: bool = False) -> None:
     """Fail generation if a playback cast would disagree with its callee.
 
-    An API is safe when the public header offers a declaration that both
-    matches the dispatch-table signature and is unconditionally visible, so
-    the generated call resolves to it in every build configuration.
+    An API is safe when the spec has a declaration of it that both matches the
+    dispatch-table signature and is unconditional, so the generated call
+    resolves to it in every build configuration.
     """
-    aliases  = _public_typedef_aliases(public_paths)
-    public_names = ", ".join(p.name for p in public_paths)
     problems: List[str] = []
     checked  = skipped = 0
 
@@ -4119,7 +3837,7 @@ def validate_playback_signatures(entries: List[ApiEntry],
             continue
         variants = public.get(e.name)
         if not variants:
-            # Declared in another header (hip_gl_interop.h, _spt wrappers, ...).
+            # Not a function of the API spec (the _spt variants).
             skipped += 1
             continue
         table_types = tuple(_norm_type(p.raw_type, aliases) for p in e.params)
@@ -4135,9 +3853,9 @@ def validate_playback_signatures(entries: List[ApiEntry],
             continue                      # explicitly bridged, see the table
 
         detail = [f"    dispatch table : ({', '.join(table_types) or 'void'})"]
-        for d in sorted(variants, key=lambda x: x.line):
+        for d in variants:
             tag = "guarded" if d.guarded else "unconditional"
-            detail.append(f"    public L{d.line:<6} ({', '.join(d.types) or 'void'})"
+            detail.append(f"    {d.where:<24} ({', '.join(d.types) or 'void'})"
                           f"   [{tag}]")
         problems.append(f"  {e.name}\n" + "\n".join(detail))
 
@@ -4145,7 +3863,7 @@ def validate_playback_signatures(entries: List[ApiEntry],
         sys.exit(
             "ERROR: playback would cast arguments using the dispatch-table\n"
             "signature, but the public HIP API it calls is declared differently\n"
-            f"in {public_names}.\n"
+            "in the HIP API spec.\n"
             "Playback calls the public API, not the table, so these casts would\n"
             "be wrong (or silently pick the wrong overload) in some build\n"
             "configuration.\n\n"
@@ -4154,8 +3872,8 @@ def validate_playback_signatures(entries: List[ApiEntry],
             "guard and conversion the public header requires.")
 
     if not silent:
-        print(f"  Public API signatures: {checked} verified against "
-              f"{public_names}, {skipped} declared elsewhere (skipped)")
+        print(f"  Public API signatures: {checked} verified against the HIP API "
+              f"spec, {skipped} not in it (skipped)")
 
 
 # ---------------------------------------------------------------------------
@@ -4171,34 +3889,23 @@ def main() -> None:
     projects_dir    = hrr_project_dir.parent            # projects/
     clr_root        = projects_dir / "clr"              # projects/clr/
     clr_hrr_dir     = clr_root / "hipamd" / "src" / "hrr"  # capture stays in CLR
-    default_input    = clr_root / "hipamd/include/hip/amd_detail/hip_api_trace.hpp"
-    # Playback calls the PUBLIC API, so its declarations are validated too.
-    # Generated from the HIP API spec (included by hip/hip_runtime_api.h),
-    # checked in as mirrors.
-    default_public   = [projects_dir.parent / "runtimes/api-headers/include/hip" / name
-                        for name in ("hip_runtime_api_types.h", "hip_runtime_api_decls.h")]
     default_header   = hrr_project_dir / "include" / "hrr" / "hrr_api_args.h"
-    default_capture  = clr_hrr_dir / "hip_capture_generated.cpp"
-    default_playback = hrr_project_dir / "playback" / "hip_playback_generated.cpp"
     default_manual_capture = clr_hrr_dir / "hip_capture.cpp"
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input",           default=str(default_input),
-                        help="Path to hip_api_trace.hpp")
-    parser.add_argument("--public-header",   default=[str(p) for p in default_public],
-                        nargs="+",
-                        help="Paths to the headers that declare the HIP runtime API "
-                             "(hip_runtime_api_*.h, generated from the HIP API spec)")
-    parser.add_argument("--skip-public-api-check", action="store_true",
-                        help="Skip playback/public-API signature validation. "
-                             "Unsafe: a playback cast may disagree with the "
-                             "API it is passed to.")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--hip-dir",         default=str(default_hip_dir()),
+                        help="The HIP project (projects/hip), whose API specs "
+                             "(api/dispatch/hip_api_trace.yaml, api/hip_runtime_api.yaml) "
+                             "and generator library (tools/hipapigen) are used")
     parser.add_argument("--output-header",   default=str(default_header),
-                        help="Path to generated hrr_api_args.h")
-    parser.add_argument("--output-capture",  default=str(default_capture),
-                        help="Path to generated hip_capture_generated.cpp")
-    parser.add_argument("--output-playback", default=str(default_playback),
-                        help="Path to generated hip_playback_generated.cpp")
+                        help="Path to generated hrr_api_args.h (installed: checked in)")
+    parser.add_argument("--output-capture",
+                        help="Path to generated hip_capture_generated.cpp (a build "
+                             "artifact of amdhip64)")
+    parser.add_argument("--output-playback",
+                        help="Path to generated hip_playback_generated.cpp (a build "
+                             "artifact of hrr-playback)")
     parser.add_argument("--check-hrr-coverage", action="store_true",
                         help="Validate parseable dispatch slots and manual capture shims")
     parser.add_argument("--manual-capture-source", default=str(default_manual_capture),
@@ -4211,18 +3918,15 @@ def main() -> None:
         if not args.silent:
             print(message)
 
-    in_path       = Path(args.input)
-    public_paths  = [Path(p) for p in args.public_header]
+    hip_dir       = Path(args.hip_dir)
     header_path   = Path(args.output_header)
-    capture_path  = Path(args.output_capture)
-    playback_path = Path(args.output_playback)
     manual_capture_path = Path(args.manual_capture_source)
 
-    if not in_path.exists():
-        sys.exit(f"ERROR: input file not found: {in_path}")
+    if not dispatch_spec_path(hip_dir).exists():
+        sys.exit(f"ERROR: the HIP API specs are not in {hip_dir}: pass --hip-dir")
 
-    log(f"Parsing {in_path} ...")
-    entries = parse_hip_api_trace(in_path)
+    log(f"Loading {dispatch_spec_path(hip_dir)} ...")
+    entries = load_hip_api(hip_dir)
     n_compiler       = sum(1 for e in entries if e.table == "compiler")
     n_runtime        = sum(1 for e in entries if e.table == "runtime")
     n_reserved       = sum(1 for e in entries if e.reserved)
@@ -4234,7 +3938,7 @@ def main() -> None:
 
     # -------------------------------------------------------------------------
     # Cross-validate classification sets against parsed API names.
-    # Entries that don't exist in hip_api_trace.hpp are silent dead weight —
+    # Entries that are not dispatch table slots are silent dead weight —
     # catch them here so a typo or removed API is flagged immediately.
     # -------------------------------------------------------------------------
     parsed_names: Set[str] = {e.name for e in entries}
@@ -4364,37 +4068,28 @@ def main() -> None:
     # Playback calls the public API, not the dispatch table. Refuse to generate
     # if a playback cast would disagree with the declaration it is passed to.
     # -------------------------------------------------------------------------
-    if args.skip_public_api_check:
-        print("  WARNING: --skip-public-api-check — playback casts are NOT "
-              "validated against the public API")
-    elif not all(p.exists() for p in public_paths):
-        missing = ", ".join(str(p) for p in public_paths if not p.exists())
-        sys.exit(f"ERROR: public header not found: {missing}\n"
-                 f"       Playback casts cannot be validated against the API "
-                 f"they are passed to.\n"
-                 f"       Pass --public-header, or --skip-public-api-check to "
-                 f"generate anyway (unsafe).")
-    else:
-        public_decls = parse_public_api_signatures(public_paths)
-        validate_playback_signatures(entries, public_decls, public_paths, args.silent)
+    public_decls, aliases = load_public_api(hip_dir)
+    validate_playback_signatures(entries, public_decls, aliases, args.silent)
 
     capture_cpp = generate_capture_cpp(entries)
     if args.check_hrr_coverage:
         validate_capture_coverage(entries, manual_capture_path, args.silent)
 
-    header_path.parent.mkdir(parents=True, exist_ok=True)
-    header = generate_header(entries)
-    header_path.write_text(header, encoding="utf-8", newline="\n")
-    log(f"Written header   -> {header_path}")
-
-    capture_path.parent.mkdir(parents=True, exist_ok=True)
-    capture_path.write_text(capture_cpp, encoding="utf-8", newline="\n")
-    log(f"Written capture  -> {capture_path}")
-
-    playback_path.parent.mkdir(parents=True, exist_ok=True)
-    playback_cpp = generate_playback_cpp(entries)
-    playback_path.write_text(playback_cpp, encoding="utf-8", newline="\n")
-    log(f"Written playback -> {playback_path}")
+    outputs = [(header_path, generate_header(entries), "header  ")]
+    if args.output_capture:
+        outputs.append((Path(args.output_capture), capture_cpp, "capture "))
+    if args.output_playback:
+        outputs.append((Path(args.output_playback), generate_playback_cpp(entries),
+                        "playback"))
+    for path, text, what in outputs:
+        # Rewritten only when the content changes, so that what includes or
+        # compiles it is rebuilt only then.
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            log(f"Unchanged {what} -> {path}")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        log(f"Written {what}   -> {path}")
 
     # Spot-check a few important structs
     if not args.silent:

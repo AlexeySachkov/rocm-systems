@@ -118,9 +118,9 @@ if(TARGET hrr-playback AND NOT WIN32)
   add_executable(hrr-handler-tests
     ${HRR_HANDLER_TEST_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../../playback/hip_playback.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../playback/hip_playback_generated.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../playback/hrr_region_map.cpp
   )
+  hrr_add_generated_source(hrr-handler-tests PLAYBACK HIP_DIR "${HRR_HIP_API_DIR}")
   set_target_properties(hrr-handler-tests PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON)

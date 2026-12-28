@@ -13,14 +13,32 @@ Run: python3 -m unittest discover -s projects/hrr/tools/tests
 """
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 HRR = Path(__file__).resolve().parents[2]
+GEN = HRR / "tools" / "gen_hrr_api_args.py"
 PRIVACY = HRR / "PRIVACY.md"
 CAPTURE_SRC = HRR.parent / "clr" / "hipamd" / "src" / "hrr"
 METADATA_CPP = CAPTURE_SRC / "hip_capture_metadata.cpp"
 NOTICE_H = HRR / "include" / "hrr" / "hrr_archive_notice.h"
+
+
+def generated_capture() -> str:
+    """hip_capture_generated.cpp, which amdhip64 generates in its build tree."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        proc = subprocess.run(
+            [sys.executable, str(GEN), "--silent",
+             "--output-header", str(out / "hrr_api_args.h"),
+             "--output-capture", str(out / "capture.cpp")],
+            capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError("generator failed:\n" + proc.stdout + proc.stderr)
+        return (out / "capture.cpp").read_text(encoding="utf-8")
 
 
 def device_fields_written() -> set:
@@ -83,9 +101,9 @@ class PrivacyDocTest(unittest.TestCase):
     def test_lists_device_property_snapshots_outside_the_manifest(self):
         # Every shim that copies a caller's hipDeviceProp_t into its event
         # records the device name, PCI ids, UUID and LUID in events.bin.
-        shims = (CAPTURE_SRC / "hip_capture_generated.cpp").read_text(
+        shims = generated_capture() + (CAPTURE_SRC / "hip_capture.cpp").read_text(
             encoding="utf-8"
-        ) + (CAPTURE_SRC / "hip_capture.cpp").read_text(encoding="utf-8")
+        )
         apis = set()
         for shim in re.split(r"\n(?=(?:static )?\S+\*? capture_)", shims):
             name = re.match(r"(?:static )?\S+\*? capture_(\w+)\(", shim)

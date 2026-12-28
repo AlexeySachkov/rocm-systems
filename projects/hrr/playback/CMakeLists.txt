@@ -48,9 +48,10 @@ if(HRR_BUILD_PLAYBACK)
   add_executable(hrr-playback
     hrr_playback.cpp
     hip_playback.cpp
-    hip_playback_generated.cpp
     hrr_region_map.cpp
   )
+  # The generated handlers (hip_playback_generated.cpp), in the build tree.
+  hrr_add_generated_source(hrr-playback PLAYBACK HIP_DIR "${HRR_HIP_API_DIR}")
   set_target_properties(hrr-playback PROPERTIES
     CXX_STANDARD ${HRR_CXX_STANDARD}
     CXX_STANDARD_REQUIRED ON)

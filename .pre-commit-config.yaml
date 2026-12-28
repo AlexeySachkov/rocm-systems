@@ -54,14 +54,15 @@ repos:
         entry: clang-format -i -style=file
         files: '\.(c|cpp|cc|h|hpp|m|mm)$'
         # Preserve the pinned, verbatim Linux KFD sysfs mirror. The HIP runtime
-        # API headers are generated from the HIP API spec (see the hipapigen
-        # hook below).
+        # API headers and HRR's wire format header are generated from the HIP
+        # API spec (see the hipapigen and hrr hooks below).
         exclude: |
           (?x)
             ^runtimes/api-headers/include/uapi/linux/kfd_sysfs\.h$
             | ^runtimes/api-headers/include/hip/\w+_(types|decls)\.h$
             | ^projects/clr/hipamd/include/hip/amd_detail/\w+_decls\.h$
             | ^projects/clr/hipamd/include/hip/amd_detail/hip_api_trace\.hpp$
+            | ^projects/hrr/include/hrr/hrr_api_args\.h$
             | ^projects/clr/hipamd/include/hip/amd_detail/hip_prof_str\.h$
             | ^projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api\.h$
 
@@ -142,4 +143,13 @@ repos:
         additional_dependencies: ["pyyaml"]
         entry: python3 projects/hip/tools/hipapigen/hipapigen.py pt-api projects/hip/api/hip_runtime_api.yaml --header projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api.h
         files: ^(projects/hip/(api/|tools/hipapigen/)|projects/clr/hipamd/include/hip/amd_detail/amd_hip_runtime_pt_api\.h$)
+        pass_filenames: false
+      # HRR's wire format header (installed, so checked in) is generated from
+      # the HIP API specs by HRR's generator.
+      - id: hrr-api-args
+        name: gen_hrr_api_args (generate projects/hrr/include/hrr/hrr_api_args.h from projects/hip/api)
+        language: python
+        additional_dependencies: ["pyyaml"]
+        entry: python3 projects/hrr/tools/gen_hrr_api_args.py --silent
+        files: ^(projects/hip/(api/|tools/hipapigen/)|projects/hrr/(tools/gen_hrr_api_args\.py|include/hrr/hrr_api_args\.h)$)
         pass_filenames: false

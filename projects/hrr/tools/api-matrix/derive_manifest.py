@@ -7,8 +7,8 @@ derive_manifest.py — machine-derive the HRR API classification table.
 HRR's code generator (`projects/hrr/tools/gen_hrr_api_args.py`) is the single
 source of truth for how every HIP API behaves at replay: it holds the
 MANUAL_PLAYBACK_APIS / NOOP_PLAYBACK_APIS / ERROR_STUB_PLAYBACK_APIS /
-CUSTOM_PLAYBACK_BODIES sets, and it parses the API list out of
-`hip_api_trace.hpp`.  Rather than transcribe those lists into a test fixture —
+CUSTOM_PLAYBACK_BODIES sets, and it loads the API list from the HIP API
+specs.  Rather than transcribe those lists into a test fixture —
 which would silently rot the first time upstream moves an API between sets —
 this script imports the generator as a module and asks it directly.
 
@@ -110,7 +110,7 @@ REQUIRED_GENERATOR_ATTRS = (
     "UNREPLAYABLE_PLAYBACK_APIS", "ERROR_STUB_PLAYBACK_APIS",
     "NOOP_PLAYBACK_APIS", "CUSTOM_PLAYBACK_BODIES", "MANUAL_PLAYBACK_APIS",
     "MANUAL_CAPTURE_APIS", "PASSTHROUGH_ONLY", "playback_defaults_to_noop",
-    "deref_covered_params", "normalise_field_type", "parse_hip_api_trace",
+    "deref_covered_params", "normalise_field_type", "load_hip_api",
 )
 
 
@@ -433,13 +433,13 @@ def main() -> int:
     # The generator lives under tools/ and the playback driver under playback/,
     # so this is the project root rather than one directory holding both.
     hrr_dir = args.rocm_systems / "projects" / "hrr"
-    trace_hpp = (args.rocm_systems / "projects" / "clr" / "hipamd" / "include" /
-                 "hip" / "amd_detail" / "hip_api_trace.hpp")
-    if not trace_hpp.is_file():
-        sys.exit(f"error: hip_api_trace.hpp not found: {trace_hpp}")
+    hip_dir = args.rocm_systems / "projects" / "hip"
 
     gen = load_generator(hrr_dir / "tools")
-    entries = gen.parse_hip_api_trace(trace_hpp)
+    dispatch_spec = gen.dispatch_spec_path(hip_dir)
+    if not dispatch_spec.is_file():
+        sys.exit(f"error: the HIP dispatch table spec is not found: {dispatch_spec}")
+    entries = gen.load_hip_api(hip_dir)
     specials = load_special_apis(hrr_dir, [e.name for e in entries])
     rows = build_rows(gen, entries, specials)
     counts = summarise(rows)
@@ -454,7 +454,7 @@ def main() -> int:
         "source": {
             "rocm_systems": str(args.rocm_systems),
             "generator": str(hrr_dir / "tools" / "gen_hrr_api_args.py"),
-            "hip_api_trace": str(trace_hpp),
+            "hip_api_trace": str(dispatch_spec),
         },
         "counts": counts,
         "apis": rows,
