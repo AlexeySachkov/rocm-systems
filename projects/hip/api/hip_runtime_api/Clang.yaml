@@ -122,6 +122,7 @@ items:
       Please note, HIP does not support kernel launch with total work items defined in dimension with
       size gridDim x blockDim >= 2^32.
 - function: hipLaunchKernel
+  per_thread_stream: true
   params:
     function_address:
       type: const void*
@@ -156,6 +157,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLaunchHostFunc
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t

@@ -434,6 +434,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidDeviceFunction]
 - function: hipGetDriverEntryPoint
+  per_thread_stream: true
   params:
     symbol:
       type: const char*
@@ -788,6 +789,7 @@ items:
         hipErrorLaunchOutOfResources, hipErrorLaunchTimeOut, hipErrorCooperativeLaunchTooLarge,
         hipErrorSharedObjectInitFailed]
   - function: hipLaunchCooperativeKernel
+    per_thread_stream: true
     params:
       f:
         type: const void*

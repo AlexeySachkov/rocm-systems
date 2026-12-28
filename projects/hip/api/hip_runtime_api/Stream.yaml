@@ -127,6 +127,7 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamQuery, hipStreamWaitEvent,
       hipStreamSynchronize
 - function: hipStreamQuery
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -143,6 +144,7 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamSynchronize,
       hipStreamDestroy
 - function: hipStreamSynchronize
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -163,6 +165,7 @@ items:
       active or blocking.
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamWaitEvent, hipStreamDestroy
 - function: hipStreamWaitEvent
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -209,6 +212,7 @@ items:
     see: hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority, hipStreamSynchronize,
       hipStreamDestroy
 - function: hipStreamGetFlags
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -237,6 +241,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidHandle]
     see: hipStreamCreateWithFlags, hipStreamGetFlags, hipStreamCreateWithPriority, hipStreamGetPriority
 - function: hipStreamGetPriority
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -317,6 +322,7 @@ items:
   type: void (*)(hipStream_t stream, hipError_t status, void* userData)
   doc: Stream CallBack struct
 - function: hipStreamAddCallback
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t

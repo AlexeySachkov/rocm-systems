@@ -4,6 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+// WARNING: This file is generated from the HIP API spec
+// (projects/hip/api/hip_runtime_api.yaml).
+// Do not edit it by hand: edit the spec and run projects/hip/tools/hipapigen/hipapigen.py.
+
 #pragma once
 
 #ifndef HIP_INCLUDE_HIP_HIP_RUNTIME_PT_API_H
@@ -20,80 +24,103 @@
 #endif
 
 #if defined(__HIP_STREAM_PER_THREAD)
-// Memory APIs
-#define hipMemcpy __HIP_API_SPT(hipMemcpy)
-#define hipMemcpyToSymbol __HIP_API_SPT(hipMemcpyToSymbol)
-#define hipMemcpyFromSymbol __HIP_API_SPT(hipMemcpyFromSymbol)
-#define hipMemcpy2D __HIP_API_SPT(hipMemcpy2D)
-#define hipMemcpy2DFromArray __HIP_API_SPT(hipMemcpy2DFromArray)
-#define hipMemcpy3D __HIP_API_SPT(hipMemcpy3D)
-#define hipMemset __HIP_API_SPT(hipMemset)
-#define hipMemset2D __HIP_API_SPT(hipMemset2D)
-#define hipMemset3D __HIP_API_SPT(hipMemset3D)
-#define hipMemcpyAsync __HIP_API_SPT(hipMemcpyAsync)
-#define hipMemset3DAsync __HIP_API_SPT(hipMemset3DAsync)
-#define hipMemset2DAsync __HIP_API_SPT(hipMemset2DAsync)
-#define hipMemsetAsync __HIP_API_SPT(hipMemsetAsync)
-#define hipMemcpy3DAsync __HIP_API_SPT(hipMemcpy3DAsync)
-#define hipMemcpy2DAsync __HIP_API_SPT(hipMemcpy2DAsync)
-#define hipMemcpyFromSymbolAsync __HIP_API_SPT(hipMemcpyFromSymbolAsync)
-#define hipMemcpyToSymbolAsync __HIP_API_SPT(hipMemcpyToSymbolAsync)
-#define hipMemcpyFromArray __HIP_API_SPT(hipMemcpyFromArray)
-#define hipMemcpy2DToArray __HIP_API_SPT(hipMemcpy2DToArray)
-#define hipMemcpy2DFromArrayAsync __HIP_API_SPT(hipMemcpy2DFromArrayAsync)
-#define hipMemcpy2DToArrayAsync __HIP_API_SPT(hipMemcpy2DToArrayAsync)
-
-// Stream APIs
-#define hipStreamSynchronize __HIP_API_SPT(hipStreamSynchronize)
+// Stream Management
 #define hipStreamQuery __HIP_API_SPT(hipStreamQuery)
+#define hipStreamSynchronize __HIP_API_SPT(hipStreamSynchronize)
+#define hipStreamWaitEvent __HIP_API_SPT(hipStreamWaitEvent)
 #define hipStreamGetFlags __HIP_API_SPT(hipStreamGetFlags)
 #define hipStreamGetPriority __HIP_API_SPT(hipStreamGetPriority)
-#define hipStreamWaitEvent __HIP_API_SPT(hipStreamWaitEvent)
 #define hipStreamAddCallback __HIP_API_SPT(hipStreamAddCallback)
-#define hipLaunchHostFunc __HIP_API_SPT(hipLaunchHostFunc)
 
-// Event APIs
+// Event Management
 #define hipEventRecord __HIP_API_SPT(hipEventRecord)
 
-// Launch APIs
-#define hipLaunchKernel __HIP_API_SPT(hipLaunchKernel)
+// Memory Management
+#define hipMemcpy __HIP_API_SPT(hipMemcpy)
+#define hipGetProcAddress __HIP_API_SPT(hipGetProcAddress)
+#define hipMemcpyToSymbol __HIP_API_SPT(hipMemcpyToSymbol)
+#define hipMemcpyToSymbolAsync __HIP_API_SPT(hipMemcpyToSymbolAsync)
+#define hipMemcpyFromSymbol __HIP_API_SPT(hipMemcpyFromSymbol)
+#define hipMemcpyFromSymbolAsync __HIP_API_SPT(hipMemcpyFromSymbolAsync)
+#define hipMemcpyAsync __HIP_API_SPT(hipMemcpyAsync)
+#define hipMemset __HIP_API_SPT(hipMemset)
+#define hipMemsetAsync __HIP_API_SPT(hipMemsetAsync)
+#define hipMemset2D __HIP_API_SPT(hipMemset2D)
+#define hipMemset2DAsync __HIP_API_SPT(hipMemset2DAsync)
+#define hipMemset3D __HIP_API_SPT(hipMemset3D)
+#define hipMemset3DAsync __HIP_API_SPT(hipMemset3DAsync)
+#define hipMemcpy2D __HIP_API_SPT(hipMemcpy2D)
+#define hipMemcpy2DAsync __HIP_API_SPT(hipMemcpy2DAsync)
+#define hipMemcpy2DToArray __HIP_API_SPT(hipMemcpy2DToArray)
+#define hipMemcpy2DToArrayAsync __HIP_API_SPT(hipMemcpy2DToArrayAsync)
+#define hipMemcpyFromArray __HIP_API_SPT(hipMemcpyFromArray)
+#define hipMemcpy2DFromArray __HIP_API_SPT(hipMemcpy2DFromArray)
+#define hipMemcpy2DFromArrayAsync __HIP_API_SPT(hipMemcpy2DFromArrayAsync)
+#define hipMemcpy3D __HIP_API_SPT(hipMemcpy3D)
+#define hipMemcpy3DAsync __HIP_API_SPT(hipMemcpy3DAsync)
+
+// Module Management
+#define hipGetDriverEntryPoint __HIP_API_SPT(hipGetDriverEntryPoint)
+
+// Cooperative groups kernel launch of Module management.
 #define hipLaunchCooperativeKernel __HIP_API_SPT(hipLaunchCooperativeKernel)
 
-// Graph APIs
-#define hipGraphLaunch __HIP_API_SPT(hipGraphLaunch)
+// Launch API to support the triple-chevron syntax
+#define hipLaunchKernel __HIP_API_SPT(hipLaunchKernel)
+#define hipLaunchHostFunc __HIP_API_SPT(hipLaunchHostFunc)
+
+// Graph Management
 #define hipStreamBeginCapture __HIP_API_SPT(hipStreamBeginCapture)
 #define hipStreamEndCapture __HIP_API_SPT(hipStreamEndCapture)
-#define hipStreamIsCapturing __HIP_API_SPT(hipStreamIsCapturing)
 #define hipStreamGetCaptureInfo __HIP_API_SPT(hipStreamGetCaptureInfo)
 #define hipStreamGetCaptureInfo_v2 __HIP_API_SPT(hipStreamGetCaptureInfo_v2)
-
-// Driver Entry Point API
-#define hipGetDriverEntryPoint __HIP_API_SPT(hipGetDriverEntryPoint)
-#define hipGetProcAddress __HIP_API_SPT(hipGetProcAddress)
+#define hipStreamIsCapturing __HIP_API_SPT(hipStreamIsCapturing)
+#define hipGraphLaunch __HIP_API_SPT(hipGraphLaunch)
 #endif
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+hipError_t hipStreamQuery_spt(hipStream_t stream);
+
+hipError_t hipStreamSynchronize_spt(hipStream_t stream);
+
+hipError_t hipStreamWaitEvent_spt(hipStream_t stream, hipEvent_t event,
+                                  unsigned int flags __dparm(0));
+
+hipError_t hipStreamGetFlags_spt(hipStream_t stream, unsigned int* flags);
+
+hipError_t hipStreamGetPriority_spt(hipStream_t stream, int* priority);
+
+hipError_t hipStreamAddCallback_spt(hipStream_t stream, hipStreamCallback_t callback,
+                                    void* userData, unsigned int flags);
+
+hipError_t hipEventRecord_spt(hipEvent_t event, hipStream_t stream __dparm(hipStreamPerThread));
+
 hipError_t hipMemcpy_spt(void* dst, const void* src, size_t sizeBytes, hipMemcpyKind kind);
+
+hipError_t hipGetProcAddress_spt(const char* symbol, void** pfn, int hipVersion, uint64_t flags,
+                                 hipDriverProcAddressQueryResult* symbolStatus);
 
 hipError_t hipMemcpyToSymbol_spt(const void* symbol, const void* src, size_t sizeBytes,
                                  size_t offset __dparm(0),
                                  hipMemcpyKind kind __dparm(hipMemcpyHostToDevice));
 
+hipError_t hipMemcpyToSymbolAsync_spt(const void* symbol, const void* src, size_t sizeBytes,
+                                      size_t offset, hipMemcpyKind kind,
+                                      hipStream_t stream __dparm(hipStreamPerThread));
+
 hipError_t hipMemcpyFromSymbol_spt(void* dst, const void* symbol, size_t sizeBytes,
                                    size_t offset __dparm(0),
                                    hipMemcpyKind kind __dparm(hipMemcpyDeviceToHost));
 
-hipError_t hipMemcpy2D_spt(void* dst, size_t dpitch, const void* src, size_t spitch, size_t width,
-                           size_t height, hipMemcpyKind kind);
+hipError_t hipMemcpyFromSymbolAsync_spt(void* dst, const void* symbol, size_t sizeBytes,
+                                        size_t offset, hipMemcpyKind kind,
+                                        hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipMemcpy2DFromArray_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset,
-                                    size_t hOffset, size_t width, size_t height,
-                                    hipMemcpyKind kind);
-
-hipError_t hipMemcpy3D_spt(const struct hipMemcpy3DParms* p);
+hipError_t hipMemcpyAsync_spt(void* dst, const void* src, size_t sizeBytes, hipMemcpyKind kind,
+                              hipStream_t stream __dparm(hipStreamPerThread));
 
 hipError_t hipMemset_spt(void* dst, int value, size_t sizeBytes);
 
@@ -105,86 +132,74 @@ hipError_t hipMemset2D_spt(void* dst, size_t pitch, int value, size_t width, siz
 hipError_t hipMemset2DAsync_spt(void* dst, size_t pitch, int value, size_t width, size_t height,
                                 hipStream_t stream __dparm(hipStreamPerThread));
 
+hipError_t hipMemset3D_spt(hipPitchedPtr pitchedDevPtr, int value, hipExtent extent);
+
 hipError_t hipMemset3DAsync_spt(hipPitchedPtr pitchedDevPtr, int value, hipExtent extent,
                                 hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipMemset3D_spt(hipPitchedPtr pitchedDevPtr, int value, hipExtent extent);
-
-hipError_t hipMemcpyAsync_spt(void* dst, const void* src, size_t sizeBytes, hipMemcpyKind kind,
-                              hipStream_t stream __dparm(hipStreamPerThread));
-
-hipError_t hipMemcpy3DAsync_spt(const hipMemcpy3DParms* p,
-                                hipStream_t stream __dparm(hipStreamPerThread));
+hipError_t hipMemcpy2D_spt(void* dst, size_t dpitch, const void* src, size_t spitch, size_t width,
+                           size_t height, hipMemcpyKind kind);
 
 hipError_t hipMemcpy2DAsync_spt(void* dst, size_t dpitch, const void* src, size_t spitch,
                                 size_t width, size_t height, hipMemcpyKind kind,
                                 hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipMemcpyFromSymbolAsync_spt(void* dst, const void* symbol, size_t sizeBytes,
-                                        size_t offset, hipMemcpyKind kind,
-                                        hipStream_t stream __dparm(hipStreamPerThread));
-
-hipError_t hipMemcpyToSymbolAsync_spt(const void* symbol, const void* src, size_t sizeBytes,
-                                      size_t offset, hipMemcpyKind kind,
-                                      hipStream_t stream __dparm(hipStreamPerThread));
-
-hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t src, size_t wOffsetSrc,
-                                  size_t hOffset, size_t count, hipMemcpyKind kind);
-
 hipError_t hipMemcpy2DToArray_spt(hipArray_t dst, size_t wOffset, size_t hOffset, const void* src,
                                   size_t spitch, size_t width, size_t height, hipMemcpyKind kind);
-
-hipError_t hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src,
-                                         size_t wOffsetSrc, size_t hOffsetSrc, size_t width,
-                                         size_t height, hipMemcpyKind kind,
-                                         hipStream_t stream __dparm(hipStreamPerThread));
 
 hipError_t hipMemcpy2DToArrayAsync_spt(hipArray_t dst, size_t wOffset, size_t hOffset,
                                        const void* src, size_t spitch, size_t width, size_t height,
                                        hipMemcpyKind kind,
                                        hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipStreamQuery_spt(hipStream_t stream);
+HIP_DEPRECATED(HIP_DEPRECATED_MSG)
+hipError_t hipMemcpyFromArray_spt(void* dst, hipArray_const_t srcArray, size_t wOffset,
+                                  size_t hOffset, size_t count, hipMemcpyKind kind);
 
-hipError_t hipStreamSynchronize_spt(hipStream_t stream);
+hipError_t hipMemcpy2DFromArray_spt(void* dst, size_t dpitch, hipArray_const_t src, size_t wOffset,
+                                    size_t hOffset, size_t width, size_t height,
+                                    hipMemcpyKind kind);
 
-hipError_t hipStreamGetPriority_spt(hipStream_t stream, int* priority);
+hipError_t hipMemcpy2DFromArrayAsync_spt(void* dst, size_t dpitch, hipArray_const_t src,
+                                         size_t wOffset, size_t hOffset, size_t width,
+                                         size_t height, hipMemcpyKind kind,
+                                         hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipStreamWaitEvent_spt(hipStream_t stream, hipEvent_t event,
-                                  unsigned int flags __dparm(0));
+hipError_t hipMemcpy3D_spt(const struct hipMemcpy3DParms* p);
 
-hipError_t hipStreamGetFlags_spt(hipStream_t stream, unsigned int* flags);
+hipError_t hipMemcpy3DAsync_spt(const struct hipMemcpy3DParms* p,
+                                hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipStreamAddCallback_spt(hipStream_t stream, hipStreamCallback_t callback,
-                                    void* userData, unsigned int flags);
+hipError_t hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags,
+                                      hipDriverEntryPointQueryResult* driverStatus);
 
-hipError_t hipEventRecord_spt(hipEvent_t event, hipStream_t stream __dparm(hipStreamPerThread));
-
-hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDim,
-                                          void** kernelParams, uint32_t sharedMemBytes,
-                                          hipStream_t hStream __dparm(hipStreamPerThread));
+hipError_t hipLaunchCooperativeKernel_spt(const void* f, dim3 gridDim, dim3 blockDimX,
+                                          void** kernelParams, unsigned int sharedMemBytes,
+                                          hipStream_t stream);
 
 hipError_t hipLaunchKernel_spt(const void* function_address, dim3 numBlocks, dim3 dimBlocks,
-                               void** args, size_t sharedMemBytes,
+                               void** args, size_t sharedMemBytes __dparm(0),
                                hipStream_t stream __dparm(hipStreamPerThread));
 
-hipError_t hipGraphLaunch_spt(hipGraphExec_t graphExec, hipStream_t stream);
+hipError_t hipLaunchHostFunc_spt(hipStream_t stream, hipHostFn_t fn, void* userData);
+
 hipError_t hipStreamBeginCapture_spt(hipStream_t stream, hipStreamCaptureMode mode);
+
 hipError_t hipStreamEndCapture_spt(hipStream_t stream, hipGraph_t* pGraph);
-hipError_t hipStreamIsCapturing_spt(hipStream_t stream, hipStreamCaptureStatus* pCaptureStatus);
+
 hipError_t hipStreamGetCaptureInfo_spt(hipStream_t stream, hipStreamCaptureStatus* pCaptureStatus,
                                        unsigned long long* pId);
+
 hipError_t hipStreamGetCaptureInfo_v2_spt(hipStream_t stream,
                                           hipStreamCaptureStatus* captureStatus_out,
-                                          unsigned long long* id_out, hipGraph_t* graph_out,
-                                          const hipGraphNode_t** dependencies_out,
-                                          size_t* numDependencies_out);
-hipError_t hipLaunchHostFunc_spt(hipStream_t stream, hipHostFn_t fn, void* userData);
-hipError_t hipGetDriverEntryPoint_spt(const char* symbol, void** funcPtr, unsigned long long flags,
-                                      hipDriverEntryPointQueryResult* status);
-hipError_t hipGetProcAddress_spt(const char* symbol, void** pfn, int hipVersion, uint64_t flags,
-                                 hipDriverProcAddressQueryResult* symbolStatus);
+                                          unsigned long long* id_out __dparm(0),
+                                          hipGraph_t* graph_out __dparm(0),
+                                          const hipGraphNode_t** dependencies_out __dparm(0),
+                                          size_t* numDependencies_out __dparm(0));
 
+hipError_t hipStreamIsCapturing_spt(hipStream_t stream, hipStreamCaptureStatus* pCaptureStatus);
+
+hipError_t hipGraphLaunch_spt(hipGraphExec_t graphExec, hipStream_t stream);
 
 #ifdef __cplusplus
 }

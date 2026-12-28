@@ -1547,6 +1547,7 @@ items:
       hipHostMalloc
     ingroup: MemoryD
 - function: hipMemcpy
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -1965,6 +1966,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGetProcAddress
+  per_thread_stream: true
   params:
     symbol:
       type: const char*
@@ -1995,6 +1997,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     details: Returns hipSuccess if the returned pfn is addressed to the pointer of found driver function.
 - function: hipMemcpyToSymbol
+  per_thread_stream: true
   params:
     symbol:
       type: const void*
@@ -2026,6 +2029,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemcpyToSymbolAsync
+  per_thread_stream: true
   params:
     symbol:
       type: const void*
@@ -2056,6 +2060,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemcpyFromSymbol
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2083,6 +2088,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemcpyFromSymbolAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2113,6 +2119,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemcpyAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2156,6 +2163,7 @@ items:
       hipMemcpyToArrayAsync, hipMemcpy2DToArrayAsync, hipMemcpyFromArrayAsync, hipMemcpy2DFromArrayAsync,
       hipMemcpyToSymbolAsync, hipMemcpyFromSymbolAsync
 - function: hipMemset
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2284,6 +2292,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotInitialized]
 - function: hipMemsetAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2340,6 +2349,7 @@ items:
       stream argument. If stream is non-zero, the operation may overlap with operations in other
       streams.
 - function: hipMemset2D
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2365,6 +2375,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemset2DAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2395,6 +2406,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemset3D
+  per_thread_stream: true
   params:
     pitchedDevPtr:
       type: hipPitchedPtr
@@ -2412,6 +2424,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipMemset3DAsync
+  per_thread_stream: true
   params:
     pitchedDevPtr:
       type: hipPitchedPtr
@@ -2840,6 +2853,7 @@ items:
       to cuArrayGetPlane, which succeeds for an array created as multiplanar through the CUDA driver API.'
     see: hipArrayCreate, hipArray3DCreate, hipArrayDestroy
 - function: hipMemcpy2D
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2921,6 +2935,7 @@ items:
     see: hipMemcpy, hipMemcpy2D, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol,
       hipMemcpyAsync
 - function: hipMemcpy2DAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -2983,6 +2998,7 @@ items:
       use hipHostMalloc to allocate host memory that is transferred asynchronously.
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2DToArray, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DToArray
+  per_thread_stream: true
   params:
     dst:
       type: hipArray_t
@@ -3022,6 +3038,7 @@ items:
       hipErrorInvalidDevicePointer, hipErrorInvalidMemcpyDirection]
     see: hipMemcpy, hipMemcpyToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DToArrayAsync
+  per_thread_stream: true
   params:
     dst:
       type: hipArray_t
@@ -3141,6 +3158,7 @@ items:
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
     ingroup: MemoryD
 - function: hipMemcpyFromArray
+  per_thread_stream: true
   deprecated: true
   params:
     dst:
@@ -3174,6 +3192,7 @@ items:
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
     ingroup: MemoryD
 - function: hipMemcpy2DFromArray
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -3213,6 +3232,7 @@ items:
       hipErrorInvalidDevicePointer, hipErrorInvalidMemcpyDirection]
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy2DFromArrayAsync
+  per_thread_stream: true
   params:
     dst:
       type: void*
@@ -3303,6 +3323,7 @@ items:
       hipErrorInvalidDevicePointer, hipErrorInvalidMemcpyDirection]
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy3D
+  per_thread_stream: true
   params:
     p:
       type: const struct hipMemcpy3DParms*
@@ -3314,6 +3335,7 @@ items:
       hipErrorInvalidDevicePointer, hipErrorInvalidMemcpyDirection]
     see: hipMemcpy, hipMemcpy2DToArray, hipMemcpy2D, hipMemcpyFromArray, hipMemcpyToSymbol, hipMemcpyAsync
 - function: hipMemcpy3DAsync
+  per_thread_stream: true
   params:
     p:
       type: const struct hipMemcpy3DParms*

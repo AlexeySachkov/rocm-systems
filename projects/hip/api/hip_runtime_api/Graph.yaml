@@ -14,6 +14,7 @@ doxygen:
     threads do not concurrently access the same hipGraph_t.
 items:
 - function: hipStreamBeginCapture
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -60,6 +61,7 @@ items:
       as nullptr. This API is marked as beta, meaning, while this is feature complete, it is still open
       to changes and may have outstanding issues.
 - function: hipStreamEndCapture
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -74,6 +76,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorStreamCaptureInvalidated,
       hipErrorStreamCaptureUnjoined]
 - function: hipStreamGetCaptureInfo
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -91,6 +94,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorStreamCaptureImplicit]
 - function: hipStreamGetCaptureInfo_v2
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -124,6 +128,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorStreamCaptureImplicit]
 - function: hipStreamIsCapturing
+  per_thread_stream: true
   params:
     stream:
       type: hipStream_t
@@ -520,6 +525,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGraphLaunch
+  per_thread_stream: true
   params:
     graphExec:
       type: hipGraphExec_t
