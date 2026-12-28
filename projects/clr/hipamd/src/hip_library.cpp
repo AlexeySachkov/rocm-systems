@@ -193,13 +193,13 @@ hipError_t LibraryContainer::BuildIt() {
   return hipSuccess;
 }
 
-hipError_t hipLibraryLoadData(hipLibrary_t* library, const void* image, hipJitOption* jitOptions,
+hipError_t hipLibraryLoadData(hipLibrary_t* library, const void* code, hipJitOption* jitOptions,
                               void** jitOptionsValues, unsigned int numJitOptions,
                               hipLibraryOption* libraryOptions, void** libraryOptionValues,
                               unsigned int numLibraryOptions) {
-  HIP_INIT_API(hipLibraryLoadData, library, image, jitOptions, jitOptionsValues, numJitOptions,
+  HIP_INIT_API(hipLibraryLoadData, library, code, jitOptions, jitOptionsValues, numJitOptions,
                libraryOptions, libraryOptionValues, numLibraryOptions);
-  if (library == nullptr || image == nullptr) {
+  if (library == nullptr || code == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
@@ -208,28 +208,28 @@ hipError_t hipLibraryLoadData(hipLibrary_t* library, const void* image, hipJitOp
     HIP_RETURN(hipErrorInvalidValue);
   }
 
-  auto* l = new hip::LibraryContainer((const char*)image);
+  auto* l = new hip::LibraryContainer((const char*)code);
   *library = reinterpret_cast<hipLibrary_t>(l);
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLibraryLoadFromFile(hipLibrary_t* library, const char* fname,
+hipError_t hipLibraryLoadFromFile(hipLibrary_t* library, const char* fileName,
                                   hipJitOption* jitOptions, void** jitOptionsValues,
                                   unsigned int numJitOptions, hipLibraryOption* libraryOptions,
                                   void** libraryOptionValues, unsigned int numLibraryOptions) {
-  HIP_INIT_API(hipLibraryLoadFromFile, library, fname, jitOptions, jitOptionsValues, numJitOptions,
-               libraryOptions, libraryOptionValues, numLibraryOptions);
-  if (library == nullptr || fname == nullptr || numJitOptions > 0) {
+  HIP_INIT_API(hipLibraryLoadFromFile, library, fileName, jitOptions, jitOptionsValues,
+               numJitOptions, libraryOptions, libraryOptionValues, numLibraryOptions);
+  if (library == nullptr || fileName == nullptr || numJitOptions > 0) {
     HIP_RETURN(hipErrorInvalidValue);
   }
   // Check if file exists, also use the nothrow version
   std::error_code ferr{};
-  if (!std::filesystem::exists(fname, ferr)) {
-    LogPrintfError("Cannot access %s: %s", fname,
+  if (!std::filesystem::exists(fileName, ferr)) {
+    LogPrintfError("Cannot access %s: %s", fileName,
                    ferr ? ferr.message().c_str() : "file does not exist");
     HIP_RETURN(hipErrorInvalidValue);
   }
-  auto* l = new hip::LibraryContainer(std::string(fname));
+  auto* l = new hip::LibraryContainer(std::string(fileName));
   *library = reinterpret_cast<hipLibrary_t>(l);
   HIP_RETURN(hipSuccess);
 }
@@ -258,9 +258,9 @@ hipError_t hipLibraryGetKernelCount(unsigned int* count, hipLibrary_t library) {
   HIP_RETURN(hipSuccess);
 }
 
-hipError_t hipLibraryGetKernel(hipKernel_t* kernel, hipLibrary_t library, const char* kname) {
-  HIP_INIT_API(hipLibraryGetKernel, kernel, library, kname);
-  if (library == nullptr || kname == nullptr || kernel == nullptr) {
+hipError_t hipLibraryGetKernel(hipKernel_t* pKernel, hipLibrary_t library, const char* name) {
+  HIP_INIT_API(hipLibraryGetKernel, pKernel, library, name);
+  if (library == nullptr || name == nullptr || pKernel == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
   auto l = reinterpret_cast<hip::LibraryContainer*>(library);
@@ -268,7 +268,7 @@ hipError_t hipLibraryGetKernel(hipKernel_t* kernel, hipLibrary_t library, const 
   if (ret != hipSuccess) {
     HIP_RETURN(ret);
   }
-  ret = l->Kernel(kernel, kname);
+  ret = l->Kernel(pKernel, name);
   HIP_RETURN(ret);
 }
 

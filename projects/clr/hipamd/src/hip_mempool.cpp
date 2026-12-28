@@ -442,21 +442,21 @@ hipError_t hipMemPoolImportFromShareableHandle(hipMemPool_t* mem_pool, void* sha
 }
 
 // ================================================================================================
-hipError_t hipMemPoolExportPointer(hipMemPoolPtrExportData* export_data, void* ptr) {
-  HIP_INIT_API(hipMemPoolExportPointer, export_data, ptr);
+hipError_t hipMemPoolExportPointer(hipMemPoolPtrExportData* export_data, void* dev_ptr) {
+  HIP_INIT_API(hipMemPoolExportPointer, export_data, dev_ptr);
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  if (export_data == nullptr || ptr == nullptr) {
+  if (export_data == nullptr || dev_ptr == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
 
   size_t offset = 0;
-  auto memory = getMemoryObject(hip::getCurrentDevice(), ptr, offset);
+  auto memory = getMemoryObject(hip::getCurrentDevice(), dev_ptr, offset);
   if (memory != nullptr) {
     auto id = memory->getUserData().deviceId;
     // Note: export_data must point to 64 bytes of shared memory
     auto shared = reinterpret_cast<hip::SharedMemPointer*>(export_data);
 
-    if (!g_devices[id]->devices()[0]->IpcCreate(ptr, &shared->size_, &shared->handle_[0],
+    if (!g_devices[id]->devices()[0]->IpcCreate(dev_ptr, &shared->size_, &shared->handle_[0],
                                                 &shared->offset_)) {
       HIP_RETURN(hipErrorOutOfMemory);
     }
@@ -467,21 +467,21 @@ hipError_t hipMemPoolExportPointer(hipMemPoolPtrExportData* export_data, void* p
 }
 
 // ================================================================================================
-hipError_t hipMemPoolImportPointer(void** ptr, hipMemPool_t mem_pool,
+hipError_t hipMemPoolImportPointer(void** dev_ptr, hipMemPool_t mem_pool,
                                    hipMemPoolPtrExportData* export_data) {
-  HIP_INIT_API(hipMemPoolImportPointer, ptr, mem_pool, export_data);
+  HIP_INIT_API(hipMemPoolImportPointer, dev_ptr, mem_pool, export_data);
   CHECK_STREAM_CAPTURE_SUPPORTED();
-  if (mem_pool == nullptr || export_data == nullptr || ptr == nullptr) {
+  if (mem_pool == nullptr || export_data == nullptr || dev_ptr == nullptr) {
     HIP_RETURN(hipErrorInvalidValue);
   }
   auto mpool = reinterpret_cast<hip::MemoryPool*>(mem_pool);
   auto shared = reinterpret_cast<hip::SharedMemPointer*>(export_data);
   if (!mpool->Device()->devices()[0]->IpcAttach(&shared->handle_[0], shared->size_, shared->offset_,
-                                                0, ptr)) {
+                                                0, dev_ptr)) {
     HIP_RETURN(hipErrorOutOfMemory);
   }
   size_t offset = 0;
-  auto memory = getMemoryObject(hip::getCurrentDevice(), *ptr, offset);
+  auto memory = getMemoryObject(hip::getCurrentDevice(), *dev_ptr, offset);
   mpool->AddBusyMemory(memory);
   mpool->retain();
   HIP_RETURN(hipSuccess);

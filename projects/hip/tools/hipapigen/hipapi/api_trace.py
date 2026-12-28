@@ -90,6 +90,24 @@ def api_functions(api: dict) -> dict[str, dict]:
     return out
 
 
+def function_resolver(api: dict):
+    """resolve(name, where) -> the function of an API spec named `name`.
+
+    `<api>_spt` (per-thread default stream variant) has the signature of
+    `<api>`.
+    """
+    functions = api_functions(api)
+
+    def resolve(name: str, where: str) -> dict:
+        if name in functions:
+            return functions[name]
+        if name.endswith("_spt") and name[:-4] in functions:
+            return {**functions[name[:-4]], "function": name}
+        raise spec.SpecError(f"{where}: {name} is not a function of the API spec")
+
+    return resolve
+
+
 def load(path: Path, api_path: Path | None = None) -> tuple[dict, list[Table]]:
     """Loads and validates a dispatch table file.
 
@@ -106,7 +124,7 @@ def load(path: Path, api_path: Path | None = None) -> tuple[dict, list[Table]]:
             f"{path}: unknown tables {sorted(bad)}; known: {sorted(TABLES)}"
         )
     api = spec.load_spec(api_path)
-    functions = api_functions(api)
+    resolve = function_resolver(api)
     phased_out = {
         it["function"]
         for f in api["files"]
@@ -114,14 +132,6 @@ def load(path: Path, api_path: Path | None = None) -> tuple[dict, list[Table]]:
         for it, _ in spec.iter_items([f["item"]])
         if "function" in it
     }
-
-    def resolve(name: str, where: str) -> dict:
-        if name in functions:
-            return functions[name]
-        if name.endswith("_spt") and name[:-4] in functions:
-            # Per-thread default stream variant: the signature of its base API.
-            return {**functions[name[:-4]], "function": name}
-        raise spec.SpecError(f"{where}: {name} is not a function of the API spec")
 
     tables = []
     seen: set[str] = set()
