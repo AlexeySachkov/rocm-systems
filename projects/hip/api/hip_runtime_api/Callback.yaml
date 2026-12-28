@@ -11,6 +11,7 @@ title: Callback Activity APIs
 doc: This section describes the callback/Activity of HIP runtime API.
 items:
 - function: hipApiName
+  export: hip_4.2
   return_type: const char*
   params:
     id:
@@ -21,6 +22,7 @@ items:
   doxygen:
     returns: '#hipSuccess, #hipErrorInvalidValue'
 - function: hipKernelNameRef
+  export: hip_4.2
   return_type: const char*
   params:
     f:
@@ -31,6 +33,7 @@ items:
   doxygen:
     returns: '#hipSuccess, #hipErrorInvalidValue'
 - function: hipKernelNameRefByPtr
+  export: hip_4.2
   return_type: const char*
   params:
     hostFunction:
@@ -45,6 +48,7 @@ items:
   doxygen:
     returns: The name of the passed kernel function object, or nullptr.
 - function: hipGetStreamDeviceId
+  export: hip_4.2
   return_type: int
   params:
     stream:

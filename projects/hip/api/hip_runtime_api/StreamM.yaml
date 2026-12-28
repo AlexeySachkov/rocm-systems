@@ -11,6 +11,7 @@ title: Stream Memory Operations
 doc: This section describes Stream Memory Wait and Write functions of HIP runtime API.
 items:
 - function: hipStreamWaitValue32
+  export: hip_4.4
   params:
     stream:
       type: hipStream_t
@@ -58,6 +59,7 @@ items:
     see: hipExtMallocWithFlags, hipFree, hipStreamWaitValue64, hipStreamWriteValue64, hipStreamWriteValue32,
       hipDeviceGetAttribute
 - function: hipStreamWaitValue64
+  export: hip_4.4
   params:
     stream:
       type: hipStream_t
@@ -105,6 +107,7 @@ items:
     see: hipExtMallocWithFlags, hipFree, hipStreamWaitValue32, hipStreamWriteValue64, hipStreamWriteValue32,
       hipDeviceGetAttribute
 - function: hipStreamWriteValue32
+  export: hip_4.4
   params:
     stream:
       type: hipStream_t
@@ -132,6 +135,7 @@ items:
       outstanding issues.
     see: hipExtMallocWithFlags, hipFree, hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64
 - function: hipStreamWriteValue64
+  export: hip_4.4
   params:
     stream:
       type: hipStream_t
@@ -159,6 +163,7 @@ items:
       outstanding issues.
     see: hipExtMallocWithFlags, hipFree, hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64
 - function: hipStreamBatchMemOp
+  export: hip_6.4
   params:
     stream:
       type: hipStream_t
@@ -184,6 +189,7 @@ items:
       changes and may have outstanding issues.
     see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64
 - function: hipGraphAddBatchMemOpNode
+  export: hip_6.4
   params:
     phGraphNode:
       type: hipGraphNode_t*
@@ -212,6 +218,7 @@ items:
       changes and may have outstanding issues.
     see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64, hipStreamBatchMemOp
 - function: hipGraphBatchMemOpNodeGetParams
+  export: hip_6.4
   params:
     hNode:
       type: hipGraphNode_t
@@ -233,6 +240,7 @@ items:
       changes and may have outstanding issues.
     see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64. hipGraphBatchMemOpNodeSetParams
 - function: hipGraphBatchMemOpNodeSetParams
+  export: hip_6.4
   params:
     hNode:
       type: hipGraphNode_t
@@ -250,6 +258,7 @@ items:
       changes and may have outstanding issues.
     see: hipStreamWriteValue32, hipStreamWaitValue32, hipStreamWaitValue64. hipStreamWriteValue64, hipGraphBatchMemOpNodeGetParams
 - function: hipGraphExecBatchMemOpNodeSetParams
+  export: hip_6.4
   params:
     hGraphExec:
       type: hipGraphExec_t

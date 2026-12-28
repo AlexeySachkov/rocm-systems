@@ -11,6 +11,7 @@ title: Graphics Interoperability
 doc: This section describes graphics interoperability functions of HIP runtime API.
 items:
 - function: hipGraphicsMapResources
+  export: hip_4.3
   params:
     count:
       type: int
@@ -29,6 +30,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorUnknown, hipErrorInvalidResourceHandle]
 - function: hipGraphicsSubResourceGetMappedArray
+  export: hip_4.5
   params:
     array:
       type: hipArray_t*
@@ -51,6 +53,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     note: In this API, the value of arrayIndex higher than zero is currently not supported.
 - function: hipGraphicsResourceGetMappedPointer
+  export: hip_4.3
   params:
     devPtr:
       type: void**
@@ -68,6 +71,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGraphicsUnmapResources
+  export: hip_4.3
   params:
     count:
       type: int
@@ -86,6 +90,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorUnknown, hipErrorContextIsDestroyed]
 - function: hipGraphicsUnregisterResource
+  export: hip_4.3
   params:
     resource:
       type: hipGraphicsResource_t

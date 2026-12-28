@@ -11,6 +11,7 @@ title: Texture Management
 doc: This section describes the texture management functions of HIP runtime API.
 items:
 - function: hipCreateTextureObject
+  export: hip_4.2
   params:
     pTexObject:
       type: hipTextureObject_t*
@@ -34,6 +35,7 @@ items:
     note: 3D linear filter isn't supported on GFX90A boards, on which the API @p hipCreateTextureObject
       will return hipErrorNotSupported.
 - function: hipDestroyTextureObject
+  export: hip_4.2
   params:
     textureObject:
       type: hipTextureObject_t
@@ -43,6 +45,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGetChannelDesc
+  export: hip_4.2
   params:
     desc:
       type: hipChannelFormatDesc*
@@ -56,6 +59,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGetTextureObjectResourceDesc
+  export: hip_4.2
   params:
     pResDesc:
       type: hipResourceDesc*
@@ -69,6 +73,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGetTextureObjectResourceViewDesc
+  export: hip_4.2
   params:
     pResViewDesc:
       type: struct hipResourceViewDesc*
@@ -82,6 +87,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipGetTextureObjectTextureDesc
+  export: hip_4.2
   params:
     pTexDesc:
       type: hipTextureDesc*
@@ -95,6 +101,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipTexObjectCreate
+  export: hip_4.2
   params:
     pTexObject:
       type: hipTextureObject_t*
@@ -116,6 +123,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipTexObjectDestroy
+  export: hip_4.2
   params:
     texObject:
       type: hipTextureObject_t
@@ -125,6 +133,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipTexObjectGetResourceDesc
+  export: hip_4.2
   params:
     pResDesc:
       type: HIP_RESOURCE_DESC*
@@ -138,6 +147,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorNotSupported, hipErrorInvalidValue]
 - function: hipTexObjectGetResourceViewDesc
+  export: hip_4.2
   params:
     pResViewDesc:
       type: HIP_RESOURCE_VIEW_DESC*
@@ -151,6 +161,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorNotSupported, hipErrorInvalidValue]
 - function: hipTexObjectGetTextureDesc
+  export: hip_4.2
   params:
     pTexDesc:
       type: HIP_TEXTURE_DESC*
@@ -164,6 +175,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorNotSupported, hipErrorInvalidValue]
 - function: hipMallocMipmappedArray
+  export: hip_4.2
   params:
     mipmappedArray:
       type: hipMipmappedArray_t*
@@ -191,6 +203,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorMemoryAllocation]
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipFreeMipmappedArray
+  export: hip_4.2
   params:
     mipmappedArray:
       type: hipMipmappedArray_t
@@ -201,6 +214,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipGetMipmappedArrayLevel
+  export: hip_4.2
   params:
     levelArray:
       type: hipArray_t*
@@ -219,6 +233,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayCreate
+  export: hip_4.2
   params:
     pHandle:
       type: hipMipmappedArray_t*
@@ -237,6 +252,7 @@ items:
     returns: [hipSuccess, hipErrorNotSupported, hipErrorInvalidValue]
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayDestroy
+  export: hip_4.2
   params:
     hMipmappedArray:
       type: hipMipmappedArray_t
@@ -247,6 +263,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     note: This API is implemented on Linux and is under development on Microsoft Windows.
 - function: hipMipmappedArrayGetLevel
+  export: hip_4.2
   params:
     pLevelArray:
       type: hipArray_t*
@@ -272,6 +289,7 @@ items:
     ingroup: Texture
   items:
   - function: hipBindTextureToMipmappedArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -290,6 +308,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipGetTextureReference
+    export: hip_4.2
     deprecated: true
     params:
       texref:
@@ -304,6 +323,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefGetBorderColor
+    export: hip_4.2
     deprecated: true
     params:
       pBorderColor:
@@ -318,6 +338,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefGetArray
+    export: hip_4.2
     deprecated: true
     params:
       pArray:
@@ -332,6 +353,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetAddressMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -350,6 +372,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -368,6 +391,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -382,6 +406,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetFlags
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -396,6 +421,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetFormat
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -414,6 +440,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipBindTexture
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -441,6 +468,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipBindTexture2D
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -475,6 +503,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipBindTextureToArray
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -493,6 +522,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipGetTextureAlignmentOffset
+    export: hip_4.2
     deprecated: true
     params:
       offset:
@@ -507,6 +537,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipUnbindTexture
+    export: hip_4.2
     deprecated: true
     params:
       tex:
@@ -517,6 +548,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetAddress
+    export: hip_4.2
     deprecated: true
     params:
       dev_ptr:
@@ -531,6 +563,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetAddressMode
+    export: hip_4.2
     deprecated: true
     params:
       pam:
@@ -549,6 +582,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       pfm:
@@ -563,6 +597,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetFlags
+    export: hip_4.2
     deprecated: true
     params:
       pFlags:
@@ -577,6 +612,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetFormat
+    export: hip_4.2
     deprecated: true
     params:
       pFormat:
@@ -595,6 +631,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetMaxAnisotropy
+    export: hip_4.2
     deprecated: true
     params:
       pmaxAnsio:
@@ -609,6 +646,7 @@ items:
     doxygen:
       returns: [hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetMipmapFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       pfm:
@@ -623,6 +661,7 @@ items:
     doxygen:
       returns: [hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetMipmapLevelBias
+    export: hip_4.2
     deprecated: true
     params:
       pbias:
@@ -637,6 +676,7 @@ items:
     doxygen:
       returns: [hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetMipmapLevelClamp
+    export: hip_4.2
     deprecated: true
     params:
       pminMipmapLevelClamp:
@@ -655,6 +695,7 @@ items:
     doxygen:
       returns: [hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefGetMipMappedArray
+    export: hip_4.2
     deprecated: true
     params:
       pArray:
@@ -669,6 +710,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetAddress
+    export: hip_4.2
     deprecated: true
     params:
       ByteOffset:
@@ -691,6 +733,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue]
   - function: hipTexRefSetAddress2D
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -713,6 +756,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetMaxAnisotropy
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -727,6 +771,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetBorderColor
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -741,6 +786,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetMipmapFilterMode
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -755,6 +801,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetMipmapLevelBias
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -769,6 +816,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetMipmapLevelClamp
+    export: hip_4.2
     deprecated: true
     params:
       texRef:
@@ -787,6 +835,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipTexRefSetMipmappedArray
+    export: hip_4.2
     deprecated: true
     params:
       texRef:

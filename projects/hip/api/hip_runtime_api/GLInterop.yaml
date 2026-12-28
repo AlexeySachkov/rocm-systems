@@ -34,6 +34,7 @@ items:
   doc: This section describes OpenGL interoperability functions of HIP runtime API.
   items:
   - function: hipGLGetDevices
+    export: hip_4.3
     params:
       pHipDeviceCount:
         type: unsigned int*
@@ -57,6 +58,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorNotSupported]
   - function: hipGraphicsGLRegisterBuffer
+    export: hip_4.3
     params:
       resource:
         type: hipGraphicsResource**
@@ -74,6 +76,7 @@ items:
     doxygen:
       returns: [hipSuccess, hipErrorInvalidValue, hipErrorUnknown, hipErrorInvalidResourceHandle]
   - function: hipGraphicsGLRegisterImage
+    export: hip_4.5
     params:
       resource:
         type: hipGraphicsResource**

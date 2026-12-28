@@ -24,6 +24,7 @@ doxygen:
   warning: ''
 items:
 - function: hipCtxCreate
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -44,6 +45,7 @@ items:
     see: hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent, hipCtxSetCacheConfig,
       hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxDestroy
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -58,6 +60,7 @@ items:
     see: hipCtxCreate, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent,hipCtxSetCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
 - function: hipCtxPopCurrent
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -70,6 +73,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxSetCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxPushCurrent
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -82,6 +86,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
 - function: hipCtxSetCurrent
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -94,6 +99,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
 - function: hipCtxGetCurrent
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -106,6 +112,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetDevice, hipCtxGetFlags, hipCtxPopCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxGetDevice
+  export: hip_4.2
   deprecated: true
   params:
     device:
@@ -118,6 +125,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize
 - function: hipCtxGetApiVersion
+  export: hip_4.2
   deprecated: true
   params:
     ctx:
@@ -139,6 +147,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetDevice, hipCtxGetFlags, hipCtxPopCurrent, hipCtxPushCurrent,
       hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxGetCacheConfig
+  export: hip_4.2
   deprecated: true
   params:
     cacheConfig:
@@ -154,6 +163,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxSetCacheConfig
+  export: hip_4.2
   deprecated: true
   params:
     cacheConfig:
@@ -169,6 +179,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxSetSharedMemConfig
+  export: hip_4.2
   deprecated: true
   params:
     config:
@@ -184,6 +195,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxGetSharedMemConfig
+  export: hip_4.2
   deprecated: true
   params:
     pConfig:
@@ -199,6 +211,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxSynchronize
+  export: hip_4.2
   deprecated: true
   doc: Blocks until the default context has completed all preceding requested tasks
   doxygen:
@@ -208,6 +221,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxGetDevice
 - function: hipCtxGetFlags
+  export: hip_4.2
   deprecated: true
   params:
     flags:
@@ -220,6 +234,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxEnablePeerAccess
+  export: hip_4.2
   deprecated: true
   params:
     peerCtx:
@@ -244,6 +259,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipCtxDisablePeerAccess
+  export: hip_4.2
   deprecated: true
   params:
     peerCtx:
@@ -263,6 +279,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipDevicePrimaryCtxGetState
+  export: hip_4.2
   deprecated: true
   params:
     dev:
@@ -283,6 +300,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipDevicePrimaryCtxRelease
+  export: hip_4.2
   deprecated: true
   params:
     dev:
@@ -298,6 +316,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipDevicePrimaryCtxRetain
+  export: hip_4.2
   deprecated: true
   params:
     pctx:
@@ -314,6 +333,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipDevicePrimaryCtxReset
+  export: hip_4.2
   deprecated: true
   params:
     dev:
@@ -326,6 +346,7 @@ items:
     see: hipCtxCreate, hipCtxDestroy, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent, hipCtxSetCurrent,
       hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize, hipCtxGetDevice
 - function: hipDevicePrimaryCtxSetFlags
+  export: hip_4.2
   deprecated: true
   params:
     dev:

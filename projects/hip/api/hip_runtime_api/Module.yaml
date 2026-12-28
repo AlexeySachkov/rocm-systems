@@ -11,6 +11,7 @@ title: Module Management
 doc: This section describes the module management functions of HIP runtime API.
 items:
 - function: hipModuleLoadFatBinary
+  export: hip_7.1
   params:
     module:
       type: hipModule_t*
@@ -25,6 +26,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidContext, hipErrorFileNotFound,
       hipErrorOutOfMemory, hipErrorSharedObjectInitFailed, hipErrorNotInitialized]
 - function: hipModuleLoad
+  export: hip_4.2
   params:
     module:
       type: hipModule_t*
@@ -40,6 +42,7 @@ items:
       hipErrorOutOfMemory, hipErrorSharedObjectInitFailed, hipErrorNotInitialized]
     warning: File/memory resources allocated in this function are released only in hipModuleUnload.
 - function: hipModuleUnload
+  export: hip_4.2
   params:
     module:
       type: hipModule_t
@@ -53,6 +56,7 @@ items:
       module is owned by its library and should be released with hipLibraryUnload() instead.'
     see: hipLibraryGetModule, hipLibraryUnload
 - function: hipModuleGetFunction
+  export: hip_4.2
   params:
     function:
       type: hipFunction_t*
@@ -71,6 +75,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidContext, hipErrorNotInitialized,
       hipErrorNotFound]
 - function: hipModuleGetFunctionCount
+  export: hip_7.1
   params:
     count:
       type: unsigned int*
@@ -85,6 +90,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidContext, hipErrorNotInitialized,
       hipErrorNotFound]
 - function: hipModuleEnumerateFunctions
+  export: hip_7.17
   params:
     functions:
       type: hipFunction_t*
@@ -103,6 +109,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidResourceHandle,
       hipErrorInvalidContext, hipErrorNotInitialized, hipErrorNotFound]
 - function: hipKernelGetAttribute
+  export: hip_7.2
   params:
     pi:
       type: int*
@@ -140,6 +147,7 @@ items:
     see: hipLibraryLoadData, hipLibraryLoadFromFile, hipLibraryUnload, hipKernelSetAttribute, hipLibraryGetKernel,
       hipLaunchKernel, hipKernelGetFunction, hipLibraryGetModule, hipModuleGetFunction, hipFuncGetAttribute
 - function: hipLibraryLoadData
+  export: hip_7.2
   params:
     library:
       type: hipLibrary_t*
@@ -177,6 +185,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLibraryLoadFromFile
+  export: hip_7.2
   params:
     library:
       type: hipLibrary_t*
@@ -214,6 +223,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLibraryUnload
+  export: hip_7.2
   params:
     library:
       type: hipLibrary_t
@@ -223,6 +233,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLibraryGetKernel
+  export: hip_7.2
   params:
     pKernel:
       type: hipKernel_t*
@@ -240,6 +251,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLibraryGetKernelCount
+  export: hip_7.2
   params:
     count:
       type: unsigned int*
@@ -253,6 +265,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipLibraryGetGlobal
+  export: hip_7.2
   params:
     dptr:
       type: void**
@@ -279,6 +292,7 @@ items:
       library's code object. Mirrors CUDA's `cuLibraryGetGlobal` /
       `cudaLibraryGetGlobal`. Either `dptr` or `bytes` (but not both) may be NULL.
 - function: hipLibraryGetManaged
+  export: hip_7.2
   params:
     dptr:
       type: void**
@@ -306,6 +320,7 @@ items:
       (but not both) may be NULL. Returns #hipErrorNotFound if the symbol does
       not exist or is not a `__managed__` variable.
 - function: hipLibraryGetModule
+  export: hip_7.2
   params:
     pMod:
       type: hipModule_t*
@@ -325,6 +340,7 @@ items:
       release it with hipModuleUnload(), which returns #hipErrorNotPermitted for such a handle.'
     see: hipLibraryLoadData, hipLibraryLoadFromFile, hipLibraryUnload, hipModuleGetFunction, hipModuleUnload
 - function: hipLibraryEnumerateKernels
+  export: hip_7.2
   params:
     kernels:
       type: hipKernel_t*
@@ -342,6 +358,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipKernelGetLibrary
+  export: hip_7.2
   params:
     library:
       type: hipLibrary_t*
@@ -355,6 +372,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipKernelGetName
+  export: hip_7.2
   params:
     name:
       type: const char**
@@ -368,6 +386,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipKernelGetParamInfo
+  export: hip_7.2
   params:
     kernel:
       type: hipKernel_t
@@ -389,6 +408,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipFuncGetAttributes
+  export: hip_4.2
   params:
     attr:
       type: struct hipFuncAttributes*
@@ -403,6 +423,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidDeviceFunction]
     ingroup: Execution
 - function: hipFuncGetAttribute
+  export: hip_4.2
   params:
     value:
       type: int*
@@ -421,6 +442,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidDeviceFunction]
     ingroup: Execution
 - function: hipGetFuncBySymbol
+  export: hip_6.2
   params:
     functionPtr:
       type: hipFunction_t*
@@ -434,7 +456,9 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidDeviceFunction]
 - function: hipGetDriverEntryPoint
-  per_thread_stream: true
+  export: hip_7.1
+  per_thread_stream:
+    export: hip_7.1
   params:
     symbol:
       type: const char*
@@ -456,6 +480,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipModuleGetTexRef
+  export: hip_4.2
   params:
     texRef:
       type: textureReference**
@@ -473,6 +498,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorNotInitialized, hipErrorNotFound, hipErrorInvalidValue]
 - function: hipModuleLoadData
+  export: hip_4.2
   params:
     module:
       type: hipModule_t*
@@ -501,6 +527,7 @@ items:
       <a
       href="https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_rtc.html">HIP runtime compilation (HIP RTC)</a>.
 - function: hipModuleLoadDataEx
+  export: hip_4.2
   params:
     module:
       type: hipModule_t*
@@ -527,6 +554,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorNotInitialized, hipErrorOutOfMemory]
 - function: hipLinkAddData
+  export: hip_6.4
   params:
     state:
       type: hipLinkState_t
@@ -566,6 +594,7 @@ items:
     details: If adding the file fails, it will
     see: hipError_t
 - function: hipLinkAddFile
+  export: hip_6.4
   params:
     state:
       type: hipLinkState_t
@@ -597,6 +626,7 @@ items:
     details: If adding the file fails, it will
     see: hipError_t
 - function: hipLinkComplete
+  export: hip_6.4
   params:
     state:
       type: hipLinkState_t
@@ -616,6 +646,7 @@ items:
     details: If adding the data fails, it will
     see: hipError_t
 - function: hipLinkCreate
+  export: hip_6.4
   params:
     numOptions:
       type: unsigned int
@@ -638,6 +669,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue, hipErrorInvalidConfiguration]
     see: hipSuccess
 - function: hipLinkDestroy
+  export: hip_6.4
   params:
     state:
       type: hipLinkState_t
@@ -648,6 +680,7 @@ items:
     returns: [hipSuccess, hipErrorInvalidValue]
     see: hipSuccess
 - function: hipModuleLaunchKernel
+  export: hip_4.2
   params:
     f:
       type: hipFunction_t
@@ -713,6 +746,7 @@ items:
     ingroup: Module
   items:
   - function: hipModuleLaunchCooperativeKernel
+    export: hip_5.5
     params:
       f:
         type: hipFunction_t
@@ -767,6 +801,7 @@ items:
         Please note, HIP does not support kernel launch with total work items defined in dimension with
         size \f$ gridDim \cdot blockDim \geq 2^{32} \f$.
   - function: hipModuleLaunchCooperativeKernelMultiDevice
+    export: hip_5.5
     params:
       launchParamsList:
         type: hipFunctionLaunchParams*
@@ -789,7 +824,9 @@ items:
         hipErrorLaunchOutOfResources, hipErrorLaunchTimeOut, hipErrorCooperativeLaunchTooLarge,
         hipErrorSharedObjectInitFailed]
   - function: hipLaunchCooperativeKernel
-    per_thread_stream: true
+    export: hip_4.2
+    per_thread_stream:
+      export: hip_5.2
     params:
       f:
         type: const void*
@@ -827,6 +864,7 @@ items:
         Please note, HIP does not support kernel launch with total work items defined in dimension with
         size \f$ gridDim \cdot blockDim \geq 2^{32} \f$.
   - function: hipLaunchCooperativeKernelMultiDevice
+    export: hip_4.2
     params:
       launchParamsList:
         type: hipLaunchParams*
@@ -846,6 +884,7 @@ items:
       returns: [hipSuccess, hipErrorNotInitialized, hipErrorInvalidValue,
         hipErrorCooperativeLaunchTooLarge]
 - function: hipExtLaunchMultiKernelMultiDevice
+  export: hip_4.2
   params:
     launchParamsList:
       type: hipLaunchParams*
@@ -865,6 +904,7 @@ items:
     returns: [hipSuccess, hipErrorNotInitialized, hipErrorInvalidValue]
     ingroup: Execution
 - function: hipLaunchKernelExC
+  export: hip_6.5
   params:
     config:
       type: const hipLaunchConfig_t*
@@ -886,6 +926,7 @@ items:
       pointer.
     ingroup: Execution
 - function: hipDrvLaunchKernelEx
+  export: hip_6.5
   params:
     config:
       type: const HIP_LAUNCH_CONFIG*
@@ -911,6 +952,7 @@ items:
       It passes both the kernel parameters and any extra configuration arguments to the kernel launch.
     ingroup: Execution
 - function: hipMemGetHandleForAddressRange
+  export: hip_6.5
   params:
     handle:
       type: void*

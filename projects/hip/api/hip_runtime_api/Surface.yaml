@@ -13,6 +13,7 @@ doxygen:
   note: APIs in this section are under development.
 items:
 - function: hipCreateSurfaceObject
+  export: hip_4.2
   params:
     pSurfObject:
       type: hipSurfaceObject_t*
@@ -26,6 +27,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipDestroySurfaceObject
+  export: hip_4.2
   params:
     surfaceObject:
       type: hipSurfaceObject_t
@@ -35,6 +37,7 @@ items:
   doxygen:
     returns: [hipSuccess, hipErrorInvalidValue]
 - function: hipExtEnableLogging
+  export: hip_7.2
   doc: Enable HIP runtime logging.
   doxygen:
     returns: [hipSuccess]
@@ -43,6 +46,7 @@ items:
       and trace information to be captured during HIP API execution.
     see: hipExtDisableLogging, hipExtSetLoggingParams
 - function: hipExtDisableLogging
+  export: hip_7.2
   doc: Disable HIP runtime logging.
   doxygen:
     returns: [hipSuccess]
@@ -51,6 +55,7 @@ items:
       of diagnostic and trace information during HIP API execution.
     see: hipExtEnableLogging, hipExtSetLoggingParams
 - function: hipExtSetLoggingParams
+  export: hip_7.2
   params:
     log_level:
       type: size_t

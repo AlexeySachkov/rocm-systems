@@ -25,6 +25,7 @@ from hipapi import (
     ctok,
     docs,
     emit_header,
+    exports,
     prof_str,
     pt_api,
     rocprofiler,
@@ -630,6 +631,89 @@ class PerThreadStreamTest(unittest.TestCase):
         self.assertNotIn("hipOther", text)
         with self.assertRaises(spec.SpecError):
             spec.validate_items([{"function": "f", "per_thread_stream": "yes"}], "t")
+
+
+class ExportsTest(unittest.TestCase):
+    """The version script from the specs (`export`) and clr's other exports."""
+
+    def test_map(self):
+        extra = CLR_DIR / "src" / "amdhip64_exports.yaml"
+        versions = exports.load(SPEC.parent / "dispatch" / "hip_api_trace.yaml", extra)
+        text = exports.generate_map(versions, "amdhip64_exports.yaml")
+        self.assertTrue(
+            text.split("*/", 1)[1].lstrip().startswith("hip_4.2 {\nglobal:\n")
+        )
+        self.assertIn("    hipMalloc;\n", text)
+        self.assertIn("} hip_7.1;\n\nhip_profiler_ext {", text)
+        self.assertIn("} hip_7.2;\n\nhip_7.14 {", text)
+        self.assertIn('    extern "C++" {\n    hipHccModuleLaunchKernel*;', text)
+
+    def test_every_api_function_is_exported(self):
+        api = spec.load_spec(SPEC)
+        phased_out = api_trace.phased_out_functions(api)
+        for item, _ in spec.iter_items(api["items"]):
+            if "function" in item and item["function"] not in phased_out:
+                self.assertIn("export", item, item["function"])
+
+    def _load(self, extra_yaml, b=None, pts=None, gone=None, tables=None):
+        b = {"export": "hip_2.0"} if b is None else b
+        pts = {"export": "hip_10.0"} if pts is None else pts
+        tables = tables or (
+            "HipDispatchTable:\n- hipA\n- hipA_spt\n- hipB\n- hipGone:\n    empty: true\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_spec(root / "hip_runtime_api.yaml", {"items": [
+                {"enum": "hipError_t", "enumerators": {"hipSuccess": {"value": 0}}},
+                {"function": "hipA", "export": "hip_1.0", "per_thread_stream": pts},
+                {"function": "hipB", **b},
+                {"section": "Phased out", "phased_out": True, "items": [
+                    {"function": "hipGone", **(gone or {})}]},
+            ]})  # fmt: skip
+            (root / "dispatch").mkdir()
+            (root / "dispatch" / "d.yaml").write_text(tables)
+            (root / "e.yaml").write_text("versions:\n" + extra_yaml)
+            return exports.load(root / "dispatch" / "d.yaml", root / "e.yaml")
+
+    def test_generation(self):
+        versions = self._load(
+            "  hip_1.0:\n    symbols: [other]\n"
+            "  hip_ext:\n    parent: hip_1.0\n    symbols: [hipExt]\n"
+            "  hip_2.0:\n    cxx: ['hipD*']\n",
+        )
+        self.assertEqual(
+            [(v.name, v.parent) for v in versions],
+            [("hip_1.0", None), ("hip_ext", "hip_1.0"), ("hip_2.0", "hip_1.0"),
+             ("hip_10.0", "hip_2.0")],
+        )  # fmt: skip
+        text = exports.generate_map(versions, "t")
+        self.assertIn(
+            "hip_1.0 {\nglobal:\n    hipA;\n    other;\nlocal:\n    *;\n};\n", text
+        )
+        self.assertIn("local:\n    *;\n} hip_1.0;\n\nhip_2.0 {", text)
+        self.assertIn('    hipB;\n    extern "C++" {\n    hipD*;\n    };\n', text)
+        self.assertIn("hip_10.0 {\nglobal:\n    hipA_spt;\n", text)
+        self.assertTrue(text.endswith("} hip_2.0;\n"))
+        # A phased-out function is not exported.
+        self.assertNotIn("hipGone", text)
+
+    def test_errors(self):
+        for extra_yaml, kwargs in (
+            ("", {"b": {}}),  # hipB has no export
+            ("", {"pts": True}),  # nor hipA_spt
+            ("  hip_1.0:\n    symbols: [hipB]\n", {}),  # hipB in two versions
+            ("  hip_1.0:\n    parent: hip_0.9\n", {}),
+            ("  hip_ext:\n    symbols: [x]\n", {}),  # no parent
+            ("  hip_ext:\n    parent: hip_9\n    symbols: [x]\n", {}),
+            ("", {"gone": {"export": "hip_1.0"}}),  # phased out, but exported
+            # The entry point (the implementation) is not exported.
+            (
+                "",
+                {"tables": "HipDispatchTable:\n- hipB:\n    implementation: hipGone\n"},
+            ),
+        ):
+            with self.assertRaises(spec.SpecError, msg=(extra_yaml, kwargs)):
+                self._load(extra_yaml, **kwargs)
 
 
 class DeprecationTest(unittest.TestCase):
